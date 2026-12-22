@@ -1,0 +1,33 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Design Tokens — Warm Organic Market (Figma page: mockup, node-id=61:2) */
+    --color-canvas: #FAF9F5;
+    --color-surface: #FFFFFF;
+    --color-border-organic: #E8E6DF;
+    --color-primary: #1F5E3B;
+    --color-primary-hover: #16442B;
+    --color-soft-sage: #EAF3ED;
+    --color-discount: #D95D24;
+    --color-warning-bg: #FEF5E7;
+    --color-warning-text: #945B09;
+    --color-danger-bg: #FEECEB;
+    --color-danger-text: #B42318;
+    --color-star: #F59E0B;
+    --color-ink: #1C241E;
+    --color-muted: #5C6860;
+}
+
+@layer utilities {
+    .tabular-nums {
+        font-variant-numeric: tabular-nums;
+    }
+}
