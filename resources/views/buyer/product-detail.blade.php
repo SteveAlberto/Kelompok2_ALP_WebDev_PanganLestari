@@ -50,7 +50,6 @@
 
 <x-buyer.desktop-navbar
     active-nav="catalog"
-    :show-search="false"
     :active-order-count="$activeOrderCount ?? 0"
 />
 

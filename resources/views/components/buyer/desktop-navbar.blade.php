@@ -1,6 +1,6 @@
 @props([
     'activeNav' => 'catalog',
-    'showSearch' => false,
+    'showSearch' => true,
     'activeOrderCount' => 0,
     'districts' => [],
     'filters' => [],
@@ -9,7 +9,6 @@
 @php
     $navActive = $activeNav;
     $orderBadge = (int) $activeOrderCount;
-    $showSearchBar = (bool) $showSearch;
     $districtList = ! empty($districts) ? $districts : [
         'Biringkanaya',
         'Bontoala',
@@ -31,7 +30,7 @@
 @endphp
 
 <header class="sticky top-0 z-30 hidden border-b border-[#E8E6DF] bg-[#FFFFFF] lg:block">
-    <div class="mx-auto flex max-w-[1200px] items-center justify-between gap-[16px] px-[24px] py-[12px]">
+    <div class="mx-auto flex min-h-[76px] max-w-[1200px] items-center justify-between gap-[16px] px-[24px] py-[12px]">
         <a href="{{ route('catalog.index') }}" class="flex shrink-0 items-center gap-[8px] rounded-[8px]">
             <div class="flex size-[36px] shrink-0 items-center justify-center rounded-full bg-[#EAF3ED]">
                 <img src="{{ asset('images/icons/logo-leaf.svg') }}" alt="PanganLestari" class="h-[22px] w-[22px]">
@@ -41,53 +40,51 @@
             </span>
         </a>
 
-        @if ($showSearchBar)
-            <form method="GET"
-                  action="{{ route('catalog.index') }}"
-                  class="flex max-w-[576px] flex-1 items-center gap-[4px] rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] p-[5px]">
-                @if (! empty($currentFilters['category_id']))
-                    <input type="hidden" name="category_id" value="{{ $currentFilters['category_id'] }}">
-                @endif
-                @if (! empty($currentFilters['sort']))
-                    <input type="hidden" name="sort" value="{{ $currentFilters['sort'] }}">
-                @endif
-                @if (! empty($currentFilters['available_now']))
-                    <input type="hidden" name="available_now" value="1">
-                @endif
-                @if (! empty($currentFilters['store_id']))
-                    <input type="hidden" name="store_id" value="{{ $currentFilters['store_id'] }}">
-                @endif
+        <form method="GET"
+              action="{{ route('catalog.index') }}"
+              class="flex max-w-[576px] flex-1 items-center gap-[4px] rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] p-[5px]">
+            @if (! empty($currentFilters['category_id']))
+                <input type="hidden" name="category_id" value="{{ $currentFilters['category_id'] }}">
+            @endif
+            @if (! empty($currentFilters['sort']))
+                <input type="hidden" name="sort" value="{{ $currentFilters['sort'] }}">
+            @endif
+            @if (! empty($currentFilters['available_now']))
+                <input type="hidden" name="available_now" value="1">
+            @endif
+            @if (! empty($currentFilters['store_id']))
+                <input type="hidden" name="store_id" value="{{ $currentFilters['store_id'] }}">
+            @endif
 
-                <div class="relative shrink-0">
-                    <img src="{{ asset('images/icons/map-pin.svg') }}"
-                         alt=""
-                         class="pointer-events-none absolute top-1/2 left-[10px] h-[16px] w-[16px] -translate-y-1/2">
-                    <select name="district"
-                            aria-label="Filter kecamatan di Makassar"
-                            onchange="this.form.submit()"
-                            class="min-h-[40px] max-w-[205px] cursor-pointer appearance-none rounded-[8px] bg-[#EAF3ED] py-[8px] pr-[28px] pl-[30px] text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#1F5E3B] focus:ring-2 focus:ring-[#1F5E3B]/20 focus:outline-none">
-                        <option value="">Semua Kecamatan</option>
-                        @foreach ($districtList as $district)
-                            <option value="{{ $district }}" {{ ($currentFilters['district'] ?? '') === $district ? 'selected' : '' }}>
-                                {{ $district }}
-                            </option>
-                        @endforeach
-                    </select>
-                    <img src="{{ asset('images/icons/chevron-down.svg') }}"
-                         alt=""
-                         class="pointer-events-none absolute top-1/2 right-[8px] h-[16px] w-[16px] -translate-y-1/2">
-                </div>
+            <div class="relative shrink-0">
+                <img src="{{ asset('images/icons/map-pin.svg') }}"
+                     alt=""
+                     class="pointer-events-none absolute top-1/2 left-[10px] h-[16px] w-[16px] -translate-y-1/2">
+                <select name="district"
+                        aria-label="Filter kecamatan di Makassar"
+                        onchange="this.form.submit()"
+                        class="min-h-[40px] max-w-[205px] cursor-pointer appearance-none rounded-[8px] bg-[#EAF3ED] py-[8px] pr-[28px] pl-[30px] text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#1F5E3B] focus:ring-2 focus:ring-[#1F5E3B]/20 focus:outline-none">
+                    <option value="">Semua Kecamatan</option>
+                    @foreach ($districtList as $district)
+                        <option value="{{ $district }}" {{ ($currentFilters['district'] ?? '') === $district ? 'selected' : '' }}>
+                            {{ $district }}
+                        </option>
+                    @endforeach
+                </select>
+                <img src="{{ asset('images/icons/chevron-down.svg') }}"
+                     alt=""
+                     class="pointer-events-none absolute top-1/2 right-[8px] h-[16px] w-[16px] -translate-y-1/2">
+            </div>
 
-                <div class="flex flex-1 items-center gap-[8px] px-[8px]">
-                    <img src="{{ asset('images/icons/search.svg') }}" alt="" class="h-[18px] w-[18px] shrink-0">
-                    <input type="search"
-                           name="search"
-                           value="{{ $currentFilters['search'] ?? '' }}"
-                           placeholder="Cari tomat, cabai, wortel, buncis..."
-                           class="min-h-[36px] w-full bg-transparent text-[14px] leading-[20px] text-[#1C241E] placeholder:text-[#5C6860] focus:outline-none">
-                </div>
-            </form>
-        @endif
+            <div class="flex flex-1 items-center gap-[8px] px-[8px]">
+                <img src="{{ asset('images/icons/search.svg') }}" alt="" class="h-[18px] w-[18px] shrink-0">
+                <input type="search"
+                       name="search"
+                       value="{{ $currentFilters['search'] ?? '' }}"
+                       placeholder="Cari tomat, cabai, wortel, buncis..."
+                       class="min-h-[36px] w-full bg-transparent text-[14px] leading-[20px] text-[#1C241E] placeholder:text-[#5C6860] focus:outline-none">
+            </div>
+        </form>
 
         <nav aria-label="Navigasi utama desktop" class="flex shrink-0 items-center gap-[20px]">
             <a href="{{ route('catalog.index') }}"

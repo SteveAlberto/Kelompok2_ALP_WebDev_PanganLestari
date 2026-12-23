@@ -10,7 +10,6 @@
 
 <x-buyer.desktop-navbar
     active-nav="orders"
-    :show-search="false"
     :active-order-count="$activeCount"
 />
 
