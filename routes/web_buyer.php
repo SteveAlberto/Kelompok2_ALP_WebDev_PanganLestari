@@ -3,14 +3,6 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| Buyer Routes — MILIK STEVE ALBERTO (feat/fe-buyer-auth)
-|--------------------------------------------------------------------------
-| Dummy data lokal untuk slicing & uji mandiri sebelum integrasi Hari 5.
-| TODO(Hari 5): hapus dummy array & sambung ke ProductWebController / OrderWebController Steven.
-*/
-
 $makassarDistricts = [
     'Biringkanaya',
     'Bontoala',
@@ -305,6 +297,21 @@ Route::get('/bahan/{id}', function (int $id) use ($demoProducts) {
     ]);
 })->whereNumber('id')->name('products.show');
 
-// Stub sementara agar link navigasi tidak 404 sebelum Commit #5 & #6
+Route::post('/pesanan', function (Request $request) {
+    $request->validate([
+        'store_id' => ['required', 'integer'],
+        'items' => ['required', 'array', 'min:1'],
+        'items.*.product_id' => ['required', 'integer'],
+        'items.*.quantity' => ['required', 'integer', 'min:1'],
+    ]);
+
+    $code = 'PL-' . random_int(1000, 9999);
+
+    return redirect()
+        ->route('orders.index')
+        ->with('success', "Pesanan berhasil dibuat dengan kode {$code}.")
+        ->with('clear_cart', true);
+})->name('orders.store');
+
 Route::get('/pesanan', fn () => response('Stub: /pesanan (Commit #5 — Steve)'))->name('orders.index');
 Route::get('/akun', fn () => response('Stub: /akun (Commit #6 — Steve)'))->name('account.index');

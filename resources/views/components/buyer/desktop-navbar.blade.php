@@ -1,8 +1,16 @@
+@props([
+    'activeNav' => 'catalog',
+    'showSearch' => false,
+    'activeOrderCount' => 0,
+    'districts' => [],
+    'filters' => [],
+])
+
 @php
-    $navActive = $activeNav ?? 'catalog';
-    $orderBadge = (int) ($activeOrderCount ?? 0);
-    $showSearchBar = $showSearch ?? false;
-    $districtList = $districts ?? [
+    $navActive = $activeNav;
+    $orderBadge = (int) $activeOrderCount;
+    $showSearchBar = (bool) $showSearch;
+    $districtList = ! empty($districts) ? $districts : [
         'Biringkanaya',
         'Bontoala',
         'Kepulauan Sangkarrang',
@@ -19,12 +27,11 @@
         'Ujung Tanah',
         'Wajo',
     ];
-    $currentFilters = $filters ?? [];
+    $currentFilters = $filters;
 @endphp
 
 <header class="sticky top-0 z-30 hidden border-b border-[#E8E6DF] bg-[#FFFFFF] lg:block">
     <div class="mx-auto flex max-w-[1200px] items-center justify-between gap-[16px] px-[24px] py-[12px]">
-        {{-- Brand Logo --}}
         <a href="{{ route('catalog.index') }}" class="flex shrink-0 items-center gap-[8px] rounded-[8px]">
             <div class="flex size-[36px] shrink-0 items-center justify-center rounded-full bg-[#EAF3ED]">
                 <img src="{{ asset('images/icons/logo-leaf.svg') }}" alt="PanganLestari" class="h-[22px] w-[22px]">
@@ -34,7 +41,6 @@
             </span>
         </a>
 
-        {{-- Central Search Bar + District Dropdown --}}
         @if ($showSearchBar)
             <form method="GET"
                   action="{{ route('catalog.index') }}"
@@ -83,7 +89,6 @@
             </form>
         @endif
 
-        {{-- Right Navigation (3 menus only — NO Mode Penjual) --}}
         <nav aria-label="Navigasi utama desktop" class="flex shrink-0 items-center gap-[20px]">
             <a href="{{ route('catalog.index') }}"
                class="inline-flex min-h-[40px] items-center border-b-2 text-[14px] leading-[18px] font-semibold transition {{ $navActive === 'catalog' ? 'border-[#1F5E3B] text-[#1F5E3B]' : 'border-transparent text-[#5C6860] hover:text-[#1C241E]' }}">

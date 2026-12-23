@@ -36,16 +36,14 @@
     }
 @endphp
 
-{{-- Desktop Navbar --}}
-@include('components.buyer.desktop-navbar', [
-    'activeNav' => 'catalog',
-    'showSearch' => true,
-    'activeOrderCount' => $activeOrderCount ?? 0,
-    'districts' => $districts ?? [],
-    'filters' => $currentFilters,
-])
+<x-buyer.desktop-navbar
+    active-nav="catalog"
+    :show-search="true"
+    :active-order-count="$activeOrderCount ?? 0"
+    :districts="$districts ?? []"
+    :filters="$currentFilters"
+/>
 
-{{-- Mobile Sticky Top Bar --}}
 <header class="sticky top-0 z-20 border-b border-[#E8E6DF] bg-[#FAF9F5] px-[16px] pt-[8px] pb-[9px] lg:hidden">
     <div class="mx-auto flex min-h-[48px] max-w-[768px] items-center justify-between gap-2 py-[4px]">
         <a href="{{ route('catalog.index') }}" class="flex shrink-0 items-center gap-[6px] rounded-[8px]">
@@ -82,8 +80,7 @@
     </div>
 </header>
 
-<main class="mx-auto flex w-full max-w-[1200px] flex-col gap-[12px] px-[16px] pt-[16px] pb-[156px] lg:gap-[20px] lg:px-[24px] lg:pt-[24px] lg:pb-[64px]">
-    {{-- Mobile Search Bar --}}
+<main class="mx-auto flex w-full max-w-[1200px] flex-col gap-[12px] px-[16px] pt-[16px] pb-[156px] lg:gap-[20px] lg:px-[24px] lg:pt-[24px] lg:pb-[104px]">
     <form method="GET"
           action="{{ route('catalog.index') }}"
           class="flex min-h-[48px] w-full items-center gap-[8px] rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-[13px] shadow-[0_2px_4px_rgba(28,36,30,0.04)] lg:hidden">
@@ -100,7 +97,6 @@
                class="w-full bg-transparent text-[14px] leading-[20px] text-[#1C241E] placeholder:text-[#5C6860] focus:outline-none">
     </form>
 
-    {{-- Slim Sage Info Banner --}}
     <aside class="flex w-full items-start justify-between gap-[12px] rounded-[16px] bg-[#EAF3ED] px-[16px] py-[12px] lg:items-center lg:border lg:border-[#1F5E3B]/10 lg:px-[20px] lg:py-[14px]">
         <div class="flex items-start gap-[8px] lg:items-center lg:gap-[10px]">
             <img src="{{ asset('images/icons/shield-check.svg') }}" alt="" class="mt-[2px] h-[20px] w-[20px] shrink-0 lg:mt-0">
@@ -114,7 +110,6 @@
         </span>
     </aside>
 
-    {{-- Active Store Filter Chip (if redirected from Pesan Lagi / store link) --}}
     @if ($activeStoreId)
         <div class="flex items-center gap-[8px]">
             <span class="inline-flex items-center gap-[8px] rounded-full border border-[#1F5E3B]/25 bg-[#EAF3ED] px-[12px] py-[6px] text-[12px] leading-[16px] font-semibold text-[#1F5E3B]">
@@ -128,7 +123,6 @@
         </div>
     @endif
 
-    {{-- Filter Category Chips + Sort + Available Now --}}
     <div class="flex flex-col gap-[10px] lg:flex-row lg:items-center lg:justify-between">
         <nav aria-label="Kategori bahan" class="-mx-[16px] flex items-center gap-[8px] overflow-x-auto px-[16px] pb-[2px] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0">
             <a href="{{ route('catalog.index', $queryWith(['category_id' => null])) }}"
@@ -176,7 +170,6 @@
         </div>
     </div>
 
-    {{-- Product List (Mobile Horizontal Card / Desktop 3-Column Grid) --}}
     @if (count($products) === 0)
         <section class="flex flex-col items-center justify-center rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] px-6 py-16 text-center">
             <div class="flex size-[52px] items-center justify-center rounded-full bg-[#EAF3ED]">
@@ -206,8 +199,10 @@
                     $pdiscount = (int) data_get($product, 'discount_price', 0);
                     $ppercent = (int) data_get($product, 'discount_percent', 0);
                     $pcondition = data_get($product, 'condition_note');
-                    $pstart = str_replace(':', '.', data_get($product, 'pickup_start', '08:00'));
-                    $pdeadline = str_replace(':', '.', data_get($product, 'pickup_deadline', '19:00'));
+                    $pstartRaw = data_get($product, 'pickup_start', '08:00');
+                    $pdeadlineRaw = data_get($product, 'pickup_deadline', '19:00');
+                    $pstart = str_replace(':', '.', $pstartRaw);
+                    $pdeadline = str_replace(':', '.', $pdeadlineRaw);
                     $pphoto = data_get($product, 'photo_url');
                     $pweight = (float) data_get($product, 'weight_kg_per_unit', 0.5);
                     $store = data_get($product, 'store', []);
@@ -227,6 +222,7 @@
                         'quantity' => 1,
                         'max_stock' => $pstock,
                         'photo_url' => $pphoto,
+                        'pickup_deadline' => $pdeadlineRaw,
                         'store_id' => (int) $storeId,
                         'store_name' => $storeName,
                         'store_address' => $storeAddress,
@@ -234,7 +230,6 @@
                 @endphp
 
                 <article class="flex flex-col overflow-hidden rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] shadow-[0_2px_4px_rgba(28,36,30,0.04)] transition hover:border-[#1F5E3B]/30">
-                    {{-- Mobile Layout --}}
                     <div class="flex flex-col gap-[12px] p-[13px] lg:hidden">
                         <div class="flex items-start gap-[12px]">
                             <a href="{{ route('products.show', $pid) }}"
@@ -285,16 +280,19 @@
                                 </p>
                             </div>
 
-                            <button type="button"
-                                    data-cart-add
-                                    data-product='@json($cartPayload)'
-                                    class="flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[18px] text-[14px] leading-[18px] font-semibold text-white transition hover:bg-[#16442B]">
-                                Pesan
-                            </button>
+                            <div class="shrink-0"
+                                 data-cart-control
+                                 data-variant="mobile"
+                                 data-product='@json($cartPayload)'>
+                                <button type="button"
+                                        data-cart-add
+                                        class="flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[18px] text-[14px] leading-[18px] font-semibold text-white transition hover:bg-[#16442B]">
+                                    Pesan
+                                </button>
+                            </div>
                         </div>
                     </div>
 
-                    {{-- Desktop Layout --}}
                     <div class="hidden h-full flex-col lg:flex">
                         <a href="{{ route('products.show', $pid) }}" class="relative block aspect-[4/3] w-full overflow-hidden bg-[#FAF9F5]">
                             <img src="{{ $pphoto }}"
@@ -342,12 +340,16 @@
                                 </p>
                             </div>
 
-                            <button type="button"
-                                    data-cart-add
-                                    data-product='@json($cartPayload)'
-                                    class="mt-[8px] flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[16px] text-[14px] leading-[18px] font-semibold text-white transition hover:bg-[#16442B]">
-                                Pesan
-                            </button>
+                            <div class="mt-[8px]"
+                                 data-cart-control
+                                 data-variant="desktop"
+                                 data-product='@json($cartPayload)'>
+                                <button type="button"
+                                        data-cart-add
+                                        class="flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[16px] text-[14px] leading-[18px] font-semibold text-white transition hover:bg-[#16442B]">
+                                    Pesan
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -356,12 +358,10 @@
     @endif
 </main>
 
-{{-- Slot integrasi Floating Cart Bar (Opsi A — Commit #4 floating-cart.js) --}}
-<div id="floating-cart-bar-root"></div>
+<x-buyer.cart-modal :catalog-url="route('catalog.index')" />
 
-{{-- Mobile Bottom Navigation --}}
-@include('components.buyer.mobile-bottom-nav', [
-    'activeNav' => 'catalog',
-    'activeOrderCount' => $activeOrderCount ?? 0,
-])
+<x-buyer.mobile-bottom-nav
+    active-nav="catalog"
+    :active-order-count="$activeOrderCount ?? 0"
+/>
 @endsection

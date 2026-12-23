@@ -14,8 +14,10 @@
     $ppercent = (int) data_get($product, 'discount_percent', 0);
     $pcondition = data_get($product, 'condition_note');
     $pdescription = data_get($product, 'description');
-    $pstart = str_replace(':', '.', data_get($product, 'pickup_start', '08:00'));
-    $pdeadline = str_replace(':', '.', data_get($product, 'pickup_deadline', '19:00'));
+    $pstartRaw = data_get($product, 'pickup_start', '08:00');
+    $pdeadlineRaw = data_get($product, 'pickup_deadline', '19:00');
+    $pstart = str_replace(':', '.', $pstartRaw);
+    $pdeadline = str_replace(':', '.', $pdeadlineRaw);
     $pweight = (float) data_get($product, 'weight_kg_per_unit', 0.5);
     $photoUrls = array_values(array_filter(data_get($product, 'photo_urls', [data_get($product, 'photo_url')])));
     $primaryPhoto = $photoUrls[0] ?? '';
@@ -39,20 +41,19 @@
         'discount_price' => $pdiscount,
         'max_stock' => $pstock,
         'photo_url' => $primaryPhoto,
+        'pickup_deadline' => $pdeadlineRaw,
         'store_id' => (int) $storeId,
         'store_name' => $storeName,
         'store_address' => $storeAddress,
     ];
 @endphp
 
-{{-- Desktop Navbar --}}
-@include('components.buyer.desktop-navbar', [
-    'activeNav' => 'catalog',
-    'showSearch' => false,
-    'activeOrderCount' => $activeOrderCount ?? 0,
-])
+<x-buyer.desktop-navbar
+    active-nav="catalog"
+    :show-search="false"
+    :active-order-count="$activeOrderCount ?? 0"
+/>
 
-{{-- Mobile Sticky Contextual Top Bar --}}
 <header class="sticky top-0 z-20 border-b border-[#E8E6DF] bg-[#FAF9F5] px-[16px] pt-[8px] pb-[9px] lg:hidden">
     <div class="mx-auto flex min-h-[48px] max-w-[768px] items-center gap-[8px]">
         <a href="{{ route('catalog.index') }}"
@@ -66,8 +67,7 @@
     </div>
 </header>
 
-<main class="mx-auto w-full max-w-[768px] px-[16px] pt-[16px] pb-[150px] lg:max-w-[1040px] lg:px-[24px] lg:pt-[24px] lg:pb-[64px]">
-    {{-- Desktop Breadcrumb --}}
+<main class="mx-auto w-full max-w-[768px] px-[16px] pt-[16px] pb-[150px] lg:max-w-[1040px] lg:px-[24px] lg:pt-[24px] lg:pb-[104px]">
     <nav aria-label="Breadcrumb" class="mb-[16px] hidden items-center gap-[8px] text-[13px] font-medium text-[#5C6860] lg:flex">
         <a href="{{ route('catalog.index') }}" class="hover:text-[#1F5E3B]">Katalog Belanja</a>
         <span>/</span>
@@ -75,9 +75,7 @@
     </nav>
 
     <div class="flex flex-col gap-[16px] lg:grid lg:grid-cols-12 lg:items-start lg:gap-[24px]">
-        {{-- Left Column (Photo Gallery + Condition Card) --}}
         <div class="flex flex-col gap-[16px] lg:col-span-7">
-            {{-- Photo Gallery --}}
             <section aria-label="Foto bahan"
                      class="overflow-hidden rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] shadow-[0_2px_8px_rgba(28,36,30,0.04)]">
                 <div class="relative aspect-[4/3] w-full overflow-hidden bg-[#FAF9F5]">
@@ -105,7 +103,6 @@
                 </div>
             </section>
 
-            {{-- Condition & Suggestion Card --}}
             <article class="flex flex-col gap-[12px] rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
                 <header class="flex items-center gap-[8px]">
                     <img src="{{ asset('images/icons/condition-check.svg') }}" alt="" class="h-[20px] w-[20px] shrink-0">
@@ -128,9 +125,7 @@
             </article>
         </div>
 
-        {{-- Right Column (Header + Store + Notice + Desktop Action Card) --}}
         <div class="flex flex-col gap-[16px] lg:col-span-5">
-            {{-- Product Header --}}
             <section class="flex flex-col gap-[8px]">
                 <div class="flex items-start justify-between gap-[12px]">
                     <h1 class="text-[20px] leading-[28px] font-bold tracking-[-0.2px] text-[#1C241E] lg:text-[24px] lg:leading-[32px]">
@@ -164,7 +159,6 @@
                 </div>
             </section>
 
-            {{-- Store Location Card --}}
             <article class="flex flex-col gap-[12px] rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
                 <div class="flex items-start justify-between gap-[12px]">
                     <div class="flex min-w-0 flex-col gap-[6px]">
@@ -201,7 +195,6 @@
                 </div>
             </article>
 
-            {{-- Soft Amber Notice Box --}}
             <aside class="flex items-start gap-[10px] rounded-[16px] border border-[#F3D9B1] bg-[#FEF5E7] p-[17px]">
                 <img src="{{ asset('images/icons/timer-amber.svg') }}" alt="" class="mt-[2px] h-[20px] w-[20px] shrink-0">
                 <p class="text-[14px] leading-[20px] text-[#945B09]">
@@ -209,7 +202,6 @@
                 </p>
             </aside>
 
-            {{-- Desktop Action Card (mirrors sticky mobile bar) --}}
             <section class="hidden flex-col gap-[12px] rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)] lg:flex">
                 <div class="flex items-center justify-between gap-[12px]">
                     <div class="flex items-center overflow-hidden rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5]">
@@ -249,7 +241,8 @@
     </div>
 </main>
 
-{{-- Mobile Sticky Bottom Action Bar --}}
+<x-buyer.cart-modal :catalog-url="route('catalog.index')" />
+
 <footer class="fixed inset-x-0 bottom-0 z-30 border-t border-[#E8E6DF] bg-[#FFFFFF] px-[16px] pt-[12px] pb-[14px] shadow-[0_-4px_8px_rgba(28,36,30,0.06)] lg:hidden">
     <div class="mx-auto flex max-w-[768px] flex-col gap-[8px]">
         <div class="flex items-center justify-between gap-[12px]">

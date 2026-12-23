@@ -1,6 +1,11 @@
+@props([
+    'activeNav' => 'catalog',
+    'activeOrderCount' => 0,
+])
+
 @php
-    $navActive = $activeNav ?? 'catalog';
-    $orderBadge = (int) ($activeOrderCount ?? 0);
+    $navActive = $activeNav;
+    $orderBadge = (int) $activeOrderCount;
 @endphp
 
 <nav aria-label="Navigasi utama mobile"
