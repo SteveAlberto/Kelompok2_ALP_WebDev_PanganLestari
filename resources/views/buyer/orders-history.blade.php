@@ -29,13 +29,13 @@
             </h1>
 
             <nav aria-label="Status pesanan"
-                 class="grid w-full grid-cols-2 gap-[4px] rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] p-[5px] lg:w-[248px]">
+                 class="grid w-full grid-cols-2 gap-[4px] rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] p-[5px] lg:w-[224px] lg:p-[4px]">
                 <a href="{{ route('orders.index') }}"
-                   class="flex min-h-[44px] items-center justify-center rounded-[8px] px-[12px] text-[14px] leading-[18px] font-semibold text-[#5C6860] transition hover:text-[#1C241E]">
+                   class="flex min-h-[44px] items-center justify-center rounded-[8px] px-[12px] text-[14px] leading-[18px] font-semibold text-[#5C6860] transition hover:text-[#1C241E] lg:min-h-[36px] lg:text-[13px]">
                     Aktif ({{ $activeCount }})
                 </a>
                 <span aria-current="page"
-                      class="flex min-h-[44px] items-center justify-center rounded-[8px] bg-[#1F5E3B] px-[12px] text-[14px] leading-[18px] font-semibold text-white">
+                      class="flex min-h-[44px] items-center justify-center rounded-[8px] bg-[#1F5E3B] px-[12px] text-[14px] leading-[18px] font-semibold text-white lg:min-h-[36px] lg:text-[13px]">
                     Riwayat
                 </span>
             </nav>

@@ -22,13 +22,13 @@
             </h1>
 
             <nav aria-label="Status pesanan"
-                 class="grid w-full grid-cols-2 gap-[4px] rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] p-[5px] lg:w-[248px]">
+                 class="grid w-full grid-cols-2 gap-[4px] rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] p-[5px] lg:w-[224px] lg:p-[4px]">
                 <span aria-current="page"
-                      class="flex min-h-[44px] items-center justify-center rounded-[8px] bg-[#1F5E3B] px-[12px] text-[14px] leading-[18px] font-semibold text-white">
+                      class="flex min-h-[44px] items-center justify-center rounded-[8px] bg-[#1F5E3B] px-[12px] text-[14px] leading-[18px] font-semibold text-white lg:min-h-[36px] lg:text-[13px]">
                     Aktif ({{ $activeCount }})
                 </span>
                 <a href="{{ route('orders.index', ['tab' => 'riwayat']) }}"
-                   class="flex min-h-[44px] items-center justify-center rounded-[8px] px-[12px] text-[14px] leading-[18px] font-semibold text-[#5C6860] transition hover:text-[#1C241E]">
+                   class="flex min-h-[44px] items-center justify-center rounded-[8px] px-[12px] text-[14px] leading-[18px] font-semibold text-[#5C6860] transition hover:text-[#1C241E] lg:min-h-[36px] lg:text-[13px]">
                     Riwayat
                 </a>
             </nav>
@@ -61,7 +61,7 @@
             </a>
         </section>
     @else
-        <div class="{{ $activeCount === 1 ? 'mx-auto grid max-w-[520px] grid-cols-1 gap-[16px]' : 'grid grid-cols-1 gap-[16px] lg:grid-cols-2 lg:gap-[20px]' }}">
+        <div class="{{ $activeCount === 1 ? 'grid grid-cols-1 gap-[16px] lg:grid-cols-12 lg:items-start lg:gap-[24px]' : 'grid grid-cols-1 gap-[16px] lg:grid-cols-2 lg:gap-[20px]' }}">
             @foreach ($activeOrders as $order)
                 @php
                     $orderId = data_get($order, 'id');
@@ -89,7 +89,7 @@
                     $remainingMinutes = max(0, (int) ceil(\Illuminate\Support\Carbon::now()->diffInSeconds(\Illuminate\Support\Carbon::parse($expiresIso), false) / 60));
                 @endphp
 
-                <article class="flex flex-col gap-[16px] rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+                <article class="flex flex-col gap-[16px] rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)] {{ $activeCount === 1 ? 'lg:col-span-7' : '' }}">
                     <div class="flex flex-wrap items-center gap-[8px]">
                         <span class="inline-flex items-center rounded-full bg-[#FEF5E7] px-[12px] py-[4px] text-[12px] leading-[16px] font-semibold text-[#945B09]">
                             Menunggu Diambil
@@ -206,6 +206,44 @@
                     </div>
                 </article>
             @endforeach
+
+            @if ($activeCount === 1)
+                <aside class="hidden flex-col gap-[16px] lg:col-span-5 lg:flex">
+                    <section class="flex flex-col gap-[16px] rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-[20px] shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+                        <h2 class="text-[16px] leading-[22px] font-bold text-[#1C241E]">
+                            Cara Ambil di Lapak
+                        </h2>
+
+                        <ol class="flex flex-col gap-[14px]">
+                            <li class="flex items-start gap-[12px]">
+                                <span class="flex size-[28px] shrink-0 items-center justify-center rounded-full bg-[#EAF3ED] text-[13px] font-bold text-[#1F5E3B] tabular-nums">1</span>
+                                <div>
+                                    <p class="text-[14px] leading-[20px] font-semibold text-[#1C241E]">Datang sebelum batas waktu</p>
+                                    <p class="mt-[2px] text-[13px] leading-[18px] text-[#5C6860]">Stok dikunci 60 menit. Bila masih di jalan saat sisa ≤ 15 menit, gunakan tombol +45 mnt (maks. 1×).</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-[12px]">
+                                <span class="flex size-[28px] shrink-0 items-center justify-center rounded-full bg-[#EAF3ED] text-[13px] font-bold text-[#1F5E3B] tabular-nums">2</span>
+                                <div>
+                                    <p class="text-[14px] leading-[20px] font-semibold text-[#1C241E]">Sebutkan kode <span class="font-mono">PL-XXXX</span></p>
+                                    <p class="mt-[2px] text-[13px] leading-[18px] text-[#5C6860]">Tunjukkan atau sebutkan kode unik pesanan ke penjual agar pesanan diverifikasi.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-[12px]">
+                                <span class="flex size-[28px] shrink-0 items-center justify-center rounded-full bg-[#EAF3ED] text-[13px] font-bold text-[#1F5E3B] tabular-nums">3</span>
+                                <div>
+                                    <p class="text-[14px] leading-[20px] font-semibold text-[#1C241E]">Bayar langsung di lapak</p>
+                                    <p class="mt-[2px] text-[13px] leading-[18px] text-[#5C6860]">Pembayaran dilakukan langsung di tempat menggunakan Tunai atau QRIS lapak.</p>
+                                </div>
+                            </li>
+                        </ol>
+                    </section>
+
+                    <div class="rounded-[16px] border border-[#1F5E3B]/15 bg-[#EAF3ED] p-[16px] text-[13px] leading-[19px] text-[#1F5E3B]">
+                        Kamu dapat memiliki hingga <strong class="font-semibold">5 pesanan aktif</strong> sekaligus. Pesanan yang melewati batas waktu akan dibatalkan otomatis dan stok kembali ke lapak.
+                    </div>
+                </aside>
+            @endif
         </div>
     @endif
 </main>
