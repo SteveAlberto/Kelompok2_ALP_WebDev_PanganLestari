@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Route;
 
 $makassarDistricts = [
@@ -56,6 +57,7 @@ $demoProducts = [
             'store_name' => 'Lapak Daeng Rani',
             'address' => 'Pasar Terong Blok B No. 12, Makassar',
             'district' => 'Panakkukang',
+            'phone' => '6281234567890',
             'pickup_hours' => '08:00-19:00 WITA',
             'maps_url' => 'https://maps.google.com/?q=Pasar+Terong+Makassar',
             'is_open' => true,
@@ -88,6 +90,7 @@ $demoProducts = [
             'store_name' => 'Kios Sayur Baji',
             'address' => 'Jl. Pengayoman No. 18, Makassar',
             'district' => 'Rappocini',
+            'phone' => '6281298765432',
             'pickup_hours' => '09:00-18:00 WITA',
             'maps_url' => 'https://maps.google.com/?q=Pengayoman+Makassar',
             'is_open' => true,
@@ -120,6 +123,7 @@ $demoProducts = [
             'store_name' => 'Lapak Hj. Rahma',
             'address' => 'Pasar Toddopuli Blok A, Makassar',
             'district' => 'Tamalate',
+            'phone' => '6281355566677',
             'pickup_hours' => '08:00-19:00 WITA',
             'maps_url' => 'https://maps.google.com/?q=Pasar+Toddopuli+Makassar',
             'is_open' => true,
@@ -152,6 +156,7 @@ $demoProducts = [
             'store_name' => 'Lapak Daeng Rani',
             'address' => 'Pasar Terong Blok B No. 12, Makassar',
             'district' => 'Panakkukang',
+            'phone' => '6281234567890',
             'pickup_hours' => '08:00-19:00 WITA',
             'maps_url' => 'https://maps.google.com/?q=Pasar+Terong+Makassar',
             'is_open' => true,
@@ -184,6 +189,7 @@ $demoProducts = [
             'store_name' => 'Kios Sayur Baji',
             'address' => 'Jl. Pengayoman No. 18, Makassar',
             'district' => 'Rappocini',
+            'phone' => '6281298765432',
             'pickup_hours' => '09:00-18:00 WITA',
             'maps_url' => 'https://maps.google.com/?q=Pengayoman+Makassar',
             'is_open' => true,
@@ -217,6 +223,7 @@ $demoProducts = [
             'store_name' => 'Lapak Hj. Rahma',
             'address' => 'Pasar Toddopuli Blok A, Makassar',
             'district' => 'Tamalate',
+            'phone' => '6281355566677',
             'pickup_hours' => '08:00-19:00 WITA',
             'maps_url' => 'https://maps.google.com/?q=Pasar+Toddopuli+Makassar',
             'is_open' => true,
@@ -226,7 +233,189 @@ $demoProducts = [
     ],
 ];
 
-Route::get('/katalog', function (Request $request) use ($demoProducts, $categories, $makassarDistricts) {
+$defaultActiveOrders = fn () => [
+    [
+        'id' => 101,
+        'order_code' => 'PL-7492',
+        'status' => 'ready_pickup',
+        'total_price' => 15000,
+        'session_window' => '08.00–19.00 WITA',
+        'session_deadline_at' => Carbon::now('Asia/Makassar')->addHours(3)->toIso8601String(),
+        'pickup_expires_at' => Carbon::now('Asia/Makassar')->addMinutes(14)->toIso8601String(),
+        'is_extended' => false,
+        'can_extend' => true,
+        'store' => [
+            'id' => 1,
+            'store_name' => 'Lapak Daeng Rani',
+            'address' => 'Pasar Terong Blok B No. 12, Makassar',
+            'district' => 'Panakkukang',
+            'phone' => '6281234567890',
+            'maps_url' => 'https://maps.google.com/?q=Pasar+Terong+Makassar',
+        ],
+        'items' => [
+            [
+                'product_id' => 1,
+                'product_name' => 'Tomat Merah Lokal',
+                'unit' => '1 kg',
+                'quantity' => 2,
+                'original_price_at_order' => 14000,
+                'price_at_order' => 7500,
+                'weight_kg_per_unit' => 1.0,
+                'max_stock' => 4,
+                'photo_url' => asset('images/demo/tomat-1.png'),
+                'pickup_deadline' => '19:00',
+            ],
+        ],
+    ],
+];
+
+$defaultHistoryOrders = fn () => [
+    [
+        'id' => 98,
+        'order_code' => 'PL-7410',
+        'display_date' => '10 Des, 09.30',
+        'status' => 'completed',
+        'total_price' => 10000,
+        'has_rated' => false,
+        'user_rating' => null,
+        'has_reported' => false,
+        'store' => [
+            'id' => 2,
+            'store_name' => 'Kios Sayur Baji',
+            'address' => 'Jl. Pengayoman No. 18, Makassar',
+            'district' => 'Rappocini',
+        ],
+        'items' => [
+            [
+                'product_id' => 2,
+                'product_name' => 'Wortel Lokal',
+                'unit' => '500 gr',
+                'quantity' => 2,
+                'original_price_at_order' => 9000,
+                'price_at_order' => 5000,
+                'weight_kg_per_unit' => 0.5,
+                'max_stock' => 6,
+                'photo_url' => asset('images/demo/wortel.png'),
+                'pickup_deadline' => '18:00',
+            ],
+        ],
+    ],
+    [
+        'id' => 95,
+        'order_code' => 'PL-7388',
+        'display_date' => '8 Des, 16.45',
+        'status' => 'completed',
+        'total_price' => 16000,
+        'has_rated' => true,
+        'user_rating' => 5,
+        'has_reported' => false,
+        'store' => [
+            'id' => 1,
+            'store_name' => 'Lapak Daeng Rani',
+            'address' => 'Pasar Terong Blok B No. 12, Makassar',
+            'district' => 'Panakkukang',
+        ],
+        'items' => [
+            [
+                'product_id' => 4,
+                'product_name' => 'Cabai Rawit Merah',
+                'unit' => '500 gr',
+                'quantity' => 1,
+                'original_price_at_order' => 26000,
+                'price_at_order' => 16000,
+                'weight_kg_per_unit' => 0.5,
+                'max_stock' => 4,
+                'photo_url' => asset('images/demo/tomat-2.png'),
+                'pickup_deadline' => '19:00',
+            ],
+        ],
+    ],
+    [
+        'id' => 91,
+        'order_code' => 'PL-7305',
+        'display_date' => '5 Des, 11.15',
+        'status' => 'expired',
+        'total_price' => 7500,
+        'has_rated' => false,
+        'user_rating' => null,
+        'has_reported' => false,
+        'store' => [
+            'id' => 1,
+            'store_name' => 'Lapak Daeng Rani',
+            'address' => 'Pasar Terong Blok B No. 12, Makassar',
+            'district' => 'Panakkukang',
+        ],
+        'items' => [
+            [
+                'product_id' => 1,
+                'product_name' => 'Tomat Merah Lokal',
+                'unit' => '1 kg',
+                'quantity' => 1,
+                'original_price_at_order' => 14000,
+                'price_at_order' => 7500,
+                'weight_kg_per_unit' => 1.0,
+                'max_stock' => 4,
+                'photo_url' => asset('images/demo/tomat-1.png'),
+                'pickup_deadline' => '19:00',
+            ],
+        ],
+    ],
+    [
+        'id' => 88,
+        'order_code' => 'PL-7290',
+        'display_date' => '2 Des, 08.20',
+        'status' => 'cancelled',
+        'total_price' => 6000,
+        'has_rated' => false,
+        'user_rating' => null,
+        'has_reported' => false,
+        'store' => [
+            'id' => 3,
+            'store_name' => 'Lapak Hj. Rahma',
+            'address' => 'Pasar Toddopuli Blok A, Makassar',
+            'district' => 'Tamalate',
+        ],
+        'items' => [
+            [
+                'product_id' => 3,
+                'product_name' => 'Buncis Segar',
+                'unit' => '500 gr',
+                'quantity' => 1,
+                'original_price_at_order' => 11000,
+                'price_at_order' => 6000,
+                'weight_kg_per_unit' => 0.5,
+                'max_stock' => 6,
+                'photo_url' => asset('images/demo/buncis.png'),
+                'pickup_deadline' => '19:00',
+            ],
+        ],
+    ],
+];
+
+$loadOrdersState = function (Request $request) use ($defaultActiveOrders, $defaultHistoryOrders) {
+    $active = $request->session()->get('demo_active_orders');
+    if (! is_array($active)) {
+        $active = $defaultActiveOrders();
+        $request->session()->put('demo_active_orders', $active);
+    }
+
+    $history = $request->session()->get('demo_history_orders');
+    if (! is_array($history)) {
+        $history = $defaultHistoryOrders();
+        $request->session()->put('demo_history_orders', $history);
+    }
+
+    return [$active, $history];
+};
+
+$demoImpact = [
+    'saved_kg' => 4.5,
+    'saved_display' => '4,5 kg',
+    'total_savings' => 38500,
+];
+
+Route::get('/katalog', function (Request $request) use ($demoProducts, $categories, $makassarDistricts, $loadOrdersState) {
+    [$activeOrders] = $loadOrdersState($request);
     $search = trim((string) $request->query('search', ''));
     $district = trim((string) $request->query('district', ''));
     $categoryId = trim((string) $request->query('category_id', ''));
@@ -257,7 +446,7 @@ Route::get('/katalog', function (Request $request) use ($demoProducts, $categori
     }
 
     if ($availableNow) {
-        $nowTime = now()->format('H:i');
+        $nowTime = now('Asia/Makassar')->format('H:i');
         $items = $items->filter(fn (array $p) => $p['status'] === 'available' && $p['stock'] > 0 && $p['pickup_start'] <= $nowTime && $p['pickup_deadline'] >= $nowTime);
     }
 
@@ -274,7 +463,7 @@ Route::get('/katalog', function (Request $request) use ($demoProducts, $categori
         'products' => $items->values()->all(),
         'categories' => $categories,
         'districts' => $makassarDistricts,
-        'activeOrderCount' => 1,
+        'activeOrderCount' => count($activeOrders),
         'activeStoreCount' => $activeStoreCount,
         'filters' => [
             'search' => $search,
@@ -287,25 +476,77 @@ Route::get('/katalog', function (Request $request) use ($demoProducts, $categori
     ]);
 })->name('catalog.index');
 
-Route::get('/bahan/{id}', function (int $id) use ($demoProducts) {
+Route::get('/bahan/{id}', function (Request $request, int $id) use ($demoProducts, $loadOrdersState) {
+    [$activeOrders] = $loadOrdersState($request);
     $product = collect($demoProducts)->firstWhere('id', $id);
     abort_if(! $product, 404);
 
     return view('buyer.product-detail', [
         'product' => $product,
-        'activeOrderCount' => 1,
+        'activeOrderCount' => count($activeOrders),
     ]);
 })->whereNumber('id')->name('products.show');
 
-Route::post('/pesanan', function (Request $request) {
-    $request->validate([
+Route::post('/pesanan', function (Request $request) use ($demoProducts, $loadOrdersState) {
+    $validated = $request->validate([
         'store_id' => ['required', 'integer'],
         'items' => ['required', 'array', 'min:1'],
         'items.*.product_id' => ['required', 'integer'],
         'items.*.quantity' => ['required', 'integer', 'min:1'],
     ]);
 
+    [$activeOrders] = $loadOrdersState($request);
+    if (count($activeOrders) >= 5) {
+        return redirect()
+            ->route('orders.index')
+            ->with('error', 'Maksimal 5 pesanan aktif sekaligus.');
+    }
+
+    $productsById = collect($demoProducts)->keyBy('id');
+    $orderItems = [];
+    $totalPrice = 0;
+    $store = null;
+
+    foreach ($validated['items'] as $row) {
+        $prod = $productsById->get((int) $row['product_id']);
+        if (! $prod) {
+            continue;
+        }
+        $qty = (int) $row['quantity'];
+        $totalPrice += (int) $prod['discount_price'] * $qty;
+        $store = $prod['store'];
+        $orderItems[] = [
+            'product_id' => (int) $prod['id'],
+            'product_name' => $prod['name'],
+            'unit' => $prod['unit'],
+            'quantity' => $qty,
+            'original_price_at_order' => (int) $prod['original_price'],
+            'price_at_order' => (int) $prod['discount_price'],
+            'weight_kg_per_unit' => (float) $prod['weight_kg_per_unit'],
+            'max_stock' => (int) $prod['stock'],
+            'photo_url' => $prod['photo_url'],
+            'pickup_deadline' => $prod['pickup_deadline'],
+        ];
+    }
+
     $code = 'PL-' . random_int(1000, 9999);
+    if ($store && count($orderItems) > 0) {
+        $newOrder = [
+            'id' => random_int(200, 9999),
+            'order_code' => $code,
+            'status' => 'ready_pickup',
+            'total_price' => $totalPrice,
+            'session_window' => '08.00–19.00 WITA',
+            'session_deadline_at' => Carbon::now('Asia/Makassar')->addHours(3)->toIso8601String(),
+            'pickup_expires_at' => Carbon::now('Asia/Makassar')->addMinutes(60)->toIso8601String(),
+            'is_extended' => false,
+            'can_extend' => false,
+            'store' => $store,
+            'items' => $orderItems,
+        ];
+        array_unshift($activeOrders, $newOrder);
+        $request->session()->put('demo_active_orders', $activeOrders);
+    }
 
     return redirect()
         ->route('orders.index')
@@ -313,5 +554,110 @@ Route::post('/pesanan', function (Request $request) {
         ->with('clear_cart', true);
 })->name('orders.store');
 
-Route::get('/pesanan', fn () => response('Stub: /pesanan (Commit #5 — Steve)'))->name('orders.index');
+Route::get('/pesanan', function (Request $request) use ($loadOrdersState, $demoImpact) {
+    [$activeOrders, $historyOrders] = $loadOrdersState($request);
+    $tab = (string) $request->query('tab', 'aktif');
+
+    if ($tab === 'riwayat') {
+        $statusFilter = (string) $request->query('status', '');
+        if (! in_array($statusFilter, ['', 'completed', 'cancelled', 'expired'], true)) {
+            $statusFilter = '';
+        }
+
+        $filtered = $statusFilter === ''
+            ? $historyOrders
+            : array_values(array_filter($historyOrders, fn (array $o) => ($o['status'] ?? '') === $statusFilter));
+
+        return view('buyer.orders-history', [
+            'historyOrders' => $filtered,
+            'activeOrderCount' => count($activeOrders),
+            'activeStatus' => $statusFilter,
+            'impact' => $demoImpact,
+        ]);
+    }
+
+    return view('buyer.orders-active', [
+        'activeOrders' => $activeOrders,
+        'impact' => $demoImpact,
+    ]);
+})->name('orders.index');
+
+Route::patch('/pesanan/{id}/extend', function (Request $request, int $id) use ($loadOrdersState) {
+    [$activeOrders] = $loadOrdersState($request);
+    $updated = false;
+
+    foreach ($activeOrders as &$order) {
+        if ((int) ($order['id'] ?? 0) !== $id) {
+            continue;
+        }
+        if (! empty($order['is_extended'])) {
+            return redirect()
+                ->route('orders.index')
+                ->with('error', 'Pesanan ini sudah pernah diperpanjang 1 kali.');
+        }
+
+        $currentExpires = Carbon::parse($order['pickup_expires_at'])->timezone('Asia/Makassar');
+        $sessionDeadline = Carbon::parse($order['session_deadline_at'])->timezone('Asia/Makassar');
+        $extended = $currentExpires->copy()->addMinutes(45);
+        if ($extended->greaterThan($sessionDeadline)) {
+            $extended = $sessionDeadline;
+        }
+
+        $order['pickup_expires_at'] = $extended->toIso8601String();
+        $order['is_extended'] = true;
+        $order['can_extend'] = false;
+        $updated = true;
+        break;
+    }
+    unset($order);
+
+    if ($updated) {
+        $request->session()->put('demo_active_orders', $activeOrders);
+
+        return redirect()
+            ->route('orders.index')
+            ->with('success', 'Waktu pengambilan berhasil diperpanjang +45 menit.');
+    }
+
+    return redirect()
+        ->route('orders.index')
+        ->with('error', 'Pesanan tidak ditemukan.');
+})->whereNumber('id')->name('orders.extend');
+
+Route::patch('/pesanan/{id}/batal', function (Request $request, int $id) use ($loadOrdersState) {
+    [$activeOrders, $historyOrders] = $loadOrdersState($request);
+    $foundIndex = null;
+
+    foreach ($activeOrders as $idx => $order) {
+        if ((int) ($order['id'] ?? 0) === $id) {
+            $foundIndex = $idx;
+            break;
+        }
+    }
+
+    if ($foundIndex === null) {
+        return redirect()
+            ->route('orders.index')
+            ->with('error', 'Pesanan aktif tidak ditemukan.');
+    }
+
+    $cancelled = $activeOrders[$foundIndex];
+    array_splice($activeOrders, $foundIndex, 1);
+
+    $cancelled['status'] = 'cancelled';
+    $cancelled['cancelled_by'] = 'buyer';
+    $cancelled['display_date'] = Carbon::now('Asia/Makassar')->format('d M, H.i');
+    $cancelled['has_rated'] = false;
+    $cancelled['user_rating'] = null;
+    $cancelled['has_reported'] = false;
+    array_unshift($historyOrders, $cancelled);
+
+    $request->session()->put('demo_active_orders', array_values($activeOrders));
+    $request->session()->put('demo_history_orders', array_values($historyOrders));
+
+    return redirect()
+        ->route('orders.index', ['tab' => 'riwayat'])
+        ->with('success', "Pesanan {$cancelled['order_code']} dibatalkan dan stok dikembalikan.");
+})->whereNumber('id')->name('orders.cancel');
+
 Route::get('/akun', fn () => response('Stub: /akun (Commit #6 — Steve)'))->name('account.index');
