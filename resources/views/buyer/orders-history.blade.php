@@ -198,6 +198,7 @@
                                     data-order-id="{{ $orderId }}"
                                     data-order-code="{{ $orderCode }}"
                                     data-store-name="{{ $storeName }}"
+                                    data-item-summary="{{ $itemName }} · {{ $itemUnit }} (×{{ $itemQty }} {{ $unitLabel }})"
                                     class="inline-flex min-h-[36px] cursor-pointer items-center gap-[4px] rounded-[8px] px-[8px] text-[12px] leading-[16px] font-semibold text-[#5C6860] transition hover:bg-[#FEECEB] hover:text-[#B42318]">
                                 <img src="{{ asset('images/icons/flag-report.svg') }}" alt="" class="h-[16px] w-[16px] shrink-0">
                                 <span>Laporkan</span>
@@ -222,6 +223,8 @@
                                         data-order-id="{{ $orderId }}"
                                         data-order-code="{{ $orderCode }}"
                                         data-store-name="{{ $storeName }}"
+                                        data-item-summary="{{ $itemName }} · {{ $itemUnit }} (×{{ $itemQty }} {{ $unitLabel }})"
+                                        data-item-photo="{{ $itemPhoto }}"
                                         class="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-[6px] rounded-[12px] bg-[#1F5E3B] px-[14px] text-[14px] leading-[18px] font-semibold text-white transition hover:bg-[#16442B]">
                                     <img src="{{ asset('images/icons/star-gold.svg') }}" alt="" class="h-[16px] w-[16px] shrink-0">
                                     <span>Beri Rating</span>
@@ -250,6 +253,10 @@
 </main>
 
 <x-buyer.cart-modal :catalog-url="route('catalog.index')" />
+
+<x-buyer.rating-modal />
+
+<x-buyer.report-modal />
 
 <x-buyer.mobile-bottom-nav
     active-nav="orders"
@@ -282,6 +289,8 @@
                         orderId: btn.dataset.orderId,
                         orderCode: btn.dataset.orderCode,
                         storeName: btn.dataset.storeName,
+                        itemSummary: btn.dataset.itemSummary,
+                        itemPhoto: btn.dataset.itemPhoto,
                     },
                 }));
             });
@@ -294,6 +303,7 @@
                         orderId: btn.dataset.orderId,
                         orderCode: btn.dataset.orderCode,
                         storeName: btn.dataset.storeName,
+                        itemSummary: btn.dataset.itemSummary,
                     },
                 }));
             });

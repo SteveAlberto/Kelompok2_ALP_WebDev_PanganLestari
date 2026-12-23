@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\Rule;
 
 $makassarDistricts = [
     'Biringkanaya',
@@ -660,4 +661,115 @@ Route::patch('/pesanan/{id}/batal', function (Request $request, int $id) use ($l
         ->with('success', "Pesanan {$cancelled['order_code']} dibatalkan dan stok dikembalikan.");
 })->whereNumber('id')->name('orders.cancel');
 
-Route::get('/akun', fn () => response('Stub: /akun (Commit #6 — Steve)'))->name('account.index');
+Route::post('/pesanan/{id}/rating', function (Request $request, int $id) use ($loadOrdersState) {
+    $validated = $request->validate([
+        'rating' => ['required', 'integer', 'min:1', 'max:5'],
+        'tags' => ['nullable', 'array'],
+        'tags.*' => ['string', Rule::in(['sesuai_foto', 'layak_masak', 'penjual_ramah', 'ambil_cepat'])],
+        'comment' => ['nullable', 'string', 'max:500'],
+    ]);
+
+    [, $historyOrders] = $loadOrdersState($request);
+    $found = false;
+
+    foreach ($historyOrders as &$order) {
+        if ((int) ($order['id'] ?? 0) !== $id) {
+            continue;
+        }
+        if (($order['status'] ?? '') !== 'completed') {
+            return redirect()
+                ->route('orders.index', ['tab' => 'riwayat'])
+                ->with('error', 'Rating hanya dapat diberikan untuk pesanan yang sudah selesai.');
+        }
+        if (! empty($order['has_rated'])) {
+            return redirect()
+                ->route('orders.index', ['tab' => 'riwayat'])
+                ->with('error', 'Pesanan ini sudah pernah diberi rating.');
+        }
+        $order['has_rated'] = true;
+        $order['user_rating'] = (int) $validated['rating'];
+        $found = true;
+        break;
+    }
+    unset($order);
+
+    if ($found) {
+        $request->session()->put('demo_history_orders', $historyOrders);
+
+        return redirect()
+            ->route('orders.index', ['tab' => 'riwayat'])
+            ->with('success', 'Terima kasih, penilaianmu berhasil disimpan.');
+    }
+
+    return redirect()
+        ->route('orders.index', ['tab' => 'riwayat'])
+        ->with('error', 'Pesanan tidak ditemukan.');
+})->whereNumber('id')->name('orders.rating');
+
+Route::post('/pesanan/{id}/report', function (Request $request, int $id) use ($loadOrdersState) {
+    $request->validate([
+        'reason' => ['required', Rule::in(['bahan_busuk', 'foto_tidak_sesuai', 'harga_tidak_sesuai', 'lapak_tutup', 'lainnya'])],
+        'description' => ['nullable', 'required_if:reason,lainnya', 'string', 'max:500'],
+        'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+    ]);
+
+    [, $historyOrders] = $loadOrdersState($request);
+    $found = false;
+
+    foreach ($historyOrders as &$order) {
+        if ((int) ($order['id'] ?? 0) !== $id) {
+            continue;
+        }
+        if (! empty($order['has_reported'])) {
+            return redirect()
+                ->route('orders.index', ['tab' => 'riwayat'])
+                ->with('error', 'Pesanan ini sudah pernah dilaporkan.');
+        }
+        $order['has_reported'] = true;
+        $found = true;
+        break;
+    }
+    unset($order);
+
+    if ($found) {
+        $request->session()->put('demo_history_orders', $historyOrders);
+
+        return redirect()
+            ->route('orders.index', ['tab' => 'riwayat'])
+            ->with('success', 'Laporanmu telah dikirim dan akan ditinjau tim PanganLestari.');
+    }
+
+    return redirect()
+        ->route('orders.index', ['tab' => 'riwayat'])
+        ->with('error', 'Pesanan tidak ditemukan.');
+})->whereNumber('id')->name('orders.report');
+
+Route::get('/akun', function (Request $request) use ($loadOrdersState, $demoImpact, $makassarDistricts) {
+    [$activeOrders] = $loadOrdersState($request);
+    $profile = $request->session()->get('demo_buyer_profile', [
+        'name' => 'Steve Alberto',
+        'phone' => '0813-4567-8910',
+        'district' => 'Panakkukang',
+    ]);
+
+    return view('buyer.account', [
+        'profile' => $profile,
+        'impact' => $demoImpact,
+        'districts' => $makassarDistricts,
+        'activeOrderCount' => count($activeOrders),
+    ]);
+})->name('account.index');
+
+Route::patch('/akun/profil', function (Request $request) use ($makassarDistricts) {
+    $validated = $request->validate([
+        'name' => ['required', 'string', 'max:120'],
+        'phone' => ['required', 'string', 'min:9', 'max:20'],
+        'district' => ['required', Rule::in($makassarDistricts)],
+    ]);
+
+    $request->session()->put('demo_buyer_profile', $validated);
+
+    return redirect()
+        ->route('account.index')
+        ->with('success', 'Profil berhasil diperbarui.');
+})->name('account.update');
