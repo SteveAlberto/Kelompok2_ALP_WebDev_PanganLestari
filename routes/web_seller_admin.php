@@ -3,6 +3,13 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+/*
+|--------------------------------------------------------------------------
+| Seller, Public Reviews & Admin Routes — MILIK JONATHAN (feat/fe-seller-admin)
+|--------------------------------------------------------------------------
+| Menggunakan dummy array lokal sebelum backend Steven merge ke develop.
+| Hapus dummy & arahkan ke Controller Steven saat integrasi (Commit 6).
+*/
 
 $getDummyStore = static function (): object {
     return (object) [
@@ -83,6 +90,16 @@ $getDummyProducts = static function (): array {
     ];
 };
 
+$getDummyCategories = static function (): array {
+    return [
+        (object) ['id' => 1, 'name' => 'Sayuran Hijau'],
+        (object) ['id' => 2, 'name' => 'Tomat & Cabai'],
+        (object) ['id' => 3, 'name' => 'Umbi & Akar'],
+        (object) ['id' => 4, 'name' => 'Buah'],
+        (object) ['id' => 5, 'name' => 'Bumbu & Rempah'],
+    ];
+};
+
 Route::get('/lapak', function () use ($getDummyStore, $getDummyProducts) {
     $products = $getDummyProducts();
 
@@ -97,6 +114,41 @@ Route::get('/lapak', function () use ($getDummyStore, $getDummyProducts) {
         ],
     ]);
 })->name('seller.dashboard');
+
+Route::get('/lapak/produk/tambah', function () use ($getDummyStore, $getDummyCategories) {
+    return view('seller.product-form', [
+        'store' => $getDummyStore(),
+        'categories' => $getDummyCategories(),
+        'pendingCount' => 2,
+    ]);
+})->name('seller.products.create');
+
+Route::post('/lapak/produk', function (Request $request) {
+    return redirect()
+        ->route('seller.dashboard')
+        ->with('success', 'Stok "' . ($request->input('name') ?: 'Bahan Baku') . '" berhasil ditayangkan di lapak.');
+})->name('seller.products.store');
+
+Route::get('/lapak/produk/{id}/edit', function (int $id) use ($getDummyStore, $getDummyProducts, $getDummyCategories) {
+    $product = collect($getDummyProducts())->firstWhere('id', $id) ?? $getDummyProducts()[0];
+
+    return view('seller.product-form', [
+        'store' => $getDummyStore(),
+        'categories' => $getDummyCategories(),
+        'product' => $product,
+        'pendingCount' => 2,
+    ]);
+})->name('seller.products.edit');
+
+Route::patch('/lapak/produk/{id}', function (Request $request, int $id) {
+    if ($request->boolean('quick_status_only')) {
+        return back()->with('success', 'Status stok produk berhasil diperbarui menjadi Habis Terjual.');
+    }
+
+    return redirect()
+        ->route('seller.dashboard')
+        ->with('success', 'Perubahan stok bahan baku berhasil disimpan.');
+})->name('seller.products.update');
 
 Route::patch('/lapak/status', function (Request $request) {
     $isOpen = filter_var($request->input('is_open', true), FILTER_VALIDATE_BOOLEAN);
