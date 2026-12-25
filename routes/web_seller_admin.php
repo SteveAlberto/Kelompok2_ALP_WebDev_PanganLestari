@@ -170,4 +170,84 @@ Route::delete('/lapak/produk/{id}', function (int $id) {
     return back()->with('success', 'Stok bahan baku berhasil dihapus dari lapak.');
 })->name('seller.products.destroy');
 
+Route::get('/lapak/verifikasi', function (Request $request) use ($getDummyStore) {
+    $pendingOrders = [
+        (object) [
+            'order_code' => 'PL-7492',
+            'buyer_name' => 'Rizky Saputra',
+            'buyer_phone' => '0813-xxxx-4821',
+            'items' => [
+                (object) ['product_name' => 'Tomat Merah Lokal', 'unit' => '1 kg', 'quantity' => 2],
+            ],
+            'item_summary' => 'Tomat Merah Lokal (1 kg) × 2',
+            'total_price' => 15000,
+            'pickup_deadline_label' => '10.33 WITA',
+            'is_extended' => true,
+            'status' => 'pending',
+        ],
+        (object) [
+            'order_code' => 'PL-7495',
+            'buyer_name' => 'Siti Aminah',
+            'buyer_phone' => '0821-xxxx-9104',
+            'items' => [
+                (object) ['product_name' => 'Cabai Rawit Merah', 'unit' => '500 gr', 'quantity' => 1],
+            ],
+            'item_summary' => 'Cabai Rawit 500 gr (×1 pak)',
+            'total_price' => 16000,
+            'pickup_deadline_label' => '11.45 WITA',
+            'is_extended' => true,
+            'status' => 'pending',
+        ],
+    ];
+
+    $code = strtoupper(trim((string) $request->query('order_code', '')));
+    $order = null;
+    $lookupError = null;
+    $lookupErrorMeta = null;
+
+    if ($code === '') {
+        $order = $pendingOrders[0];
+        $code = $order->order_code;
+    } else {
+        $found = collect($pendingOrders)->first(fn ($o) => strtoupper($o->order_code) === $code);
+        if ($found) {
+            $order = $found;
+        } elseif ($code === 'PL-7488') {
+            $lookupError = 'ALREADY_VERIFIED';
+            $lookupErrorMeta = (object) [
+                'verified_at_label' => 'hari ini, 09.30 WITA',
+                'payment_method_label' => 'Tunai',
+            ];
+        } elseif ($code === 'PL-7461') {
+            $lookupError = 'ORDER_EXPIRED';
+            $lookupErrorMeta = (object) [
+                'buyer_name' => 'Budi Santoso',
+                'item_summary' => 'Tomat Merah Lokal · 1 kg (×1 kg)',
+            ];
+        } elseif ($code === 'PL-7450') {
+            $lookupError = 'ORDER_CANCELLED';
+        } else {
+            $lookupError = '404';
+        }
+    }
+
+    return view('seller.verify', [
+        'store' => $getDummyStore(),
+        'order' => $order,
+        'searchedCode' => $code,
+        'lookupError' => $lookupError,
+        'lookupErrorMeta' => $lookupErrorMeta,
+        'pendingOrders' => $pendingOrders,
+        'pendingCount' => count($pendingOrders),
+    ]);
+})->name('seller.verify');
+
+Route::patch('/lapak/verifikasi/{order_code}', function (Request $request, string $order_code) {
+    $method = $request->input('payment_method', 'tunai') === 'qris_lapak' ? 'QRIS Lapak' : 'Tunai';
+
+    return redirect()
+        ->route('seller.verify')
+        ->with('success', "Pesanan {$order_code} berhasil diverifikasi & lunas via {$method}.");
+})->name('seller.verify.confirm');
+
 Route::get('/admin/reports', fn () => response('Stub: /admin/reports (Moderasi Laporan Admin — Jonathan)'))->name('admin.reports');
