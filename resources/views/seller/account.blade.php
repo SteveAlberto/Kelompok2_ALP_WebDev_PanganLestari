@@ -1,0 +1,320 @@
+@extends('layouts.app')
+
+@section('title', 'Akun & Pengaturan Lapak — PanganLestari')
+
+@section('content')
+@php
+    $storeObj = is_array($store ?? null) ? (object) $store : ($store ?? (object) [
+        'id' => 1,
+        'slug' => 'daeng-rani',
+        'store_name' => 'Lapak Daeng Rani',
+        'address' => 'Pasar Terong Blok B, Makassar',
+        'short_address' => 'Pasar Terong Blok B',
+        'district' => 'Bontoala',
+        'phone' => '0812-3456-7890',
+        'pickup_hours' => 'Setiap hari, 08.00–19.00 WITA',
+        'maps_url' => 'https://maps.google.com/?q=Pasar+Terong+Makassar',
+        'is_open' => true,
+        'rating_avg' => 4.8,
+        'rating_count' => 24,
+    ]);
+
+    $isOpen = (bool) ($storeObj->is_open ?? true);
+    $storeSlug = $storeObj->slug ?? $storeObj->id ?? 'daeng-rani';
+
+    $makassarDistricts = [
+        'Biringkanaya',
+        'Bontoala',
+        'Kepulauan Sangkarrang',
+        'Makassar',
+        'Mamajang',
+        'Manggala',
+        'Mariso',
+        'Panakkukang',
+        'Rappocini',
+        'Tallo',
+        'Tamalanrea',
+        'Tamalate',
+        'Ujung Pandang',
+        'Ujung Tanah',
+        'Wajo',
+    ];
+
+    $statusUrl = \Illuminate\Support\Facades\Route::has('seller.status.update')
+        ? route('seller.status.update')
+        : url('/lapak/status');
+    $profileUrl = \Illuminate\Support\Facades\Route::has('seller.profile.update')
+        ? route('seller.profile.update')
+        : url('/lapak/profil');
+    $ratingsUrl = \Illuminate\Support\Facades\Route::has('stores.ratings')
+        ? route('stores.ratings', ['store' => $storeSlug])
+        : url('/lapak/' . $storeSlug . '/ulasan');
+    $logoutUrl = \Illuminate\Support\Facades\Route::has('logout')
+        ? route('logout')
+        : url('/keluar');
+@endphp
+
+<x-seller.shell
+    :store="$storeObj"
+    active-nav="account"
+    :pending-count="$pendingCount ?? 2"
+>
+    <header class="sticky top-0 z-20 border-b border-[#E8E6DF] bg-[#FAF9F5]/95 px-4 py-3 backdrop-blur-sm lg:hidden">
+        <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-[#1C241E]">
+            Akun &amp; Pengaturan Lapak
+        </h1>
+    </header>
+
+    <header class="mb-6 hidden flex-col gap-1 lg:flex">
+        <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-[#1C241E]">
+            Akun &amp; Pengaturan Lapak
+        </h1>
+        <p class="text-[14px] leading-[20px] text-[#5C6860]">
+            Atur status operasional lapak, alamat pasar di Kota Makassar, dan jadwal pengambilan bahan baku.
+        </p>
+    </header>
+
+    @if ($errors->any())
+        <div class="mx-4 mt-4 rounded-[16px] border border-[#B42318]/25 bg-[#FEECEB] p-4 text-[14px] text-[#B42318] lg:mx-0 lg:mt-0 lg:mb-5">
+            <p class="font-semibold">Periksa kembali data pengaturan lapak:</p>
+            <ul class="mt-1 list-disc pl-5 text-[13px] space-y-0.5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <div class="grid grid-cols-1 gap-4 px-4 pt-4 lg:grid-cols-12 lg:items-start lg:gap-6 lg:px-0 lg:pt-0">
+        <div class="flex flex-col gap-4 lg:col-span-5">
+            <section aria-label="Profil lapak" class="flex items-center gap-3 rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-4 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+                <div class="flex size-14 shrink-0 items-center justify-center rounded-full bg-[#EAF3ED] text-[#1F5E3B]">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2l1 4a3 3 0 0 1-1.5 2.6V19a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1v-6.4A3 3 0 0 1 3 10l1-4Zm6 9v3h4v-3h-4Z"/>
+                    </svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h2 class="truncate text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-[#1C241E]">
+                        {{ $storeObj->store_name }}
+                    </h2>
+                    <p class="mt-0.5 text-[14px] leading-[20px] text-[#5C6860]">
+                        {{ $storeObj->address }}
+                        @if (!empty($storeObj->district))
+                            · Kec. {{ $storeObj->district }}
+                        @endif
+                        @if (!empty($storeObj->phone))
+                            · {{ $storeObj->phone }}
+                        @endif
+                    </p>
+                </div>
+            </section>
+
+            <section aria-label="Status operasional lapak" class="flex flex-col gap-2.5 rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-4 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex flex-col gap-0.5">
+                        <h2 class="text-[16px] leading-[22px] font-semibold text-[#1C241E]">
+                            Status Lapak Sekarang
+                        </h2>
+                        <p class="text-[14px] leading-[18px] font-semibold {{ $isOpen ? 'text-[#1F5E3B]' : 'text-[#B42318]' }}">
+                            {{ $isOpen ? 'Lapak Buka · Menerima pesanan' : 'Lapak Tutup · Tidak menerima pesanan' }}
+                        </p>
+                    </div>
+
+                    <form method="POST" action="{{ $statusUrl }}">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="is_open" value="{{ $isOpen ? 0 : 1 }}">
+                        <button type="submit"
+                                role="switch"
+                                aria-checked="{{ $isOpen ? 'true' : 'false' }}"
+                                aria-label="Ubah status buka atau tutup lapak"
+                                class="relative inline-flex h-[36px] w-[64px] shrink-0 items-center rounded-full p-1 transition cursor-pointer {{ $isOpen ? 'bg-[#1F5E3B] justify-end' : 'bg-[#D0D5D1] justify-start' }}">
+                            <span class="size-7 rounded-full bg-[#FFFFFF] shadow-sm transition-transform"></span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="border-t border-[#E8E6DF] pt-2">
+                    <p class="text-[14px] leading-[20px] text-[#5C6860]">
+                        Matikan saat lapak tutup agar stok tidak bisa dipesan pembeli.
+                    </p>
+                </div>
+            </section>
+
+            <nav aria-label="Tautan cepat lapak" class="overflow-hidden rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] shadow-[0_2px_8px_rgba(28,36,30,0.04)]">
+                <a href="#form-pengaturan-lapak"
+                   class="flex min-h-[56px] items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-[#FAF9F5]">
+                    <span class="flex items-center gap-3">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[#1F5E3B]" aria-hidden="true">
+                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                            <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        <span class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">Edit Info Lapak &amp; Lokasi Pasar</span>
+                    </span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#5C6860]" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                </a>
+
+                <a href="#input-pickup-hours"
+                   class="flex min-h-[56px] items-center justify-between gap-3 border-t border-[#E8E6DF] px-4 py-3 transition hover:bg-[#FAF9F5]">
+                    <span class="flex items-center gap-3">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[#1F5E3B]" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        <span class="flex flex-col">
+                            <span class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">Atur Jam Operasional</span>
+                            <span class="text-[13px] leading-[18px] text-[#5C6860]">{{ $storeObj->pickup_hours ?? 'Setiap hari, 08.00–19.00 WITA' }}</span>
+                        </span>
+                    </span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#5C6860]" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                </a>
+
+                <a href="{{ $ratingsUrl }}"
+                   class="flex min-h-[56px] items-center justify-between gap-3 border-t border-[#E8E6DF] px-4 py-3 transition hover:bg-[#FAF9F5]">
+                    <span class="flex items-center gap-3">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[#F59E0B]" aria-hidden="true">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                        </svg>
+                        <span class="flex flex-col">
+                            <span class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">Ulasan Pembeli Lapak</span>
+                            <span class="text-[13px] leading-[18px] text-[#5C6860] tabular-nums">★ {{ number_format((float) ($storeObj->rating_avg ?? 4.8), 1) }} ({{ (int) ($storeObj->rating_count ?? 24) }} ulasan)</span>
+                        </span>
+                    </span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#5C6860]" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                </a>
+            </nav>
+
+            <form method="POST" action="{{ $logoutUrl }}" class="hidden lg:block">
+                @csrf
+                <button type="submit"
+                        class="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[12px] border border-[#B42318] bg-[#FFFFFF] px-4 py-3 text-[14px] leading-[18px] font-semibold text-[#B42318] transition hover:bg-[#FEECEB] cursor-pointer">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" x2="9" y1="12" y2="12"/>
+                    </svg>
+                    <span>Keluar dari Akun</span>
+                </button>
+            </form>
+        </div>
+
+        <section id="form-pengaturan-lapak" aria-label="Form pengaturan profil lapak" class="rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-4 shadow-[0_2px_8px_rgba(28,36,30,0.04)] lg:col-span-7 lg:p-6">
+            <h2 class="text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-[#1C241E]">
+                Informasi &amp; Lokasi Lapak
+            </h2>
+            <p class="mt-1 text-[14px] leading-[20px] text-[#5C6860]">
+                Data ini ditampilkan kepada pembeli agar mudah menemukan lapak Anda saat pengambilan bahan baku.
+            </p>
+
+            <form method="POST" action="{{ $profileUrl }}" class="mt-4 flex flex-col gap-4">
+                @csrf
+                @method('PATCH')
+
+                <div class="flex flex-col gap-1.5">
+                    <label for="input-store-name" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
+                        Nama Lapak <span class="text-[#B42318]">*</span>
+                    </label>
+                    <input id="input-store-name"
+                           name="store_name"
+                           type="text"
+                           required
+                           maxlength="120"
+                           value="{{ old('store_name', $storeObj->store_name ?? '') }}"
+                           placeholder="Contoh: Lapak Daeng Rani"
+                           class="min-h-[48px] w-full rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 py-3 text-[15px] text-[#1C241E] focus:border-[#1F5E3B] focus:outline-none focus:ring-2 focus:ring-[#1F5E3B]/20">
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label for="input-district" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
+                        Kecamatan (Kota Makassar) <span class="text-[#B42318]">*</span>
+                    </label>
+                    <select id="input-district"
+                            name="district"
+                            required
+                            class="min-h-[48px] w-full rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 py-3 text-[15px] text-[#1C241E] focus:border-[#1F5E3B] focus:outline-none focus:ring-2 focus:ring-[#1F5E3B]/20">
+                        <option value="" disabled @selected(!old('district', $storeObj->district ?? ''))>Pilih 1 dari 15 kecamatan Makassar</option>
+                        @foreach ($makassarDistricts as $kec)
+                            <option value="{{ $kec }}" @selected(old('district', $storeObj->district ?? '') === $kec)>
+                                {{ $kec }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label for="input-address" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
+                        Alamat Lengkap / Blok Pasar <span class="text-[#B42318]">*</span>
+                    </label>
+                    <textarea id="input-address"
+                              name="address"
+                              rows="2"
+                              required
+                              maxlength="255"
+                              placeholder="Contoh: Pasar Terong Blok B No. 14, Makassar"
+                              class="w-full rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 py-3 text-[14px] leading-[20px] text-[#1C241E] focus:border-[#1F5E3B] focus:outline-none focus:ring-2 focus:ring-[#1F5E3B]/20">{{ old('address', $storeObj->address ?? '') }}</textarea>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label for="input-pickup-hours" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
+                        Jam Operasional Pengambilan <span class="text-[#B42318]">*</span>
+                    </label>
+                    <input id="input-pickup-hours"
+                           name="pickup_hours"
+                           type="text"
+                           required
+                           maxlength="120"
+                           value="{{ old('pickup_hours', $storeObj->pickup_hours ?? 'Setiap hari, 08.00–19.00 WITA') }}"
+                           placeholder="Setiap hari, 08.00–19.00 WITA"
+                           class="min-h-[48px] w-full rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 py-3 text-[15px] text-[#1C241E] focus:border-[#1F5E3B] focus:outline-none focus:ring-2 focus:ring-[#1F5E3B]/20">
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="input-maps-url" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
+                            Tautan Google Maps (Opsional)
+                        </label>
+                        @if (!empty($storeObj->maps_url))
+                            <a href="{{ $storeObj->maps_url }}" target="_blank" rel="noopener noreferrer"
+                               class="text-[12px] font-semibold text-[#1F5E3B] hover:underline">
+                                Uji Buka Peta ↗
+                            </a>
+                        @endif
+                    </div>
+                    <input id="input-maps-url"
+                           name="maps_url"
+                           type="url"
+                           value="{{ old('maps_url', $storeObj->maps_url ?? '') }}"
+                           placeholder="https://maps.google.com/?q=..."
+                           class="min-h-[48px] w-full rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 py-3 text-[14px] text-[#1C241E] placeholder:text-[#5C6860]/70 focus:border-[#1F5E3B] focus:outline-none focus:ring-2 focus:ring-[#1F5E3B]/20">
+                </div>
+
+                <div class="pt-1">
+                    <button type="submit"
+                            class="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[#1F5E3B] px-5 py-3 text-[15px] leading-[20px] font-semibold text-[#FFFFFF] transition hover:bg-[#16442B] cursor-pointer">
+                        Simpan Perubahan Lapak
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <form method="POST" action="{{ $logoutUrl }}" class="lg:hidden">
+            @csrf
+            <button type="submit"
+                    class="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[12px] border border-[#B42318] bg-[#FFFFFF] px-4 py-3 text-[14px] leading-[18px] font-semibold text-[#B42318] transition hover:bg-[#FEECEB] cursor-pointer">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" x2="9" y1="12" y2="12"/>
+                </svg>
+                <span>Keluar dari Akun</span>
+            </button>
+        </form>
+    </div>
+</x-seller.shell>
+@endsection

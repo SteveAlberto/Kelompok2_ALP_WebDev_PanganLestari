@@ -3,14 +3,6 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| Seller, Public Reviews & Admin Routes — MILIK JONATHAN (feat/fe-seller-admin)
-|--------------------------------------------------------------------------
-| Menggunakan dummy array lokal sebelum backend Steven merge ke develop.
-| Hapus dummy & arahkan ke Controller Steven saat integrasi (Commit 6).
-*/
-
 $getDummyStore = static function (): object {
     return (object) [
         'id' => 1,
@@ -249,5 +241,144 @@ Route::patch('/lapak/verifikasi/{order_code}', function (Request $request, strin
         ->route('seller.verify')
         ->with('success', "Pesanan {$order_code} berhasil diverifikasi & lunas via {$method}.");
 })->name('seller.verify.confirm');
+
+Route::get('/lapak/riwayat', function (Request $request) use ($getDummyStore, $getDummyProducts) {
+    $period = $request->query('period', 'week');
+    if (!in_array($period, ['today', 'week', 'month'], true)) {
+        $period = 'week';
+    }
+
+    $allOrders = [
+        (object) [
+            'order_code' => 'PL-7488',
+            'buyer_name' => 'Andi Pratama',
+            'item_summary' => 'Tomat Merah Lokal · 1 kg (×2 kg)',
+            'desktop_item_summary' => 'Tomat Merah Lokal (1 kg) × 2',
+            'total_price' => 15000,
+            'status' => 'completed',
+            'payment_method_label' => 'Tunai',
+            'date_group' => 'Hari Ini · 12 Des',
+            'time_label' => '09.30 WITA',
+            'desktop_time' => '12 Des, 09.30 WITA',
+            'footer_note' => 'Terverifikasi 09.30 WITA',
+            'period_bucket' => 'today',
+        ],
+        (object) [
+            'order_code' => 'PL-7485',
+            'buyer_name' => 'Rizky Saputra',
+            'item_summary' => 'Cabai Rawit Merah · 500 gr (×1 pak)',
+            'desktop_item_summary' => 'Cabai Rawit Merah (500 gr) × 1',
+            'total_price' => 16000,
+            'status' => 'completed',
+            'payment_method_label' => 'QRIS Lapak',
+            'date_group' => 'Hari Ini · 12 Des',
+            'time_label' => '08.45 WITA',
+            'desktop_time' => '12 Des, 08.45 WITA',
+            'footer_note' => 'Terverifikasi 08.45 WITA',
+            'period_bucket' => 'today',
+        ],
+        (object) [
+            'order_code' => 'PL-7461',
+            'buyer_name' => 'Budi Santoso',
+            'item_summary' => 'Tomat Merah Lokal · 1 kg (×1 kg)',
+            'desktop_item_summary' => 'Tomat Merah Lokal (1 kg) × 1',
+            'total_price' => 7500,
+            'status' => 'expired',
+            'payment_method_label' => null,
+            'date_group' => 'Hari Ini · 12 Des',
+            'time_label' => '08.10 WITA',
+            'desktop_time' => '12 Des, 08.10 WITA',
+            'footer_note' => 'Lewat batas 60 menit · Stok dikembalikan ke lapak',
+            'period_bucket' => 'today',
+        ],
+        (object) [
+            'order_code' => 'PL-7450',
+            'buyer_name' => 'Nurul Hidayah',
+            'item_summary' => 'Bawang Merah · 500 gr (×1 pak)',
+            'desktop_item_summary' => 'Bawang Merah (500 gr) × 1',
+            'total_price' => 10000,
+            'status' => 'cancelled',
+            'payment_method_label' => null,
+            'date_group' => 'Kemarin · 11 Des',
+            'time_label' => '18.05 WITA',
+            'desktop_time' => '11 Des, 18.05 WITA',
+            'footer_note' => 'Dibatalkan pembeli · Stok dikembalikan ke lapak',
+            'period_bucket' => 'week',
+        ],
+        (object) [
+            'order_code' => 'PL-7420',
+            'buyer_name' => 'Ibu Kartini',
+            'item_summary' => 'Bawang Merah · 500 gr (×2 pak)',
+            'desktop_item_summary' => 'Bawang Merah (500 gr) × 2',
+            'total_price' => 20000,
+            'status' => 'completed',
+            'payment_method_label' => 'Tunai',
+            'date_group' => 'Kemarin · 11 Des',
+            'time_label' => '17.10 WITA',
+            'desktop_time' => '11 Des, 17.10 WITA',
+            'footer_note' => 'Terverifikasi 17.10 WITA',
+            'period_bucket' => 'week',
+        ],
+        (object) [
+            'order_code' => 'PL-7401',
+            'buyer_name' => 'Warung Bu Narti',
+            'item_summary' => 'Tomat Merah Lokal · 1 kg (×4 kg)',
+            'desktop_item_summary' => 'Tomat Merah Lokal (1 kg) × 4',
+            'total_price' => 30000,
+            'status' => 'completed',
+            'payment_method_label' => 'QRIS Lapak',
+            'date_group' => 'Kemarin · 11 Des',
+            'time_label' => '11.20 WITA',
+            'desktop_time' => '11 Des, 11.20 WITA',
+            'footer_note' => 'Terverifikasi 11.20 WITA',
+            'period_bucket' => 'month',
+        ],
+    ];
+
+    $filteredOrders = match ($period) {
+        'today' => array_values(array_filter($allOrders, fn ($o) => $o->period_bucket === 'today')),
+        'week' => array_values(array_filter($allOrders, fn ($o) => in_array($o->period_bucket, ['today', 'week'], true))),
+        default => $allOrders,
+    };
+
+    $summaryByPeriod = [
+        'today' => (object) ['revenue' => 31000, 'paid_count' => 2, 'saved_kg' => 2.5],
+        'week' => (object) ['revenue' => 195000, 'paid_count' => 12, 'saved_kg' => 18],
+        'month' => (object) ['revenue' => 740000, 'paid_count' => 46, 'saved_kg' => 68.5],
+    ];
+
+    return view('seller.orders-history', [
+        'store' => $getDummyStore(),
+        'period' => $period,
+        'statusFilter' => $request->query('status', 'all'),
+        'searchQuery' => (string) $request->query('q', ''),
+        'summary' => $summaryByPeriod[$period],
+        'kpi' => (object) [
+            'pending_orders' => 2,
+            'saved_kg_week' => 18,
+            'active_products' => count($getDummyProducts()),
+        ],
+        'orders' => $filteredOrders,
+    ]);
+})->name('seller.orders.history');
+
+Route::get('/lapak/akun', function () use ($getDummyStore) {
+    return view('seller.account', [
+        'store' => $getDummyStore(),
+        'pendingCount' => 2,
+    ]);
+})->name('seller.account');
+
+Route::patch('/lapak/profil', function (Request $request) {
+    session([
+        'dummy_store_name' => $request->input('store_name', 'Lapak Daeng Rani'),
+        'dummy_store_district' => $request->input('district', 'Bontoala'),
+        'dummy_store_address' => $request->input('address', 'Pasar Terong Blok B, Makassar'),
+        'dummy_store_pickup_hours' => $request->input('pickup_hours', 'Setiap hari, 08.00–19.00 WITA'),
+        'dummy_store_maps_url' => $request->input('maps_url', ''),
+    ]);
+
+    return back()->with('success', 'Pengaturan profil & lokasi lapak berhasil diperbarui.');
+})->name('seller.profile.update');
 
 Route::get('/admin/reports', fn () => response('Stub: /admin/reports (Moderasi Laporan Admin — Jonathan)'))->name('admin.reports');
