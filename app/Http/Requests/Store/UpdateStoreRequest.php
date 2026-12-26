@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Http\Requests\Store;
+
+use App\Services\StoreService;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class UpdateStoreRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'store_name' => ['sometimes', 'required', 'string', 'max:120'],
+            'address' => ['sometimes', 'required', 'string', 'max:255'],
+            'district' => ['sometimes', 'required', 'string', Rule::in(StoreService::MAKASSAR_DISTRICTS)],
+            'pickup_hours' => ['sometimes', 'required', 'string', 'max:60'],
+            'maps_url' => ['nullable', 'url', 'max:500'],
+        ];
+    }
+}
