@@ -3,6 +3,14 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+/*
+|--------------------------------------------------------------------------
+| Seller, Public Reviews & Admin Routes — MILIK JONATHAN (feat/fe-seller-admin)
+|--------------------------------------------------------------------------
+| Menggunakan dummy array lokal sebelum backend Steven merge ke develop.
+| Hapus dummy & arahkan ke Controller Steven saat integrasi (Commit 6).
+*/
+
 $getDummyStore = static function (): object {
     return (object) [
         'id' => 1,
@@ -381,4 +389,160 @@ Route::patch('/lapak/profil', function (Request $request) {
     return back()->with('success', 'Pengaturan profil & lokasi lapak berhasil diperbarui.');
 })->name('seller.profile.update');
 
-Route::get('/admin/reports', fn () => response('Stub: /admin/reports (Moderasi Laporan Admin — Jonathan)'))->name('admin.reports');
+Route::get('/lapak/{store}/ulasan', function (string $store) use ($getDummyStore) {
+    return view('stores.ratings', [
+        'store' => $getDummyStore(),
+        'breakdown' => [5 => 80, 4 => 16, 3 => 4, 2 => 0, 1 => 0],
+        'summaryChips' => ['Sesuai foto (18)', 'Layak masak (15)', 'Penjual ramah (12)'],
+        'reviews' => [
+            (object) [
+                'buyer_name' => 'Andi Pratama',
+                'created_at_label' => '2 hari lalu',
+                'rating' => 5,
+                'product_label' => 'Tomat Merah Lokal · 1 kg',
+                'comment' => 'Kulit memang agak kurang mulus tapi dagingnya masih padat banget, langsung buat sambal enak.',
+            ],
+            (object) [
+                'buyer_name' => 'Ibu Kartini',
+                'created_at_label' => '4 hari lalu',
+                'rating' => 5,
+                'product_label' => 'Bawang Merah · 500 gr',
+                'comment' => 'Harganya hemat jauh dari pasar biasa, penjualnya ramah dan langsung dilayani pas sebut kode.',
+            ],
+            (object) [
+                'buyer_name' => 'Rizky Saputra',
+                'created_at_label' => '1 minggu lalu',
+                'rating' => 4,
+                'product_label' => 'Cabai Rawit Merah · 500 gr',
+                'comment' => 'Ada beberapa yang agak layu tapi mayoritas masih segar. Sesuai catatan deskripsi.',
+            ],
+        ],
+    ]);
+})->name('stores.ratings');
+
+Route::get('/admin/reports', function (Request $request) {
+    $statusOverrides = session('dummy_report_statuses', []);
+    $noteOverrides = session('dummy_report_notes', []);
+
+    $baseReports = [
+        (object) [
+            'id' => 104,
+            'order_code' => 'PL-7468',
+            'status' => 'pending',
+            'reason' => 'Kualitas tidak sesuai deskripsi',
+            'description' => 'Di keterangan ditulis hanya kulit kurang mulus, tetapi sekitar 40% tomat di bagian bawah kantong sudah lembek dan berair saat dibuka di rumah.',
+            'photo_url' => 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=800&q=80',
+            'store_name' => 'Lapak Daeng Rani',
+            'store_district' => 'Bontoala',
+            'reporter_name' => 'Fajar Ramadhan',
+            'reporter_phone' => '0852-xxxx-3319',
+            'item_summary' => 'Tomat Merah Lokal · 1 kg (×2 kg)',
+            'order_status_label' => 'Lunas · Diambil 09.10 WITA',
+            'total_price' => 15000,
+            'payment_method_label' => 'Tunai',
+            'created_at_label' => '12 Des 2026, 10.15 WITA',
+            'admin_note' => null,
+            'reviewed_at_label' => null,
+        ],
+        (object) [
+            'id' => 103,
+            'order_code' => 'PL-7459',
+            'status' => 'pending',
+            'reason' => 'Berat tidak sesuai takaran',
+            'description' => 'Memesan Cabai Rawit Merah 500 gr (2 pak = 1 kg), tetapi saat ditimbang ulang di dapur totalnya hanya sekitar 780 gram.',
+            'photo_url' => 'https://images.unsplash.com/photo-1588252303782-cb80119abd6d?auto=format&fit=crop&w=800&q=80',
+            'store_name' => 'Lapak Sayur Pa\'baeng-baeng',
+            'store_district' => 'Tamalate',
+            'reporter_name' => 'Siti Rahma',
+            'reporter_phone' => '0811-xxxx-7720',
+            'item_summary' => 'Cabai Rawit Merah · 500 gr (×2 pak)',
+            'order_status_label' => 'Lunas · Diambil 08.30 WITA',
+            'total_price' => 32000,
+            'payment_method_label' => 'QRIS Lapak',
+            'created_at_label' => '12 Des 2026, 09.40 WITA',
+            'admin_note' => null,
+            'reviewed_at_label' => null,
+        ],
+        (object) [
+            'id' => 102,
+            'order_code' => 'PL-7412',
+            'status' => 'resolved',
+            'reason' => 'Bahan sudah busuk / tidak layak konsumsi',
+            'description' => 'Bayam yang diterima sudah berlendir dan berbau menyengat sehingga tidak bisa dimasak.',
+            'photo_url' => 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=800&q=80',
+            'store_name' => 'Lapak Segar Panakkukang',
+            'store_district' => 'Panakkukang',
+            'reporter_name' => 'Dian Kusuma',
+            'reporter_phone' => '0813-xxxx-6044',
+            'item_summary' => 'Bayam Hijau · 500 gr (×1 pak)',
+            'order_status_label' => 'Lunas · Diambil 11 Des',
+            'total_price' => 6000,
+            'payment_method_label' => 'Tunai',
+            'created_at_label' => '11 Des 2026, 15.20 WITA',
+            'admin_note' => 'Peringatan kualitas ke-1 telah dikirim ke pemilik lapak dan penjual bersedia mengganti stok pembeli.',
+            'reviewed_at_label' => '11 Des 2026, 16.05 WITA',
+        ],
+        (object) [
+            'id' => 101,
+            'order_code' => 'PL-7398',
+            'status' => 'dismissed',
+            'reason' => 'Bentuk kurang rapi',
+            'description' => 'Ukuran wortel tidak seragam dan ada yang bengkok.',
+            'photo_url' => 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=800&q=80',
+            'store_name' => 'Lapak Tani Rappocini',
+            'store_district' => 'Rappocini',
+            'reporter_name' => 'Hendra Wijaya',
+            'reporter_phone' => '0823-xxxx-1902',
+            'item_summary' => 'Wortel Lokal · 1 kg (×1 kg)',
+            'order_status_label' => 'Lunas · Diambil 10 Des',
+            'total_price' => 8500,
+            'payment_method_label' => 'QRIS Lapak',
+            'created_at_label' => '10 Des 2026, 14.00 WITA',
+            'admin_note' => 'Ditolak karena kondisi "Ukuran campur & bentuk kurang mulus" sudah dicantumkan jelas pada katalog food-rescue.',
+            'reviewed_at_label' => '10 Des 2026, 15.10 WITA',
+        ],
+    ];
+
+    $reports = array_map(static function (object $r) use ($statusOverrides, $noteOverrides) {
+        if (isset($statusOverrides[$r->id])) {
+            $r->status = $statusOverrides[$r->id];
+            $r->admin_note = $noteOverrides[$r->id] ?? $r->admin_note;
+            $r->reviewed_at_label = 'Baru saja';
+        }
+        return $r;
+    }, $baseReports);
+
+    $counts = (object) [
+        'pending' => count(array_filter($reports, fn ($r) => $r->status === 'pending')),
+        'resolved' => count(array_filter($reports, fn ($r) => $r->status === 'resolved')),
+        'dismissed' => count(array_filter($reports, fn ($r) => $r->status === 'dismissed')),
+    ];
+
+    return view('admin.reports', [
+        'activeStatus' => $request->query('status', 'pending'),
+        'counts' => $counts,
+        'reports' => $reports,
+    ]);
+})->name('admin.reports');
+
+Route::patch('/admin/reports/{id}', function (Request $request, int $id) {
+    $status = $request->input('status');
+    if (!in_array($status, ['resolved', 'dismissed'], true)) {
+        return back()->with('error', 'Status moderasi tidak valid.');
+    }
+
+    $statuses = session('dummy_report_statuses', []);
+    $notes = session('dummy_report_notes', []);
+    $statuses[$id] = $status;
+    $notes[$id] = trim((string) $request->input('admin_note', ''));
+    session([
+        'dummy_report_statuses' => $statuses,
+        'dummy_report_notes' => $notes,
+    ]);
+
+    $label = $status === 'resolved' ? 'ditindak & ditandai Resolved' : 'ditolak (Dismissed)';
+
+    return redirect()
+        ->route('admin.reports', ['status' => $status])
+        ->with('success', "Laporan #RPT-{$id} berhasil {$label}.");
+})->name('admin.reports.update');
