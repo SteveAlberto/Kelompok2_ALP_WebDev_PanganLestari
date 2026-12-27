@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Models\Store;
+use App\Models\StoreRating;
+use App\Services\StoreReviewService;
+use Illuminate\View\View;
+
+class StoreReviewWebController extends Controller
+{
+    private const TAG_LABELS = [
+        'sesuai_foto' => 'Sesuai foto',
+        'layak_masak' => 'Layak masak',
+        'penjual_ramah' => 'Penjual ramah',
+        'ambil_cepat' => 'Ambil cepat',
+    ];
+
+    public function __construct(
+        private readonly StoreReviewService $reviewService,
+    ) {}
+
+    public function ratings(int|string $store): View
+    {
+        $storeModel = is_numeric($store)
+            ? Store::findOrFail((int) $store)
+            : Store::first();
+
+        if (! $storeModel) {
+            abort(404);
+        }
+
+        $result = $this->reviewService->getStoreRatings($storeModel->id, 50);
+        $summary = $result['summary'];
+
+        $summaryChips = [];
+        foreach ($summary['tag_counts'] as $tag => $count) {
+            if ($count > 0) {
+                $label = self::TAG_LABELS[$tag] ?? $tag;
+                $summaryChips[] = "{$label} ({$count})";
+            }
+        }
+
+        $reviews = collect($result['ratings']->items())->map(function (StoreRating $r) {
+            $firstItem = $r->order?->items->first();
+            $productLabel = $firstItem
+                ? "{$firstItem->product_name} · {$firstItem->unit}"
+                : 'Pesanan PanganLestari';
+
+            return (object) [
+                'buyer_name' => $r->buyer?->name ?? 'Pembeli',
+                'created_at_label' => $r->created_at?->copy()->timezone('Asia/Makassar')->diffForHumans() ?? '',
+                'rating' => (int) $r->rating,
+                'tags' => array_values((array) ($r->tags ?? [])),
+                'product_label' => $productLabel,
+                'comment' => $r->comment,
+            ];
+        })->all();
+
+        $storeObj = (object) [
+            'id' => $storeModel->id,
+            'slug' => (string) $storeModel->id,
+            'store_name' => $storeModel->store_name,
+            'address' => $storeModel->address,
+            'district' => $storeModel->district,
+            'average_rating' => (float) $storeModel->average_rating,
+            'rating_avg' => (float) $storeModel->average_rating,
+            'rating_count' => (int) $storeModel->rating_count,
+        ];
+
+        return view('stores.ratings', [
+            'store' => $storeObj,
+            'summary' => $summary,
+            'breakdown' => $summary['breakdown'],
+            'summaryChips' => $summaryChips,
+            'reviews' => $reviews,
+            'ratings' => $reviews,
+        ]);
+    }
+}
