@@ -20,7 +20,20 @@
     $pdeadline = str_replace(':', '.', $pdeadlineRaw);
     $pweight = (float) data_get($product, 'weight_kg_per_unit', 0.5);
     $photoUrls = array_values(array_filter(data_get($product, 'photo_urls', [data_get($product, 'photo_url')])));
+    if (empty($photoUrls)) {
+        $pnameLower = mb_strtolower((string) $pname);
+        if (str_contains($pnameLower, 'tomat')) {
+            $photoUrls = [asset('images/demo/tomat-1.png'), asset('images/demo/tomat-2.png')];
+        } elseif (str_contains($pnameLower, 'wortel') || str_contains($pnameLower, 'bawang') || str_contains($pnameLower, 'paket')) {
+            $photoUrls = [asset('images/demo/wortel.png')];
+        } elseif (str_contains($pnameLower, 'buncis') || str_contains($pnameLower, 'bayam')) {
+            $photoUrls = [asset('images/demo/buncis.png')];
+        } else {
+            $photoUrls = [asset('images/demo/tomat-1.png')];
+        }
+    }
     $primaryPhoto = $photoUrls[0] ?? '';
+    $isAvailable = $pstock > 0 && data_get($product, 'status', 'available') === 'available';
     $pcategories = data_get($product, 'categories', []);
     $store = data_get($product, 'store', []);
     $storeId = data_get($store, 'id');
@@ -229,12 +242,20 @@
                     </div>
                 </div>
 
-                <button type="button"
-                        data-detail-add
-                        data-product='@json($detailCartPayload)'
-                        class="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[16px] text-[15px] leading-[20px] font-semibold text-white transition hover:bg-[#16442B]">
-                    Tambah ke Keranjang
-                </button>
+                @if ($isAvailable)
+                    <button type="button"
+                            data-detail-add
+                            data-product='@json($detailCartPayload)'
+                            class="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[16px] text-[15px] leading-[20px] font-semibold text-white transition hover:bg-[#16442B]">
+                        Tambah ke Keranjang
+                    </button>
+                @else
+                    <button type="button"
+                            disabled
+                            class="flex min-h-[48px] w-full cursor-not-allowed items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] px-[16px] text-[15px] leading-[20px] font-semibold text-[#5C6860]">
+                        Stok Habis
+                    </button>
+                @endif
             </section>
         </div>
     </div>
@@ -271,12 +292,20 @@
             </div>
         </div>
 
-        <button type="button"
-                data-detail-add
-                data-product='@json($detailCartPayload)'
-                class="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[16px] text-[15px] leading-[20px] font-semibold text-white transition hover:bg-[#16442B]">
-            Tambah ke Keranjang
-        </button>
+        @if ($isAvailable)
+            <button type="button"
+                    data-detail-add
+                    data-product='@json($detailCartPayload)'
+                    class="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[16px] text-[15px] leading-[20px] font-semibold text-white transition hover:bg-[#16442B]">
+                Tambah ke Keranjang
+            </button>
+        @else
+            <button type="button"
+                    disabled
+                    class="flex min-h-[48px] w-full cursor-not-allowed items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] px-[16px] text-[15px] leading-[20px] font-semibold text-[#5C6860]">
+                Stok Habis
+            </button>
+        @endif
     </div>
 </footer>
 @endsection

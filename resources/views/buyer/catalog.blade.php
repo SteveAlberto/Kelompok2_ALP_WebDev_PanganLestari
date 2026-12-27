@@ -203,7 +203,18 @@
                     $pdeadlineRaw = data_get($product, 'pickup_deadline', '19:00');
                     $pstart = str_replace(':', '.', $pstartRaw);
                     $pdeadline = str_replace(':', '.', $pdeadlineRaw);
-                    $pphoto = data_get($product, 'photo_url');
+                    $pphotoRaw = data_get($product, 'photo_url');
+                    $pnameLower = mb_strtolower((string) $pname);
+                    if (! empty($pphotoRaw)) {
+                        $pphoto = $pphotoRaw;
+                    } elseif (str_contains($pnameLower, 'wortel') || str_contains($pnameLower, 'bawang') || str_contains($pnameLower, 'paket')) {
+                        $pphoto = asset('images/demo/wortel.png');
+                    } elseif (str_contains($pnameLower, 'buncis') || str_contains($pnameLower, 'bayam')) {
+                        $pphoto = asset('images/demo/buncis.png');
+                    } else {
+                        $pphoto = asset('images/demo/tomat-1.png');
+                    }
+                    $isAvailable = $pstock > 0 && data_get($product, 'status', 'available') === 'available';
                     $pweight = (float) data_get($product, 'weight_kg_per_unit', 0.5);
                     $store = data_get($product, 'store', []);
                     $storeId = data_get($store, 'id');
@@ -280,16 +291,24 @@
                                 </p>
                             </div>
 
-                            <div class="shrink-0"
-                                 data-cart-control
-                                 data-variant="mobile"
-                                 data-product='@json($cartPayload)'>
+                            @if ($isAvailable)
+                                <div class="shrink-0"
+                                     data-cart-control
+                                     data-variant="mobile"
+                                     data-product='@json($cartPayload)'>
+                                    <button type="button"
+                                            data-cart-add
+                                            class="flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[18px] text-[14px] leading-[18px] font-semibold text-white transition hover:bg-[#16442B]">
+                                        Pesan
+                                    </button>
+                                </div>
+                            @else
                                 <button type="button"
-                                        data-cart-add
-                                        class="flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[18px] text-[14px] leading-[18px] font-semibold text-white transition hover:bg-[#16442B]">
-                                    Pesan
+                                        disabled
+                                        class="flex min-h-[44px] shrink-0 cursor-not-allowed items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] px-[14px] text-[13px] leading-[18px] font-semibold text-[#5C6860]">
+                                    Stok Habis
                                 </button>
-                            </div>
+                            @endif
                         </div>
                     </div>
 
@@ -340,21 +359,37 @@
                                 </p>
                             </div>
 
-                            <div class="mt-[8px]"
-                                 data-cart-control
-                                 data-variant="desktop"
-                                 data-product='@json($cartPayload)'>
-                                <button type="button"
-                                        data-cart-add
-                                        class="flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[16px] text-[14px] leading-[18px] font-semibold text-white transition hover:bg-[#16442B]">
-                                    Pesan
-                                </button>
-                            </div>
+                            @if ($isAvailable)
+                                <div class="mt-[8px]"
+                                     data-cart-control
+                                     data-variant="desktop"
+                                     data-product='@json($cartPayload)'>
+                                    <button type="button"
+                                            data-cart-add
+                                            class="flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[16px] text-[14px] leading-[18px] font-semibold text-white transition hover:bg-[#16442B]">
+                                        Pesan
+                                    </button>
+                                </div>
+                            @else
+                                <div class="mt-[8px]">
+                                    <button type="button"
+                                            disabled
+                                            class="flex min-h-[44px] w-full cursor-not-allowed items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] px-[16px] text-[14px] leading-[18px] font-semibold text-[#5C6860]">
+                                        Stok Habis
+                                    </button>
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </article>
             @endforeach
         </section>
+
+        @if (method_exists($products, 'hasPages') && $products->hasPages())
+            <div class="mt-[8px]">
+                {{ $products->appends(request()->query())->links() }}
+            </div>
+        @endif
     @endif
 </main>
 

@@ -4,7 +4,6 @@
 
 @section('content')
 <main class="mx-auto flex min-h-screen w-full max-w-[448px] flex-col items-start justify-center gap-[16px] px-[16px] py-[39px]">
-    {{-- Top Branding --}}
     <header class="flex w-full flex-col items-center gap-[8px]">
         <div class="flex items-center gap-[8px]">
             <div class="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-[#EAF3ED]">
@@ -19,9 +18,7 @@
         </p>
     </header>
 
-    {{-- Main White Card --}}
     <section class="flex w-full flex-col gap-[16px] rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
-        {{-- Tab Switcher --}}
         <nav aria-label="Pilih masuk atau daftar" class="grid w-full grid-cols-2 gap-[4px] rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] p-[5px]">
             <span aria-current="page"
                   class="flex min-h-[48px] items-center justify-center rounded-[8px] bg-[#1F5E3B] px-4 text-center text-[14px] leading-[18px] font-semibold text-white">
@@ -33,7 +30,6 @@
             </a>
         </nav>
 
-        {{-- Form Masuk --}}
         <form method="POST" action="{{ route('login.submit') }}" class="flex w-full flex-col gap-[12px]">
             @csrf
 
@@ -88,7 +84,6 @@
                 </button>
             </div>
 
-            {{-- Bottom Link --}}
             <div class="flex w-full items-center justify-center gap-[4px] pt-[4px] text-[14px] leading-[20px]">
                 <span class="text-[#5C6860]">Belum punya akun?</span>
                 <a href="{{ route('register') }}"

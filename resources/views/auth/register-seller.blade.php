@@ -31,7 +31,6 @@
 @endphp
 
 <div class="mx-auto flex min-h-screen w-full max-w-[448px] flex-col">
-    {{-- Sticky Clean Top Bar --}}
     <header class="sticky top-0 z-10 border-b border-[#E8E6DF] bg-[#FAF9F5] px-[16px] pt-[8px] pb-[9px]">
         <div class="flex min-h-[48px] items-center justify-between gap-2">
             <div class="flex items-center gap-[4px]">
@@ -51,12 +50,10 @@
         </div>
     </header>
 
-    {{-- Main Form Content --}}
     <main class="flex flex-1 flex-col gap-[16px] px-[16px] pt-[16px] pb-[40px]">
         <form method="POST" action="{{ route('register.seller.submit') }}" class="flex w-full flex-col gap-[16px]">
             @csrf
 
-            {{-- White Form Card --}}
             <section class="flex w-full flex-col gap-[12px] rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
                 <div class="flex w-full flex-col gap-[4px]">
                     <label for="store_name" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
@@ -115,7 +112,6 @@
                     @enderror
                 </div>
 
-                {{-- Side-by-Side Time Pickers --}}
                 <div class="flex w-full flex-col gap-[4px]">
                     <span class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
                         Jam Operasional Lapak
@@ -155,7 +151,6 @@
                     @enderror
                 </div>
 
-                {{-- Optional Google Maps Input --}}
                 <div class="flex w-full flex-col gap-[4px]">
                     <label for="maps_url" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
                         Link Google Maps Lapak (Opsional)
@@ -177,7 +172,6 @@
                 </div>
             </section>
 
-            {{-- Soft Sage Reassurance Note --}}
             <aside class="flex w-full items-center gap-[8px] rounded-[16px] border border-[#E8E6DF] bg-[#EAF3ED] p-[13px]">
                 <img src="{{ asset('images/icons/info-circle.svg') }}" alt="" class="h-[20px] w-[20px] shrink-0">
                 <p class="text-[14px] leading-[20px] font-normal text-[#1F5E3B]">
@@ -185,7 +179,6 @@
                 </p>
             </aside>
 
-            {{-- Submit CTA --}}
             <button type="submit"
                     class="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[16px] py-[14px] text-center text-[15px] leading-[20px] font-semibold text-white transition hover:bg-[#16442B] focus:ring-2 focus:ring-[#1F5E3B]/30 focus:outline-none">
                 Selesai &amp; Buka Lapak

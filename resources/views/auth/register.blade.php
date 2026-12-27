@@ -11,7 +11,6 @@
 @endphp
 
 <main class="mx-auto flex min-h-screen w-full max-w-[448px] flex-col items-start justify-center gap-[16px] px-[16px] py-[39px]">
-    {{-- Top Branding --}}
     <header class="flex w-full flex-col items-center gap-[8px]">
         <div class="flex items-center gap-[8px]">
             <div class="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-[#EAF3ED]">
@@ -26,9 +25,7 @@
         </p>
     </header>
 
-    {{-- Main White Card --}}
     <section class="flex w-full flex-col gap-[16px] rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
-        {{-- Tab Switcher --}}
         <nav aria-label="Pilih masuk atau daftar" class="grid w-full grid-cols-2 gap-[4px] rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] p-[5px]">
             <a href="{{ route('login') }}"
                class="flex min-h-[48px] items-center justify-center rounded-[8px] px-4 text-center text-[14px] leading-[18px] font-semibold text-[#5C6860] transition hover:text-[#1C241E]">
@@ -40,12 +37,10 @@
             </span>
         </nav>
 
-        {{-- Form Daftar Step 1 --}}
         <form method="POST" action="{{ route('register.submit') }}" class="flex w-full flex-col gap-[16px]">
             @csrf
             <input type="hidden" name="role" id="role-input" value="{{ $selectedRole }}">
 
-            {{-- Role Selector --}}
             <div class="flex w-full flex-col gap-[4px]">
                 <span class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
                     Daftar sebagai
@@ -76,7 +71,6 @@
                 @enderror
             </div>
 
-            {{-- Form Fields --}}
             <div class="flex w-full flex-col gap-[12px]">
                 <div class="flex w-full flex-col gap-[4px]">
                     <label for="name" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
@@ -151,12 +145,10 @@
                 </div>
             </div>
 
-            {{-- Legal Agreement --}}
             <p class="text-center text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#5C6860]">
                 Dengan mendaftar, kamu menyetujui Syarat &amp; Ketentuan PanganLestari.
             </p>
 
-            {{-- Bottom Link --}}
             <div class="flex w-full items-center justify-center gap-[4px] text-[14px] leading-[20px]">
                 <span class="text-[#5C6860]">Sudah punya akun?</span>
                 <a href="{{ route('login') }}"

@@ -102,13 +102,34 @@
                 @endif
             </a>
 
-            <a href="{{ route('account.index') }}"
-               class="inline-flex min-h-[40px] items-center gap-[8px] rounded-full border border-[#E8E6DF] bg-[#FFFFFF] py-[4px] pr-[12px] pl-[4px] text-[14px] leading-[18px] font-semibold transition {{ $navActive === 'account' ? 'border-[#1F5E3B] bg-[#EAF3ED] text-[#1F5E3B]' : 'text-[#1C241E] hover:border-[#1F5E3B]/40' }}">
-                <span class="flex size-[28px] items-center justify-center rounded-full bg-[#EAF3ED] text-[12px] font-bold text-[#1F5E3B]">
-                    {{ strtoupper(substr(auth()->user()->name ?? 'R', 0, 1)) }}
-                </span>
-                <span>Akun</span>
-            </a>
+            @auth
+                @php
+                    $roleName = auth()->user()->roleName();
+                    $profileRoute = match ($roleName) {
+                        'seller' => route('seller.dashboard'),
+                        'admin' => route('admin.reports'),
+                        default => route('account.index'),
+                    };
+                    $profileLabel = match ($roleName) {
+                        'seller' => 'Lapak',
+                        'admin' => 'Admin',
+                        default => 'Akun',
+                    };
+                    $userInitial = strtoupper(substr(auth()->user()->name ?? 'P', 0, 1));
+                @endphp
+                <a href="{{ $profileRoute }}"
+                   class="inline-flex min-h-[40px] items-center gap-[8px] rounded-full border border-[#E8E6DF] bg-[#FFFFFF] py-[4px] pr-[12px] pl-[4px] text-[14px] leading-[18px] font-semibold transition {{ $navActive === 'account' ? 'border-[#1F5E3B] bg-[#EAF3ED] text-[#1F5E3B]' : 'text-[#1C241E] hover:border-[#1F5E3B]/40' }}">
+                    <span class="flex size-[28px] items-center justify-center rounded-full bg-[#EAF3ED] text-[12px] font-bold text-[#1F5E3B]">
+                        {{ $userInitial }}
+                    </span>
+                    <span>{{ $profileLabel }}</span>
+                </a>
+            @else
+                <a href="{{ route('login') }}"
+                   class="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#1F5E3B] px-[16px] text-[14px] leading-[18px] font-semibold text-white transition hover:bg-[#16442B]">
+                    Masuk
+                </a>
+            @endauth
         </nav>
     </div>
 </header>

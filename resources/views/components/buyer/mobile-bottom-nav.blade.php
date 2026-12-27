@@ -40,15 +40,40 @@
             </span>
         </a>
 
-        <a href="{{ route('account.index') }}"
-           aria-current="{{ $navActive === 'account' ? 'page' : 'false' }}"
-           class="flex min-h-[48px] flex-col items-center justify-center gap-[4px]">
-            <img src="{{ asset('images/icons/nav-account.svg') }}"
-                 alt=""
-                 class="h-[24px] w-[24px] {{ $navActive === 'account' ? 'opacity-100' : 'opacity-75' }}">
-            <span class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] {{ $navActive === 'account' ? 'text-[#1F5E3B]' : 'text-[#5C6860]' }}">
-                Akun
-            </span>
-        </a>
+        @auth
+            @php
+                $roleName = auth()->user()->roleName();
+                $mobileProfileRoute = match ($roleName) {
+                    'seller' => route('seller.dashboard'),
+                    'admin' => route('admin.reports'),
+                    default => route('account.index'),
+                };
+                $mobileProfileLabel = match ($roleName) {
+                    'seller' => 'Lapak',
+                    'admin' => 'Admin',
+                    default => 'Akun',
+                };
+            @endphp
+            <a href="{{ $mobileProfileRoute }}"
+               aria-current="{{ $navActive === 'account' ? 'page' : 'false' }}"
+               class="flex min-h-[48px] flex-col items-center justify-center gap-[4px]">
+                <img src="{{ asset('images/icons/nav-account.svg') }}"
+                     alt=""
+                     class="h-[24px] w-[24px] {{ $navActive === 'account' ? 'opacity-100' : 'opacity-75' }}">
+                <span class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] {{ $navActive === 'account' ? 'text-[#1F5E3B]' : 'text-[#5C6860]' }}">
+                    {{ $mobileProfileLabel }}
+                </span>
+            </a>
+        @else
+            <a href="{{ route('login') }}"
+               class="flex min-h-[48px] flex-col items-center justify-center gap-[4px]">
+                <img src="{{ asset('images/icons/nav-account.svg') }}"
+                     alt=""
+                     class="h-[24px] w-[24px] opacity-75">
+                <span class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#5C6860]">
+                    Masuk
+                </span>
+            </a>
+        @endauth
     </div>
 </nav>

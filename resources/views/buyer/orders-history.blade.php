@@ -111,7 +111,21 @@
                     $itemName = data_get($firstItem, 'product_name', 'Bahan Segar');
                     $itemUnit = data_get($firstItem, 'unit', '500 gr');
                     $itemQty = (int) data_get($firstItem, 'quantity', 1);
-                    $itemPhoto = data_get($firstItem, 'photo_url');
+                    $fallbackPhoto = function ($name, $photo) {
+                        if (! empty($photo)) {
+                            return $photo;
+                        }
+                        $lower = mb_strtolower((string) $name);
+                        if (str_contains($lower, 'wortel') || str_contains($lower, 'bawang') || str_contains($lower, 'paket')) {
+                            return asset('images/demo/wortel.png');
+                        }
+                        if (str_contains($lower, 'buncis') || str_contains($lower, 'bayam')) {
+                            return asset('images/demo/buncis.png');
+                        }
+                        return asset('images/demo/tomat-1.png');
+                    };
+                    $itemPhoto = $fallbackPhoto($itemName, data_get($firstItem, 'photo_url'));
+                    $cancelledBy = data_get($order, 'cancelled_by');
                     $unitLabel = $itemUnit === '1 kg' ? 'kg' : 'pak';
 
                     $statusMeta = match ($status) {
@@ -136,7 +150,7 @@
                             'discount_price' => (int) data_get($it, 'price_at_order', 0),
                             'quantity' => (int) data_get($it, 'quantity', 1),
                             'max_stock' => (int) data_get($it, 'max_stock', 6),
-                            'photo_url' => data_get($it, 'photo_url'),
+                            'photo_url' => $fallbackPhoto(data_get($it, 'product_name', ''), data_get($it, 'photo_url')),
                             'pickup_deadline' => data_get($it, 'pickup_deadline', '19:00'),
                         ])->values()->all(),
                     ];
@@ -172,7 +186,7 @@
                                 </p>
                             @elseif ($status === 'cancelled')
                                 <p class="mt-[2px] text-[12px] leading-[16px] font-medium text-[#B42318]">
-                                    Dibatalkan oleh pembeli
+                                    {{ $cancelledBy === 'seller' ? 'Dibatalkan oleh penjual' : 'Dibatalkan oleh pembeli' }}
                                 </p>
                             @endif
                         </div>
@@ -237,7 +251,7 @@
                             @endif
                         @else
                             <span class="text-[12px] leading-[16px] font-medium text-[#5C6860]">
-                                {{ $status === 'expired' ? 'Tidak diambil' : 'Dibatalkan pembeli' }}
+                                {{ $status === 'expired' ? 'Tidak diambil' : ($cancelledBy === 'seller' ? 'Dibatalkan penjual' : 'Dibatalkan pembeli') }}
                             </span>
                             <button type="button"
                                     data-reorder-payload='@json($reorderPayload)'
