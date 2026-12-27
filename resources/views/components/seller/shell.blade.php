@@ -135,7 +135,7 @@
                         <span>Verifikasi Kode</span>
                     </span>
                     @if ($badgeCount > 0)
-                        <span class="inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-[#D95D24] px-2 text-[12px] leading-[16px] font-semibold text-[#171D19] tabular-nums">
+                        <span class="inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-[#D95D24] px-2 text-[12px] leading-[16px] font-semibold text-white tabular-nums">
                             {{ $badgeCount }}
                         </span>
                     @endif
@@ -223,7 +223,7 @@
                             <path d="M13 11h4"/>
                         </svg>
                         @if ($badgeCount > 0)
-                            <span class="absolute -right-2 -top-1 inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-[#D95D24] px-1.5 text-[12px] leading-[16px] font-semibold text-[#171D19] tabular-nums">
+                            <span class="absolute -right-2 -top-1 inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-[#D95D24] px-1.5 text-[12px] leading-[16px] font-semibold text-white tabular-nums">
                                 {{ $badgeCount }}
                             </span>
                         @endif

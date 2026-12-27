@@ -126,7 +126,6 @@
                     };
                     $itemPhoto = $fallbackPhoto($itemName, data_get($firstItem, 'photo_url'));
                     $cancelledBy = data_get($order, 'cancelled_by');
-                    $unitLabel = $itemUnit === '1 kg' ? 'kg' : 'pak';
 
                     $statusMeta = match ($status) {
                         'completed' => ['label' => 'Selesai', 'bg' => 'bg-[#EAF3ED]', 'text' => 'text-[#1F5E3B]'],
@@ -172,7 +171,7 @@
                              class="size-[64px] shrink-0 rounded-[12px] bg-[#FAF9F5] object-cover {{ $isMuted ? 'opacity-75 grayscale' : '' }}">
                         <div class="min-w-0 flex-1">
                             <h3 class="text-[16px] leading-[22px] font-semibold text-[#1C241E]">
-                                {{ $itemName }} · {{ $itemUnit }} (×{{ $itemQty }} {{ $unitLabel }})
+                                {{ $itemName }} ({{ $itemUnit }}) × {{ $itemQty }}
                                 @if ($extraCount > 0)
                                     <span class="text-[13px] font-medium text-[#5C6860]">+{{ $extraCount }} item lainnya</span>
                                 @endif
@@ -212,7 +211,7 @@
                                     data-order-id="{{ $orderId }}"
                                     data-order-code="{{ $orderCode }}"
                                     data-store-name="{{ $storeName }}"
-                                    data-item-summary="{{ $itemName }} · {{ $itemUnit }} (×{{ $itemQty }} {{ $unitLabel }})"
+                                    data-item-summary="{{ $itemName }} ({{ $itemUnit }}) × {{ $itemQty }}"
                                     class="inline-flex min-h-[36px] cursor-pointer items-center gap-[4px] rounded-[8px] px-[8px] text-[12px] leading-[16px] font-semibold text-[#5C6860] transition hover:bg-[#FEECEB] hover:text-[#B42318]">
                                 <img src="{{ asset('images/icons/flag-report.svg') }}" alt="" class="h-[16px] w-[16px] shrink-0">
                                 <span>Laporkan</span>
@@ -237,7 +236,7 @@
                                         data-order-id="{{ $orderId }}"
                                         data-order-code="{{ $orderCode }}"
                                         data-store-name="{{ $storeName }}"
-                                        data-item-summary="{{ $itemName }} · {{ $itemUnit }} (×{{ $itemQty }} {{ $unitLabel }})"
+                                        data-item-summary="{{ $itemName }} ({{ $itemUnit }}) × {{ $itemQty }}"
                                         data-item-photo="{{ $itemPhoto }}"
                                         class="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-[6px] rounded-[12px] bg-[#1F5E3B] px-[14px] text-[14px] leading-[18px] font-semibold text-white transition hover:bg-[#16442B]">
                                     <img src="{{ asset('images/icons/star-gold.svg') }}" alt="" class="h-[16px] w-[16px] shrink-0">

@@ -291,7 +291,7 @@ class SellerWebController extends Controller
             return (object) [
                 'order_code' => $o->order_code,
                 'buyer_name' => $o->buyer?->name ?? 'Pembeli',
-                'item_summary' => $o->items->map(fn (OrderItem $i) => "{$i->product_name} · {$i->unit} (×{$i->quantity})")->implode(', '),
+                'item_summary' => $o->items->map(fn (OrderItem $i) => "{$i->product_name} ({$i->unit}) × {$i->quantity}")->implode(', '),
                 'desktop_item_summary' => $o->items->map(fn (OrderItem $i) => "{$i->product_name} ({$i->unit}) × {$i->quantity}")->implode(', '),
                 'total_price' => (int) $o->total_price,
                 'status' => $o->status,

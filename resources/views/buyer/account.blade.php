@@ -24,7 +24,7 @@
     :districts="$districts ?? []"
 />
 
-<header class="sticky top-0 z-20 border-b border-[#E8E6DF] bg-[#FAF9F5] px-[16px] pt-[16px] pb-[13px] lg:static lg:border-b-0 lg:px-[24px] lg:pt-[24px] lg:pb-0">
+<header class="sticky top-0 z-20 flex min-h-[64px] items-center border-b border-[#E8E6DF] bg-[#FAF9F5] px-[16px] py-[12px] lg:static lg:min-h-0 lg:border-b-0 lg:px-[24px] lg:pt-[24px] lg:pb-0">
     <div class="mx-auto max-w-[1200px]">
         <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-[#1C241E]">
             Akun Saya

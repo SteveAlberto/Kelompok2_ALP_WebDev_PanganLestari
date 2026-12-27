@@ -44,7 +44,7 @@
     :filters="$currentFilters"
 />
 
-<header class="sticky top-0 z-20 border-b border-[#E8E6DF] bg-[#FAF9F5] px-[16px] pt-[8px] pb-[9px] lg:hidden">
+<header class="sticky top-0 z-20 border-b border-[#E8E6DF] bg-[#FAF9F5] px-[16px] py-[8px] lg:hidden">
     <div class="mx-auto flex min-h-[48px] max-w-[768px] items-center justify-between gap-2 py-[4px]">
         <a href="{{ route('catalog.index') }}" class="flex shrink-0 items-center gap-[6px] rounded-[8px]">
             <div class="flex size-[32px] shrink-0 items-center justify-center rounded-full bg-[#EAF3ED]">
@@ -65,7 +65,7 @@
             <select name="district"
                     aria-label="Pilih kecamatan di Makassar"
                     onchange="this.form.submit()"
-                    class="min-h-[40px] max-w-[164px] cursor-pointer appearance-none rounded-full bg-[#EAF3ED] py-[8px] pr-[24px] pl-[26px] text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#1F5E3B] focus:ring-2 focus:ring-[#1F5E3B]/20 focus:outline-none">
+                    class="min-h-[40px] max-w-[164px] cursor-pointer appearance-none truncate rounded-full bg-[#EAF3ED] py-[8px] pr-[28px] pl-[28px] text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#1F5E3B] focus:ring-2 focus:ring-[#1F5E3B]/20 focus:outline-none">
                 <option value="">Makassar</option>
                 @foreach ($districts as $district)
                     <option value="{{ $district }}" {{ $activeDistrict === $district ? 'selected' : '' }}>
@@ -101,8 +101,8 @@
         <div class="flex items-start gap-[8px] lg:items-center lg:gap-[10px]">
             <img src="{{ asset('images/icons/shield-check.svg') }}" alt="" class="mt-[2px] h-[20px] w-[20px] shrink-0 lg:mt-0">
             <p class="text-[14px] leading-[20px] font-normal text-[#1F5E3B]">
-                <span class="hidden font-semibold lg:inline">Selamatkan Bahan Baku Segar Makassar —</span>
-                Pesan di web, bayar di lapak saat ambil (Tunai/QRIS). Wajib diambil maks. 60 menit setelah pesan.
+                <span class="hidden font-semibold lg:inline">Hemat Bahan Segar Makassar —</span>
+                Pesan sekarang, bayar langsung di lapak (Tunai/QRIS). Ambil maks. 60 menit setelah pesan.
             </p>
         </div>
         <span class="hidden shrink-0 rounded-full border border-[#E8E6DF] bg-[#FFFFFF] px-[12px] py-[5px] text-[12px] leading-[16px] font-semibold text-[#1C241E] tabular-nums lg:inline-flex">

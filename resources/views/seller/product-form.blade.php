@@ -96,7 +96,7 @@
     :pending-count="$pendingCount ?? 2"
     :hide-bottom-nav="true"
 >
-    <header class="sticky top-0 z-20 border-b border-[#E8E6DF] bg-[#FAF9F5]/95 px-4 py-2 backdrop-blur-sm lg:hidden">
+    <header class="sticky top-0 z-20 flex min-h-[64px] items-center border-b border-[#E8E6DF] bg-[#FAF9F5]/95 px-4 py-2 backdrop-blur-sm lg:hidden">
         <div class="flex min-h-[48px] items-center gap-2">
             <a href="{{ $dashboardUrl }}"
                aria-label="Kembali ke dasbor lapak"

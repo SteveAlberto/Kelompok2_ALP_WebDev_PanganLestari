@@ -39,7 +39,7 @@
 
 <div class="min-h-screen bg-[#FAF9F5] pb-14 text-[#1C241E]">
     <header class="sticky top-0 z-20 border-b border-[#E8E6DF] bg-[#FFFFFF]">
-        <div class="mx-auto flex min-h-[68px] w-full max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <div class="mx-auto flex min-h-[76px] w-full max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
             <div class="flex items-center gap-3">
                 <a href="{{ $reportsIndexUrl }}" class="flex items-center gap-2.5">
                     <span class="flex size-9 items-center justify-center rounded-full bg-[#EAF3ED] text-[#1F5E3B]">
@@ -82,7 +82,7 @@
                 Panel Moderasi Laporan Pembeli
             </h1>
             <p class="text-[14px] leading-[20px] text-[#5C6860]">
-                Tinjau foto bukti dan detail pesanan dari pembeli di 15 kecamatan Makassar untuk menjaga standar kualitas pangan layak konsumsi (SDG 12.3).
+                Tinjau laporan pembeli dan foto bukti untuk menjaga kualitas bahan di setiap lapak.
             </p>
         </section>
 

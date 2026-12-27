@@ -51,7 +51,7 @@
             return $photoUrl;
         }
         $lower = strtolower($productName);
-        if (str_contains($lower, 'wortel')) {
+        if (str_contains($lower, 'wortel') || str_contains($lower, 'bawang') || str_contains($lower, 'paket')) {
             return asset('images/demo/wortel.png');
         }
         if (str_contains($lower, 'buncis') || str_contains($lower, 'bayam') || str_contains($lower, 'sayur')) {
@@ -86,8 +86,8 @@
                     <line x1="12" x2="12.01" y1="16" y2="16"/>
                 </svg>
                 <div>
-                    <p class="font-semibold">Produk tidak dapat dihapus (PRODUCT_HAS_ACTIVE_ORDERS)</p>
-                    <p class="mt-0.5 text-[#B42318]/90">Masih ada pesanan aktif yang menunggu diambil pembeli. Selesaikan verifikasi pengambilan terlebih dahulu atau tandai stok habis.</p>
+                    <p class="font-semibold">Produk belum bisa dihapus</p>
+                    <p class="mt-0.5 text-[#B42318]/90">Masih ada pesanan aktif yang menunggu diambil. Selesaikan pesanan dulu atau tandai stok habis.</p>
                 </div>
             </div>
         @endif

@@ -59,7 +59,7 @@
     active-nav="account"
     :pending-count="$pendingCount ?? 2"
 >
-    <header class="sticky top-0 z-20 border-b border-[#E8E6DF] bg-[#FAF9F5]/95 px-4 py-3 backdrop-blur-sm lg:hidden">
+    <header class="sticky top-0 z-20 flex min-h-[64px] items-center border-b border-[#E8E6DF] bg-[#FAF9F5]/95 px-4 py-2 backdrop-blur-sm lg:hidden">
         <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-[#1C241E]">
             Akun &amp; Pengaturan Lapak
         </h1>
@@ -234,17 +234,22 @@
                     <label for="input-district" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
                         Kecamatan (Kota Makassar) <span class="text-[#B42318]">*</span>
                     </label>
-                    <select id="input-district"
-                            name="district"
-                            required
-                            class="min-h-[48px] w-full rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 py-3 text-[15px] text-[#1C241E] focus:border-[#1F5E3B] focus:outline-none focus:ring-2 focus:ring-[#1F5E3B]/20">
-                        <option value="" disabled @selected(!old('district', $storeObj->district ?? ''))>Pilih 1 dari 15 kecamatan Makassar</option>
-                        @foreach ($makassarDistricts as $kec)
-                            <option value="{{ $kec }}" @selected(old('district', $storeObj->district ?? '') === $kec)>
-                                {{ $kec }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <div class="relative">
+                        <select id="input-district"
+                                name="district"
+                                required
+                                class="min-h-[48px] w-full cursor-pointer appearance-none rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] py-3 pr-10 pl-3.5 text-[15px] text-[#1C241E] focus:border-[#1F5E3B] focus:outline-none focus:ring-2 focus:ring-[#1F5E3B]/20">
+                            <option value="" disabled @selected(!old('district', $storeObj->district ?? ''))>Pilih 1 dari 15 kecamatan Makassar</option>
+                            @foreach ($makassarDistricts as $kec)
+                                <option value="{{ $kec }}" @selected(old('district', $storeObj->district ?? '') === $kec)>
+                                    {{ $kec }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <img src="{{ asset('images/icons/chevron-down.svg') }}"
+                             alt=""
+                             class="pointer-events-none absolute top-1/2 right-3 h-[20px] w-[20px] -translate-y-1/2">
+                    </div>
                 </div>
 
                 <div class="flex flex-col gap-1.5">

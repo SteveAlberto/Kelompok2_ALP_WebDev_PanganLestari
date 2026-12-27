@@ -64,7 +64,7 @@ class AdminReportWebController extends Controller
                 'reporter_name' => $r->buyer?->name ?? 'Pembeli',
                 'reporter_phone' => $r->buyer?->phone ?? '-',
                 'item_summary' => $order
-                    ? $order->items->map(fn (OrderItem $i) => "{$i->product_name} · {$i->unit} (×{$i->quantity})")->implode(', ')
+                    ? $order->items->map(fn (OrderItem $i) => "{$i->product_name} ({$i->unit}) × {$i->quantity}")->implode(', ')
                     : '-',
                 'order_status_label' => $orderStatusLabel,
                 'total_price' => (int) ($order?->total_price ?? 0),
@@ -111,8 +111,10 @@ class AdminReportWebController extends Controller
             ? 'ditindak & ditandai Resolved'
             : 'ditolak (Dismissed)';
 
+        $paddedId = str_pad((string) $id, 3, '0', STR_PAD_LEFT);
+
         return redirect()
             ->route('admin.reports', ['status' => $validated['status']])
-            ->with('success', "Laporan #RPT-{$id} berhasil {$label}.");
+            ->with('success', "Laporan #RPT-{$paddedId} berhasil {$label}.");
     }
 }

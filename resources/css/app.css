@@ -9,7 +9,6 @@
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
-    /* Design Tokens — Warm Organic Market (Figma page: mockup, node-id=61:2) */
     --color-canvas: #FAF9F5;
     --color-surface: #FFFFFF;
     --color-border-organic: #E8E6DF;
@@ -30,4 +29,15 @@
     .tabular-nums {
         font-variant-numeric: tabular-nums;
     }
+}
+
+select.appearance-none {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: none;
+}
+
+select.appearance-none::-ms-expand {
+    display: none;
 }

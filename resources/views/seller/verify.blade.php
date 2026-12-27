@@ -41,7 +41,7 @@
     active-nav="verify"
     :pending-count="$pendingCount ?? $pendingList->count()"
 >
-    <header class="sticky top-0 z-20 border-b border-[#E8E6DF] bg-[#FAF9F5]/95 px-4 py-3 backdrop-blur-sm lg:hidden">
+    <header class="sticky top-0 z-20 flex min-h-[64px] items-center border-b border-[#E8E6DF] bg-[#FAF9F5]/95 px-4 py-2 backdrop-blur-sm lg:hidden">
         <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-[#1C241E]">
             Verifikasi Pengambilan
         </h1>
@@ -93,7 +93,7 @@
                         </span>
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <h2 class="text-[16px] leading-[22px] font-bold text-[#B42318]">Kode Tidak Ditemukan (404)</h2>
+                                <h2 class="text-[16px] leading-[22px] font-bold text-[#B42318]">Kode Tidak Ditemukan</h2>
                                 @if ($searchedCode)
                                     <span class="rounded-full bg-[#FFFFFF] px-2.5 py-0.5 font-mono text-[12px] font-bold text-[#B42318]">{{ $searchedCode }}</span>
                                 @endif
@@ -116,7 +116,7 @@
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <h2 class="text-[16px] leading-[22px] font-bold text-[#945B09]">Pesanan Kedaluwarsa</h2>
-                                <span class="rounded-full bg-[#FFFFFF] px-2.5 py-0.5 font-mono text-[12px] font-semibold text-[#945B09]">ORDER_EXPIRED</span>
+                                <span class="rounded-full bg-[#FFFFFF] px-2.5 py-0.5 text-[12px] font-semibold text-[#945B09]">Lewat Batas Waktu</span>
                             </div>
                             <p class="mt-1 text-[14px] leading-[20px] text-[#945B09]/95">
                                 Batas waktu pengambilan untuk kode <span class="font-mono font-bold">{{ $searchedCode }}</span> telah berakhir. Sistem telah mengembalikan stok secara otomatis ke daftar lapak.
@@ -142,7 +142,7 @@
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <h2 class="text-[16px] leading-[22px] font-bold text-[#B42318]">Pesanan Dibatalkan</h2>
-                                <span class="rounded-full bg-[#FFFFFF] px-2.5 py-0.5 font-mono text-[12px] font-semibold text-[#B42318]">ORDER_CANCELLED</span>
+                                <span class="rounded-full bg-[#FFFFFF] px-2.5 py-0.5 text-[12px] font-semibold text-[#B42318]">Dibatalkan</span>
                             </div>
                             <p class="mt-1 text-[14px] leading-[20px] text-[#B42318]/90">
                                 Pesanan <span class="font-mono font-bold">{{ $searchedCode }}</span> sudah dibatalkan oleh pembeli dan tidak bisa diverifikasi. Stok telah kembali tersedia di lapak.
@@ -162,7 +162,7 @@
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <h2 class="text-[16px] leading-[22px] font-bold text-[#1F5E3B]">Sudah Lunas &amp; Terverifikasi</h2>
-                                <span class="rounded-full bg-[#FFFFFF] px-2.5 py-0.5 font-mono text-[12px] font-semibold text-[#1F5E3B]">ALREADY_VERIFIED</span>
+                                <span class="rounded-full bg-[#FFFFFF] px-2.5 py-0.5 text-[12px] font-semibold text-[#1F5E3B]">Sudah Lunas</span>
                             </div>
                             <p class="mt-1 text-[14px] leading-[20px] text-[#1F5E3B]/90">
                                 Kode <span class="font-mono font-bold">{{ $searchedCode }}</span> sudah diverifikasi sebelumnya

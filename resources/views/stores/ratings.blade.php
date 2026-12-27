@@ -45,7 +45,7 @@
 
 <div class="min-h-screen bg-[#FAF9F5] pb-10 text-[#1C241E]">
     <header class="sticky top-0 z-20 border-b border-[#E8E6DF] bg-[#FAF9F5]/95 backdrop-blur-sm">
-        <div class="mx-auto flex min-h-[64px] w-full max-w-[768px] items-center justify-between gap-3 px-4 py-2 lg:max-w-[1024px] lg:px-6">
+        <div class="mx-auto flex min-h-[64px] w-full max-w-[768px] items-center justify-between gap-3 px-4 py-2 lg:min-h-[76px] lg:max-w-[1024px] lg:px-6">
             <div class="flex items-center gap-2">
                 <a href="{{ url()->previous() !== url()->current() ? url()->previous() : $fallbackBackUrl }}"
                    onclick="if (window.history.length > 1) { event.preventDefault(); window.history.back(); }"
