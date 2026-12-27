@@ -80,7 +80,7 @@
                 </form>
             </section>
 
-            @if ($errorCode === 'NOT_FOUND' || $errorCode === '404')
+            @if ($errorCode === 'NOT_FOUND' || $errorCode === '404' || $errorCode === 'FORBIDDEN_ORDER')
                 <article role="alert" class="rounded-[16px] border border-[#B42318]/25 bg-[#FEECEB] p-4 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
                     <div class="flex items-start gap-3">
                         <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#FFFFFF] text-[#B42318]">

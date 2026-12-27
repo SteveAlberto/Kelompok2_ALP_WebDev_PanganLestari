@@ -16,14 +16,16 @@
     ]);
 
     $defaultCategories = [
-        (object) ['id' => 1, 'name' => 'Sayuran Hijau'],
-        (object) ['id' => 2, 'name' => 'Tomat & Cabai'],
-        (object) ['id' => 3, 'name' => 'Umbi & Akar'],
-        (object) ['id' => 4, 'name' => 'Buah'],
-        (object) ['id' => 5, 'name' => 'Bumbu & Rempah'],
+        (object) ['id' => 1, 'name' => 'Tomat & Cabai', 'slug' => 'tomat-cabai'],
+        (object) ['id' => 2, 'name' => 'Sayur Daun', 'slug' => 'sayur-daun'],
+        (object) ['id' => 3, 'name' => 'Umbi & Bumbu', 'slug' => 'umbi-bumbu'],
+        (object) ['id' => 4, 'name' => 'Buah', 'slug' => 'buah'],
+        (object) ['id' => 5, 'name' => 'Paket Hemat', 'slug' => 'paket-hemat'],
     ];
 
     $categoryList = collect($categories ?? $defaultCategories)->map(fn ($c) => is_array($c) ? (object) $c : $c);
+    $catIdBySlug = $categoryList->mapWithKeys(fn ($c) => [($c->slug ?? \Illuminate\Support\Str::slug($c->name)) => (int) $c->id]);
+    $defaultCatId = $catIdBySlug->get('tomat-cabai', (int) ($categoryList->first()?->id ?? 1));
 
     $existingCategoryIds = [];
     if ($isEdit) {
@@ -33,7 +35,7 @@
             $existingCategoryIds = collect($productObj->categories)->map(fn ($c) => (int) (is_array($c) ? $c['id'] : $c->id))->all();
         }
     }
-    $selectedCategoryIds = collect(old('category_ids', $isEdit ? $existingCategoryIds : [2]))->map(fn ($v) => (int) $v)->all();
+    $selectedCategoryIds = collect(old('category_ids', $isEdit ? $existingCategoryIds : [$defaultCatId]))->map(fn ($v) => (int) $v)->all();
 
     $selectedUnit = old('unit', $productObj->unit ?? '1 kg');
     if (!in_array($selectedUnit, ['250 gr', '500 gr', '1 kg'], true)) {
@@ -47,6 +49,9 @@
         'Stok berlebih',
     ];
     $selectedCondition = old('condition_note', $productObj->condition_note ?? 'Bentuk kurang mulus');
+    if ($selectedCondition !== '' && !in_array($selectedCondition, $conditionOptions, true)) {
+        array_unshift($conditionOptions, $selectedCondition);
+    }
 
     $productNameVal = old('name', $productObj->name ?? '');
     $originalPriceVal = old('original_price', $productObj->original_price ?? '');
@@ -73,12 +78,12 @@
         : url('/lapak');
 
     $quickChips = [
-        ['label' => 'Tomat', 'name' => 'Tomat Merah Lokal', 'cats' => [2, 4]],
-        ['label' => 'Cabai', 'name' => 'Cabai Rawit Merah', 'cats' => [2]],
-        ['label' => 'Wortel', 'name' => 'Wortel Segar Malino', 'cats' => [3]],
-        ['label' => 'Buncis', 'name' => 'Buncis Hijau Lokal', 'cats' => [1]],
-        ['label' => 'Bawang Merah', 'name' => 'Bawang Merah Enrekang', 'cats' => [5]],
-        ['label' => 'Bayam', 'name' => 'Bayam Hijau Segar', 'cats' => [1]],
+        ['label' => 'Tomat', 'name' => 'Tomat Merah Lokal', 'cats' => array_values(array_filter([$catIdBySlug->get('tomat-cabai'), $catIdBySlug->get('buah')]))],
+        ['label' => 'Cabai', 'name' => 'Cabai Rawit Merah', 'cats' => array_values(array_filter([$catIdBySlug->get('tomat-cabai')]))],
+        ['label' => 'Wortel', 'name' => 'Wortel Segar Malino', 'cats' => array_values(array_filter([$catIdBySlug->get('umbi-bumbu')]))],
+        ['label' => 'Buncis', 'name' => 'Buncis Hijau Lokal', 'cats' => array_values(array_filter([$catIdBySlug->get('sayur-daun')]))],
+        ['label' => 'Bawang Merah', 'name' => 'Bawang Merah Enrekang', 'cats' => array_values(array_filter([$catIdBySlug->get('umbi-bumbu')]))],
+        ['label' => 'Bayam', 'name' => 'Bayam Hijau Segar', 'cats' => array_values(array_filter([$catIdBySlug->get('sayur-daun')]))],
     ];
 @endphp
 
@@ -214,7 +219,6 @@
                                name="photo"
                                type="file"
                                accept="image/jpeg,image/png,image/webp"
-                               @unless($isEdit) required @endunless
                                class="sr-only">
                         <p id="photo-meta-1" class="truncate text-[12px] text-[#5C6860]">
                             {{ $existingPhoto1 ? 'Foto tersimpan saat ini' : 'Wajib diisi · Maks. 2 MB' }}
@@ -844,7 +848,15 @@
         discInput?.addEventListener('input', syncDiscount);
         syncDiscount();
 
+        const isEditMode = @json($isEdit);
         form?.addEventListener('submit', (e) => {
+            if (!isEditMode && (!photo1Input?.files || photo1Input.files.length === 0)) {
+                e.preventDefault();
+                showPhotoError('Foto utama bahan baku wajib diunggah saat menambah stok baru.');
+                photoTrigger?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
             const anyCat = categoryCheckboxes.some((cb) => cb.checked);
             if (!anyCat) {
                 e.preventDefault();

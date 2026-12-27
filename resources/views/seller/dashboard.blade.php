@@ -45,6 +45,23 @@
     };
 
     $fallbackSvg = "data:image/svg+xml," . rawurlencode('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><rect width="160" height="160" fill="#EAF3ED"/><path d="M58 104c18-6 34-22 44-44-16 6-34 8-48 22-8 8-6 18 4 22Z" fill="#1F5E3B" opacity="0.25"/><circle cx="80" cy="80" r="26" fill="none" stroke="#1F5E3B" stroke-width="4" opacity="0.45"/></svg>');
+
+    $resolveProductPhoto = static function (?string $photoUrl, string $productName) use ($fallbackSvg): string {
+        if (! empty($photoUrl)) {
+            return $photoUrl;
+        }
+        $lower = strtolower($productName);
+        if (str_contains($lower, 'wortel')) {
+            return asset('images/demo/wortel.png');
+        }
+        if (str_contains($lower, 'buncis') || str_contains($lower, 'bayam') || str_contains($lower, 'sayur')) {
+            return asset('images/demo/buncis.png');
+        }
+        if (str_contains($lower, 'tomat')) {
+            return asset('images/demo/tomat-1.png');
+        }
+        return asset('images/demo/tomat-2.png');
+    };
 @endphp
 
 <x-seller.shell
@@ -92,7 +109,7 @@
                         : url('/lapak/produk/' . $product->id);
                     $pickupStart = str_replace(':', '.', substr((string) ($product->pickup_start ?? '08:00'), 0, 5));
                     $pickupDeadline = str_replace(':', '.', substr((string) ($product->pickup_deadline ?? '11:00'), 0, 5));
-                    $photoUrl = $product->photo_url ?? $fallbackSvg;
+                    $photoUrl = $resolveProductPhoto($product->photo_url ?? null, (string) ($product->name ?? ''));
                 @endphp
 
                 <article class="flex flex-col gap-3 rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-3 {{ $isSoldOut ? '' : 'shadow-[0_2px_4px_rgba(28,36,30,0.04)]' }}">
@@ -354,7 +371,7 @@
                                     : url('/lapak/produk/' . $product->id);
                                 $pickupStart = str_replace(':', '.', substr((string) ($product->pickup_start ?? '08:00'), 0, 5));
                                 $pickupDeadline = str_replace(':', '.', substr((string) ($product->pickup_deadline ?? '11:00'), 0, 5));
-                                $photoUrl = $product->photo_url ?? $fallbackSvg;
+                                $photoUrl = $resolveProductPhoto($product->photo_url ?? null, (string) ($product->name ?? ''));
                             @endphp
                             <tr class="transition hover:bg-[#FAF9F5]/60">
                                 <td class="px-4 py-3.5">
@@ -424,7 +441,7 @@
                                                 <input type="hidden" name="status" value="sold_out">
                                                 <input type="hidden" name="quick_status_only" value="1">
                                                 <button type="submit"
-                                                        class="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 py-2.5 text-[14px] leading-[18px] font-semibold text-[#D95D24] transition hover:border-[#D95D24]/40 hover:bg-[#FEF5E7]/60 cursor-pointer">
+                                                        class="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 py-2.5 text-[14px] leading-[18px] font-semibold whitespace-nowrap text-[#D95D24] transition hover:border-[#D95D24]/40 hover:bg-[#FEF5E7]/60 cursor-pointer">
                                                     Tandai Habis
                                                 </button>
                                             </form>

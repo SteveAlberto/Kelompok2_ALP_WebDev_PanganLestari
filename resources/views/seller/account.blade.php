@@ -22,7 +22,7 @@
     $isOpen = (bool) ($storeObj->is_open ?? true);
     $storeSlug = $storeObj->slug ?? $storeObj->id ?? 'daeng-rani';
 
-    $makassarDistricts = [
+    $makassarDistricts = $districts ?? [
         'Biringkanaya',
         'Bontoala',
         'Kepulauan Sangkarrang',
@@ -268,7 +268,7 @@
                            name="pickup_hours"
                            type="text"
                            required
-                           maxlength="120"
+                           maxlength="60"
                            value="{{ old('pickup_hours', $storeObj->pickup_hours ?? 'Setiap hari, 08.00–19.00 WITA') }}"
                            placeholder="Setiap hari, 08.00–19.00 WITA"
                            class="min-h-[48px] w-full rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 py-3 text-[15px] text-[#1C241E] focus:border-[#1F5E3B] focus:outline-none focus:ring-2 focus:ring-[#1F5E3B]/20">
