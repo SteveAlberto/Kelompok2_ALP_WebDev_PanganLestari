@@ -1,0 +1,229 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Order;
+use App\Models\Store;
+use App\Models\StoreRating;
+use App\Models\StoreReport;
+use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class StoreReviewService
+{
+    public const ALLOWED_TAGS = [
+        'sesuai_foto',
+        'layak_masak',
+        'penjual_ramah',
+        'ambil_cepat',
+    ];
+
+    public const ALLOWED_REASONS = [
+        'bahan_busuk',
+        'foto_tidak_sesuai',
+        'harga_tidak_sesuai',
+        'lapak_tutup',
+        'lainnya',
+    ];
+
+    public function __construct(
+        private readonly MediaStorageService $mediaStorage,
+    ) {}
+
+    public function submitRating(User $buyer, int $orderId, array $data): StoreRating
+    {
+        $order = Order::find($orderId);
+        if (! $order) {
+            throw new DomainException('ORDER_NOT_FOUND', 'Pesanan tidak ditemukan.', 404);
+        }
+
+        if ((int) $order->buyer_id !== (int) $buyer->id) {
+            throw new DomainException('FORBIDDEN_ORDER', 'Pesanan ini bukan milik Anda.', 403);
+        }
+
+        if ($order->status !== 'completed') {
+            throw new DomainException(
+                'ORDER_NOT_COMPLETED',
+                'Rating hanya dapat diberikan setelah pesanan selesai diambil.',
+                400
+            );
+        }
+
+        if (StoreRating::where('order_id', $order->id)->exists()) {
+            throw new DomainException(
+                'ALREADY_RATED',
+                'Pesanan ini sudah pernah diberi ulasan.',
+                409
+            );
+        }
+
+        return DB::transaction(function () use ($order, $buyer, $data) {
+            $rating = StoreRating::create([
+                'order_id' => $order->id,
+                'store_id' => $order->store_id,
+                'buyer_id' => $buyer->id,
+                'rating' => (int) $data['rating'],
+                'tags' => array_values($data['tags'] ?? []),
+                'comment' => filled($data['comment'] ?? null) ? trim((string) $data['comment']) : null,
+                'created_at' => Carbon::now('Asia/Makassar'),
+            ]);
+
+            $stats = StoreRating::where('store_id', $order->store_id)
+                ->selectRaw('COUNT(*) as rating_count, COALESCE(AVG(rating), 0) as average_rating')
+                ->first();
+
+            Store::where('id', $order->store_id)->update([
+                'average_rating' => round((float) ($stats->average_rating ?? 0), 2),
+                'rating_count' => (int) ($stats->rating_count ?? 0),
+            ]);
+
+            return $rating->load(['buyer', 'order.items']);
+        });
+    }
+
+    public function submitReport(
+        User $buyer,
+        int $orderId,
+        array $data,
+        ?UploadedFile $photo = null
+    ): StoreReport {
+        $order = Order::find($orderId);
+        if (! $order) {
+            throw new DomainException('ORDER_NOT_FOUND', 'Pesanan tidak ditemukan.', 404);
+        }
+
+        if ((int) $order->buyer_id !== (int) $buyer->id) {
+            throw new DomainException('FORBIDDEN_ORDER', 'Pesanan ini bukan milik Anda.', 403);
+        }
+
+        if ($order->status === 'ready_pickup') {
+            throw new DomainException(
+                'ORDER_STILL_ACTIVE',
+                'Laporan kendala hanya dapat dikirim untuk pesanan pada riwayat (selesai, dibatalkan, atau kedaluwarsa).',
+                400
+            );
+        }
+
+        if (StoreReport::where('order_id', $order->id)->exists()) {
+            throw new DomainException(
+                'ALREADY_REPORTED',
+                'Pesanan ini sudah pernah dilaporkan sebelumnya.',
+                409
+            );
+        }
+
+        if (($data['reason'] ?? '') === 'lainnya' && blank($data['description'] ?? null)) {
+            throw ValidationException::withMessages([
+                'description' => ['Keterangan wajib diisi apabila alasan laporan adalah lainnya.'],
+            ]);
+        }
+
+        $photoPath = $photo ? $this->mediaStorage->upload($photo, 'reports') : null;
+
+        try {
+            return StoreReport::create([
+                'order_id' => $order->id,
+                'store_id' => $order->store_id,
+                'buyer_id' => $buyer->id,
+                'reviewed_by' => null,
+                'reason' => $data['reason'],
+                'description' => filled($data['description'] ?? null) ? trim((string) $data['description']) : null,
+                'photo_path' => $photoPath,
+                'status' => 'pending',
+                'created_at' => Carbon::now('Asia/Makassar'),
+            ]);
+        } catch (\Throwable $e) {
+            $this->mediaStorage->delete($photoPath);
+            throw $e;
+        }
+    }
+
+    public function getStoreRatings(int $storeId, int $limit = 15): array
+    {
+        $store = Store::find($storeId);
+        if (! $store) {
+            throw new DomainException('STORE_NOT_FOUND', 'Lapak tidak ditemukan.', 404);
+        }
+
+        $allRatings = StoreRating::where('store_id', $store->id)->get(['rating', 'tags']);
+        $total = $allRatings->count();
+
+        $breakdown = [];
+        foreach ([5, 4, 3, 2, 1] as $star) {
+            $count = $allRatings->where('rating', $star)->count();
+            $breakdown[$star] = $total > 0 ? (int) round(($count / $total) * 100) : 0;
+        }
+
+        $tagCounts = array_fill_keys(self::ALLOWED_TAGS, 0);
+        foreach ($allRatings as $row) {
+            foreach ((array) ($row->tags ?? []) as $tag) {
+                if (array_key_exists($tag, $tagCounts)) {
+                    $tagCounts[$tag]++;
+                }
+            }
+        }
+
+        $limit = min(max($limit, 1), 50);
+        $ratings = StoreRating::with(['buyer', 'order.items'])
+            ->where('store_id', $store->id)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($limit);
+
+        return [
+            'store' => $store,
+            'summary' => [
+                'average_rating' => (float) $store->average_rating,
+                'rating_count' => (int) $store->rating_count,
+                'breakdown' => $breakdown,
+                'tag_counts' => $tagCounts,
+            ],
+            'ratings' => $ratings,
+        ];
+    }
+
+    public function listAdminReports(): array
+    {
+        $reports = StoreReport::with(['store', 'buyer', 'order.items', 'reviewer'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
+
+        $counts = (object) [
+            'pending' => $reports->where('status', 'pending')->count(),
+            'resolved' => $reports->where('status', 'resolved')->count(),
+            'dismissed' => $reports->where('status', 'dismissed')->count(),
+        ];
+
+        return [
+            'reports' => $reports,
+            'counts' => $counts,
+        ];
+    }
+
+    public function moderateReport(User $admin, int $reportId, string $status, ?string $adminNote = null): StoreReport
+    {
+        if (! in_array($status, ['resolved', 'dismissed'], true)) {
+            throw ValidationException::withMessages([
+                'status' => ['Status moderasi hanya boleh resolved atau dismissed.'],
+            ]);
+        }
+
+        $report = StoreReport::find($reportId);
+        if (! $report) {
+            throw new DomainException('REPORT_NOT_FOUND', 'Laporan tidak ditemukan.', 404);
+        }
+
+        $report->update([
+            'status' => $status,
+            'reviewed_by' => $admin->id,
+            'admin_note' => filled($adminNote) ? trim($adminNote) : null,
+            'reviewed_at' => Carbon::now('Asia/Makassar'),
+        ]);
+
+        return $report->fresh(['store', 'buyer', 'order.items', 'reviewer']);
+    }
+}
