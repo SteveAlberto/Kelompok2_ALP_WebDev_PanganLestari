@@ -9,7 +9,7 @@
 @endphp
 
 <nav aria-label="Navigasi utama mobile"
-     class="fixed inset-x-0 bottom-0 z-30 border-t border-[#E8E6DF] bg-[#FFFFFF] shadow-[0_-4px_8px_rgba(28,36,30,0.06)] lg:hidden">
+     class="fixed inset-x-0 bottom-0 z-30 border-t border-border-organic bg-surface shadow-[0_-4px_8px_rgba(28,36,30,0.06)] lg:hidden">
     <div class="mx-auto grid h-[68px] max-w-[768px] grid-cols-3">
         <a href="{{ route('catalog.index') }}"
            aria-current="{{ $navActive === 'catalog' ? 'page' : 'false' }}"
@@ -17,7 +17,7 @@
             <img src="{{ asset('images/icons/nav-shop-active.svg') }}"
                  alt=""
                  class="h-[24px] w-[24px] {{ $navActive === 'catalog' ? 'opacity-100' : 'opacity-55 grayscale' }}">
-            <span class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] {{ $navActive === 'catalog' ? 'text-[#1F5E3B]' : 'text-[#5C6860]' }}">
+            <span class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] {{ $navActive === 'catalog' ? 'text-primary' : 'text-muted' }}">
                 Belanja
             </span>
         </a>
@@ -30,12 +30,12 @@
                      alt=""
                      class="h-[24px] w-[24px] {{ $navActive === 'orders' ? 'opacity-100' : 'opacity-75' }}">
                 @if ($orderBadge > 0)
-                    <span class="absolute -top-[4px] -right-[8px] flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-[#D95D24] px-[6px] text-[12px] leading-[16px] font-semibold text-white tabular-nums">
+                    <span class="absolute -top-[4px] -right-[8px] flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-discount px-[6px] text-[12px] leading-[16px] font-semibold text-white tabular-nums">
                         {{ $orderBadge }}
                     </span>
                 @endif
             </span>
-            <span class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] {{ $navActive === 'orders' ? 'text-[#1F5E3B]' : 'text-[#5C6860]' }}">
+            <span class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] {{ $navActive === 'orders' ? 'text-primary' : 'text-muted' }}">
                 Pesanan
             </span>
         </a>
@@ -60,7 +60,7 @@
                 <img src="{{ asset('images/icons/nav-account.svg') }}"
                      alt=""
                      class="h-[24px] w-[24px] {{ $navActive === 'account' ? 'opacity-100' : 'opacity-75' }}">
-                <span class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] {{ $navActive === 'account' ? 'text-[#1F5E3B]' : 'text-[#5C6860]' }}">
+                <span class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] {{ $navActive === 'account' ? 'text-primary' : 'text-muted' }}">
                     {{ $mobileProfileLabel }}
                 </span>
             </a>
@@ -70,7 +70,7 @@
                 <img src="{{ asset('images/icons/nav-account.svg') }}"
                      alt=""
                      class="h-[24px] w-[24px] opacity-75">
-                <span class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#5C6860]">
+                <span class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-muted">
                     Masuk
                 </span>
             </a>

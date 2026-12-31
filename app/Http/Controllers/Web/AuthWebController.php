@@ -4,12 +4,15 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
 use App\Services\AuthService;
 use App\Services\DomainException;
 use App\Services\StoreService;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -67,7 +70,24 @@ class AuthWebController extends Controller
         ]);
 
         if ($validated['role'] === 'seller') {
-            $request->session()->put('register_step1', $validated);
+            try {
+                $normalizedPhone = $this->authService->normalizePhone($validated['phone']);
+            } catch (ValidationException $e) {
+                return back()->withInput($request->except('password'))->withErrors($e->errors());
+            }
+
+            if (User::where('phone', $normalizedPhone)->exists()) {
+                return back()
+                    ->withInput($request->except('password'))
+                    ->withErrors(['phone' => ['Nomor WhatsApp sudah terdaftar.']]);
+            }
+
+            $request->session()->put('register_step1', [
+                'name' => $validated['name'],
+                'phone' => $normalizedPhone,
+                'role' => 'seller',
+                'password_encrypted' => Crypt::encryptString($validated['password']),
+            ]);
 
             return redirect()->route('register.seller');
         }
@@ -98,10 +118,27 @@ class AuthWebController extends Controller
     public function registerSeller(Request $request): RedirectResponse
     {
         $step1 = $request->session()->get('register_step1');
-        if (! is_array($step1)) {
+        if (! is_array($step1) || empty($step1['password_encrypted'])) {
             return redirect()
                 ->route('register', ['role' => 'seller'])
                 ->with('error', 'Silakan lengkapi data akun terlebih dahulu.');
+        }
+
+        try {
+            $plainPassword = Crypt::decryptString((string) $step1['password_encrypted']);
+        } catch (DecryptException) {
+            $request->session()->forget('register_step1');
+
+            return redirect()
+                ->route('register', ['role' => 'seller'])
+                ->with('error', 'Sesi pendaftaran tidak valid. Silakan ulangi dari langkah 1.');
+        }
+
+        if (is_string($request->input('district')) && trim($request->input('district')) !== '') {
+            $matchedDistrict = app(StoreService::class)->matchDistrict($request->input('district'));
+            if ($matchedDistrict !== null) {
+                $request->merge(['district' => $matchedDistrict]);
+            }
         }
 
         $step2 = $request->validate([
@@ -112,8 +149,15 @@ class AuthWebController extends Controller
             'maps_url' => ['nullable', 'url', 'max:500'],
         ]);
 
+        $registrationData = [
+            'name' => $step1['name'],
+            'phone' => $step1['phone'],
+            'password' => $plainPassword,
+            'role' => 'seller',
+        ];
+
         try {
-            $user = $this->authService->register(array_merge($step1, $step2, ['role' => 'seller']));
+            $user = $this->authService->register(array_merge($registrationData, $step2));
         } catch (ValidationException $e) {
             return back()->withInput()->withErrors($e->errors());
         } catch (DomainException $e) {

@@ -14,19 +14,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| REST API Routes (/api/v1) — MILIK STEVEN WIJAYA (feat/backend-core-api)
-|--------------------------------------------------------------------------
-| 25 Endpoint PanganLestari + Health Check
-*/
 
 RateLimiter::for('api-register', function (Request $request) {
     return Limit::perMinute(5)->by($request->ip());
 });
 
 RateLimiter::for('api-login', function (Request $request) {
-    return Limit::perMinute(10)->by($request->ip() . '|' . (string) $request->input('phone', ''));
+    $rawPhone = preg_replace('/[^0-9]/', '', (string) $request->input('phone', '')) ?? '';
+    if (str_starts_with($rawPhone, '08')) {
+        $rawPhone = '62' . substr($rawPhone, 1);
+    }
+
+    return Limit::perMinute(10)->by($request->ip() . '|' . $rawPhone);
 });
 
 RateLimiter::for('api-seller-verify', function (Request $request) {
@@ -47,25 +46,21 @@ Route::prefix('v1')
             ]);
         });
 
-        // Auth Publik (#1-#2)
         Route::post('/auth/register', [AuthController::class, 'register'])
             ->middleware('throttle:api-register');
         Route::post('/auth/login', [AuthController::class, 'login'])
             ->middleware('throttle:api-login');
 
-        // Katalog & Ulasan Publik (#6-#8, #17)
         Route::get('/categories', [ProductController::class, 'categories']);
         Route::get('/products', [ProductController::class, 'index']);
         Route::get('/products/{id}', [ProductController::class, 'show'])->whereNumber('id');
         Route::get('/stores/{id}/ratings', [StoreController::class, 'ratings'])->whereNumber('id');
 
         Route::middleware('auth:sanctum')->group(function () {
-            // Auth Terautentikasi (#3-#5)
             Route::post('/auth/logout', [AuthController::class, 'logout']);
             Route::get('/auth/me', [AuthController::class, 'me']);
             Route::patch('/auth/profile', [AuthController::class, 'updateProfile']);
 
-            // Pembeli (#11-#16, #18)
             Route::middleware(EnsureUserRole::class . ':buyer')->group(function () {
                 Route::post('/orders', [OrderController::class, 'store']);
                 Route::get('/orders', [OrderController::class, 'index']);
@@ -76,7 +71,6 @@ Route::prefix('v1')
                 Route::post('/orders/{id}/report', [OrderController::class, 'report'])->whereNumber('id');
             });
 
-            // Penjual (#9-#10, #19-#25)
             Route::prefix('seller')
                 ->middleware(EnsureUserRole::class . ':seller')
                 ->group(function () {

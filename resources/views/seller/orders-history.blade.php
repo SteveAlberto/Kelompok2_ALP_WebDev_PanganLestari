@@ -16,7 +16,7 @@
     ]);
 
     $period = $period ?? request('period', 'week');
-    if (!in_array($period, ['today', 'week', 'month'], true)) {
+    if (!in_array($period, ['today', 'week', 'month', 'all'], true)) {
         $period = 'week';
     }
     $periodLabels = [
@@ -24,7 +24,7 @@
         'week' => 'Minggu Ini',
         'month' => 'Bulan Ini',
     ];
-    $currentPeriodLabel = $periodLabels[$period];
+    $currentPeriodLabel = $period === 'all' ? 'Semua Waktu' : $periodLabels[$period];
 
     $statusFilter = $statusFilter ?? request('status', 'all');
     if (!in_array($statusFilter, ['all', 'completed', 'expired', 'cancelled'], true)) {
@@ -57,25 +57,25 @@
             'completed', 'paid', 'lunas' => [
                 'key' => 'completed',
                 'label' => 'Lunas',
-                'pill' => 'bg-[#EAF3ED] text-[#1F5E3B]',
+                'pill' => 'bg-soft-sage text-primary',
                 'muted' => false,
             ],
             'expired', 'kedaluwarsa' => [
                 'key' => 'expired',
                 'label' => 'Kedaluwarsa',
-                'pill' => 'bg-[#FEF5E7] text-[#945B09]',
+                'pill' => 'bg-warning-bg text-warning-text',
                 'muted' => true,
             ],
             'cancelled', 'dibatalkan' => [
                 'key' => 'cancelled',
                 'label' => 'Dibatalkan',
-                'pill' => 'bg-[#FEECEB] text-[#B42318]',
+                'pill' => 'bg-danger-bg text-danger-text',
                 'muted' => true,
             ],
             default => [
                 'key' => 'completed',
                 'label' => ucfirst($status),
-                'pill' => 'bg-[#FAF9F5] text-[#5C6860]',
+                'pill' => 'bg-canvas text-muted',
                 'muted' => false,
             ],
         };
@@ -99,35 +99,35 @@
         <div class="flex flex-wrap items-center gap-2" role="navigation" aria-label="Pilih periode penjualan">
             @foreach ($periodLabels as $key => $label)
                 <a href="{{ $historyUrl . '?' . http_build_query(array_filter(['period' => $key, 'status' => $statusFilter !== 'all' ? $statusFilter : null, 'q' => $searchQuery ?: null])) }}"
-                   class="inline-flex min-h-[44px] items-center justify-center rounded-full px-4 py-2.5 text-[14px] leading-[18px] font-semibold transition {{ $period === $key ? 'bg-[#1F5E3B] text-[#FFFFFF]' : 'border border-[#E8E6DF] bg-[#FFFFFF] text-[#1C241E] hover:border-[#1F5E3B]/50' }}">
+                   class="inline-flex min-h-[44px] items-center justify-center rounded-full px-4 py-2.5 text-[14px] leading-[18px] font-semibold transition {{ $period === $key ? 'bg-primary text-surface' : 'border border-border-organic bg-surface text-ink hover:border-primary/50' }}">
                     {{ $label }}
                 </a>
             @endforeach
         </div>
 
-        <section aria-label="Ringkasan pemasukan" class="flex items-center justify-between gap-3 rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-3.5 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+        <section aria-label="Ringkasan pemasukan" class="flex items-center justify-between gap-3 rounded-[16px] border border-border-organic bg-surface p-3.5 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
             <div class="flex flex-col gap-0.5">
-                <p class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#5C6860]">
+                <p class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-muted">
                     Pemasukan ({{ $currentPeriodLabel }})
                 </p>
-                <p class="text-[20px] leading-[28px] font-bold tracking-[-0.2px] text-[#1F5E3B] tabular-nums">
+                <p class="text-[20px] leading-[28px] font-bold tracking-[-0.2px] text-primary tabular-nums">
                     Rp {{ number_format((int) ($summaryObj->revenue ?? 0), 0, ',', '.') }}
                 </p>
             </div>
 
             <div class="flex flex-col items-end gap-1">
-                <span class="inline-flex items-center rounded-full bg-[#EAF3ED] px-3 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#1F5E3B] tabular-nums">
+                <span class="inline-flex items-center rounded-full bg-soft-sage px-3 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-primary tabular-nums">
                     {{ (int) ($summaryObj->paid_count ?? 0) }} transaksi lunas
                 </span>
-                <span class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#5C6860]">
+                <span class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-muted">
                     Tunai / QRIS
                 </span>
             </div>
         </section>
 
         <section aria-label="Cari dan saring transaksi" class="flex flex-col gap-2">
-            <div class="flex min-h-[48px] items-center gap-2 rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 focus-within:border-[#1F5E3B] focus-within:ring-2 focus-within:ring-[#1F5E3B]/20">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[#5C6860]" aria-hidden="true">
+            <div class="flex min-h-[48px] items-center gap-2 rounded-[12px] border border-border-organic bg-surface px-3.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-muted" aria-hidden="true">
                     <circle cx="11" cy="11" r="8"/>
                     <path d="m21 21-4.3-4.3"/>
                 </svg>
@@ -136,14 +136,14 @@
                        value="{{ $searchQuery }}"
                        placeholder="Cari kode PL-... atau nama pembeli..."
                        aria-label="Cari kode PL atau nama pembeli"
-                       class="h-11 w-full bg-transparent text-[14px] text-[#1C241E] placeholder:text-[#5C6860] focus:outline-none">
+                       class="h-11 w-full bg-transparent text-[14px] text-ink placeholder:text-muted focus:outline-none">
             </div>
 
             <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter status transaksi">
                 @foreach (['all' => 'Semua', 'completed' => 'Lunas', 'expired' => 'Kedaluwarsa', 'cancelled' => 'Dibatalkan'] as $stKey => $stLabel)
                     <button type="button"
                             data-history-status-btn="{{ $stKey }}"
-                            class="history-status-btn inline-flex min-h-[40px] items-center justify-center rounded-full px-3.5 py-2 text-[12px] leading-[16px] font-semibold tracking-[0.1px] transition cursor-pointer {{ $statusFilter === $stKey ? 'bg-[#1F5E3B] text-[#FFFFFF]' : 'border border-[#E8E6DF] bg-[#FFFFFF] text-[#1C241E] hover:border-[#1F5E3B]/50' }}">
+                            class="history-status-btn inline-flex min-h-[40px] items-center justify-center rounded-full px-3.5 py-2 text-[12px] leading-[16px] font-semibold tracking-[0.1px] transition cursor-pointer {{ $statusFilter === $stKey ? 'bg-primary text-surface' : 'border border-border-organic bg-surface text-ink hover:border-primary/50' }}">
                         {{ $stLabel }}
                     </button>
                 @endforeach
@@ -153,7 +153,7 @@
         <section aria-label="Daftar transaksi penjualan" class="flex flex-col gap-4" id="mobile-history-list">
             @forelse ($groupedOrders as $dateLabel => $items)
                 <div class="history-date-group flex flex-col gap-2">
-                    <h2 class="text-[14px] leading-[18px] font-semibold text-[#5C6860]">
+                    <h2 class="text-[14px] leading-[18px] font-semibold text-muted">
                         {{ $dateLabel }}
                     </h2>
 
@@ -162,11 +162,11 @@
                             $meta = $statusMeta((string) ($order->status ?? 'completed'));
                             $searchable = strtolower(($order->order_code ?? '') . ' ' . ($order->buyer_name ?? '') . ' ' . ($order->item_summary ?? ''));
                         @endphp
-                        <article class="history-item flex flex-col gap-2 rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-3.5 {{ $meta['muted'] ? '' : 'shadow-[0_2px_4px_rgba(28,36,30,0.04)]' }}"
+                        <article class="history-item flex flex-col gap-2 rounded-[16px] border border-border-organic bg-surface p-3.5 {{ $meta['muted'] ? '' : 'shadow-[0_2px_4px_rgba(28,36,30,0.04)]' }}"
                                  data-status="{{ $meta['key'] }}"
                                  data-search="{{ $searchable }}">
                             <header class="flex items-center justify-between gap-2">
-                                <span class="font-mono text-[14px] leading-[18px] font-semibold {{ $meta['muted'] ? 'text-[#5C6860]' : 'text-[#1C241E]' }}">
+                                <span class="font-mono text-[14px] leading-[18px] font-semibold {{ $meta['muted'] ? 'text-muted' : 'text-ink' }}">
                                     {{ $order->order_code }}
                                 </span>
                                 <span class="inline-flex items-center rounded-full px-3 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] {{ $meta['pill'] }}">
@@ -175,28 +175,28 @@
                             </header>
 
                             <div class="flex flex-col gap-0.5">
-                                <p class="text-[16px] leading-[22px] font-semibold {{ $meta['muted'] ? 'text-[#5C6860]' : 'text-[#1C241E]' }}">
+                                <p class="text-[16px] leading-[22px] font-semibold {{ $meta['muted'] ? 'text-muted' : 'text-ink' }}">
                                     {{ $order->buyer_name }}
                                 </p>
-                                <p class="text-[14px] leading-[20px] text-[#5C6860]">
+                                <p class="text-[14px] leading-[20px] text-muted">
                                     {{ $order->item_summary }}
                                 </p>
                             </div>
 
-                            <footer class="flex items-center justify-between gap-2 border-t border-[#E8E6DF] pt-2.5">
+                            <footer class="flex items-center justify-between gap-2 border-t border-border-organic pt-2.5">
                                 @if ($meta['key'] === 'completed')
-                                    <span class="text-[16px] leading-[22px] font-semibold text-[#1F5E3B] tabular-nums">
+                                    <span class="text-[16px] leading-[22px] font-semibold text-primary tabular-nums">
                                         Rp {{ number_format((int) ($order->total_price ?? 0), 0, ',', '.') }}
                                     </span>
-                                    <span class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#5C6860] tabular-nums">
+                                    <span class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-muted tabular-nums">
                                         {{ $order->footer_note ?? ('Terverifikasi ' . ($order->time_label ?? '')) }}
                                     </span>
                                 @elseif ($meta['key'] === 'expired')
-                                    <span class="text-[12px] leading-[16px] font-medium text-[#5C6860]">
+                                    <span class="text-[12px] leading-[16px] font-medium text-muted">
                                         {{ $order->footer_note ?? 'Lewat batas 60 menit · Stok dikembalikan ke lapak' }}
                                     </span>
                                 @else
-                                    <span class="text-[12px] leading-[16px] font-medium text-[#B42318]">
+                                    <span class="text-[12px] leading-[16px] font-medium text-danger-text">
                                         {{ $order->footer_note ?? 'Dibatalkan pembeli · Stok dikembalikan ke lapak' }}
                                     </span>
                                 @endif
@@ -205,12 +205,12 @@
                     @endforeach
                 </div>
             @empty
-                <div class="rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-6 text-center text-[14px] text-[#5C6860]">
+                <div class="rounded-[16px] border border-border-organic bg-surface p-6 text-center text-[14px] text-muted">
                     Belum ada riwayat transaksi pada periode {{ strtolower($currentPeriodLabel) }}.
                 </div>
             @endforelse
 
-            <div id="mobile-history-empty" class="hidden rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-6 text-center text-[14px] text-[#5C6860]">
+            <div id="mobile-history-empty" class="hidden rounded-[16px] border border-border-organic bg-surface p-6 text-center text-[14px] text-muted">
                 Tidak ada transaksi yang cocok dengan pencarian atau filter status.
             </div>
         </section>
@@ -219,10 +219,10 @@
     <div class="hidden lg:flex lg:flex-col lg:gap-6">
         <header class="flex flex-wrap items-center justify-between gap-4">
             <div class="flex flex-col gap-1">
-                <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-[#1C241E]">
+                <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-ink">
                     Riwayat Penjualan
                 </h1>
-                <p class="text-[14px] leading-[20px] text-[#5C6860]">
+                <p class="text-[14px] leading-[20px] text-muted">
                     Rekap transaksi penyelamatan bahan baku di {{ $storeObj->store_name ?? 'Lapak Anda' }}.
                 </p>
             </div>
@@ -230,7 +230,7 @@
             <div class="flex items-center gap-2" role="navigation" aria-label="Pilih periode penjualan desktop">
                 @foreach ($periodLabels as $key => $label)
                     <a href="{{ $historyUrl . '?' . http_build_query(array_filter(['period' => $key, 'status' => $statusFilter !== 'all' ? $statusFilter : null, 'q' => $searchQuery ?: null])) }}"
-                       class="inline-flex min-h-[48px] items-center justify-center rounded-full px-4 py-3 text-[14px] leading-[18px] font-semibold transition {{ $period === $key ? 'bg-[#1F5E3B] text-[#FFFFFF]' : 'border border-[#E8E6DF] bg-[#FFFFFF] text-[#1C241E] hover:border-[#1F5E3B]/50' }}">
+                       class="inline-flex min-h-[48px] items-center justify-center rounded-full px-4 py-3 text-[14px] leading-[18px] font-semibold transition {{ $period === $key ? 'bg-primary text-surface' : 'border border-border-organic bg-surface text-ink hover:border-primary/50' }}">
                         {{ $label }}
                     </a>
                 @endforeach
@@ -238,21 +238,21 @@
         </header>
 
         <section aria-label="Ringkasan penjualan" class="grid grid-cols-3 gap-4">
-            <article class="flex flex-col gap-1 rounded-[16px] border border-[#E8E6DF] bg-[#EAF3ED] p-4">
-                <div class="flex items-center gap-1.5 text-[#1F5E3B]">
+            <article class="flex flex-col gap-1 rounded-[16px] border border-border-organic bg-soft-sage p-4">
+                <div class="flex items-center gap-1.5 text-primary">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
                         <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
                     </svg>
                     <span class="text-[14px] leading-[18px] font-semibold">Bahan Diselamatkan</span>
                 </div>
-                <p class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-[#1F5E3B] tabular-nums">
+                <p class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-primary tabular-nums">
                     {{ $savedKgFormatted }} kg
                 </p>
             </article>
 
-            <article class="flex flex-col gap-1 rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-4 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
-                <div class="flex items-center gap-1.5 text-[#5C6860]">
+            <article class="flex flex-col gap-1 rounded-[16px] border border-border-organic bg-surface p-4 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+                <div class="flex items-center gap-1.5 text-muted">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect width="20" height="12" x="2" y="6" rx="2"/>
                         <circle cx="12" cy="12" r="2"/>
@@ -260,13 +260,13 @@
                     </svg>
                     <span class="text-[14px] leading-[18px] font-semibold">Pemasukan Penyelamatan</span>
                 </div>
-                <p class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-[#1F5E3B] tabular-nums">
+                <p class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-primary tabular-nums">
                     Rp {{ number_format((int) ($summaryObj->revenue ?? 0), 0, ',', '.') }}
                 </p>
             </article>
 
-            <article class="flex flex-col gap-1 rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-4 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
-                <div class="flex items-center gap-1.5 text-[#5C6860]">
+            <article class="flex flex-col gap-1 rounded-[16px] border border-border-organic bg-surface p-4 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+                <div class="flex items-center gap-1.5 text-muted">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/>
                         <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/>
@@ -274,16 +274,16 @@
                     </svg>
                     <span class="text-[14px] leading-[18px] font-semibold">Transaksi Lunas</span>
                 </div>
-                <p class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-[#1C241E] tabular-nums">
+                <p class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-ink tabular-nums">
                     {{ (int) ($summaryObj->paid_count ?? 0) }} Pesanan
                 </p>
             </article>
         </section>
 
-        <section aria-label="Tabel riwayat penjualan" class="overflow-hidden rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] shadow-[0_2px_8px_rgba(28,36,30,0.04)]">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8E6DF] px-4 py-4">
-                <div class="flex min-h-[48px] w-full max-w-[384px] items-center gap-2 rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] px-3.5 focus-within:border-[#1F5E3B] focus-within:bg-[#FFFFFF] focus-within:ring-2 focus-within:ring-[#1F5E3B]/20">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[#5C6860]" aria-hidden="true">
+        <section aria-label="Tabel riwayat penjualan" class="overflow-hidden rounded-[16px] border border-border-organic bg-surface shadow-[0_2px_8px_rgba(28,36,30,0.04)]">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border-organic px-4 py-4">
+                <div class="flex min-h-[48px] w-full max-w-[384px] items-center gap-2 rounded-[12px] border border-border-organic bg-canvas px-3.5 focus-within:border-primary focus-within:bg-surface focus-within:ring-2 focus-within:ring-primary/20">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-muted" aria-hidden="true">
                         <circle cx="11" cy="11" r="8"/>
                         <path d="m21 21-4.3-4.3"/>
                     </svg>
@@ -292,14 +292,14 @@
                            value="{{ $searchQuery }}"
                            placeholder="Cari kode PL-... atau pembeli..."
                            aria-label="Cari kode PL atau pembeli"
-                           class="h-11 w-full bg-transparent text-[14px] text-[#1C241E] placeholder:text-[#5C6860] focus:outline-none">
+                           class="h-11 w-full bg-transparent text-[14px] text-ink placeholder:text-muted focus:outline-none">
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter status tabel">
                     @foreach (['all' => 'Semua', 'completed' => 'Lunas', 'expired' => 'Kedaluwarsa', 'cancelled' => 'Dibatalkan'] as $stKey => $stLabel)
                         <button type="button"
                                 data-history-status-btn="{{ $stKey }}"
-                                class="history-status-btn inline-flex min-h-[40px] items-center justify-center rounded-full px-3.5 py-2 text-[12px] leading-[16px] font-semibold tracking-[0.1px] transition cursor-pointer {{ $statusFilter === $stKey ? 'bg-[#1F5E3B] text-[#FFFFFF]' : 'border border-[#E8E6DF] bg-[#FAF9F5] text-[#1C241E] hover:border-[#1F5E3B]/50' }}">
+                                class="history-status-btn inline-flex min-h-[40px] items-center justify-center rounded-full px-3.5 py-2 text-[12px] leading-[16px] font-semibold tracking-[0.1px] transition cursor-pointer {{ $statusFilter === $stKey ? 'bg-primary text-surface' : 'border border-border-organic bg-canvas text-ink hover:border-primary/50' }}">
                             {{ $stLabel }}
                         </button>
                     @endforeach
@@ -309,46 +309,46 @@
             <div class="overflow-x-auto">
                 <table class="w-full border-collapse text-left">
                     <thead>
-                        <tr class="border-b border-[#E8E6DF] bg-[#FAF9F5]">
-                            <th class="px-4 py-3 text-[14px] leading-[18px] font-semibold text-[#5C6860]">Kode</th>
-                            <th class="px-4 py-3 text-[14px] leading-[18px] font-semibold text-[#5C6860]">Waktu</th>
-                            <th class="px-4 py-3 text-[14px] leading-[18px] font-semibold text-[#5C6860]">Pembeli</th>
-                            <th class="px-4 py-3 text-[14px] leading-[18px] font-semibold text-[#5C6860]">Item Bahan Baku</th>
-                            <th class="px-4 py-3 text-[14px] leading-[18px] font-semibold text-[#5C6860]">Nominal (Tunai/QRIS)</th>
-                            <th class="px-4 py-3 text-right text-[14px] leading-[18px] font-semibold text-[#5C6860]">Status</th>
+                        <tr class="border-b border-border-organic bg-canvas">
+                            <th class="px-4 py-3 text-[14px] leading-[18px] font-semibold text-muted">Kode</th>
+                            <th class="px-4 py-3 text-[14px] leading-[18px] font-semibold text-muted">Waktu</th>
+                            <th class="px-4 py-3 text-[14px] leading-[18px] font-semibold text-muted">Pembeli</th>
+                            <th class="px-4 py-3 text-[14px] leading-[18px] font-semibold text-muted">Item Bahan Baku</th>
+                            <th class="px-4 py-3 text-[14px] leading-[18px] font-semibold text-muted">Nominal (Tunai/QRIS)</th>
+                            <th class="px-4 py-3 text-right text-[14px] leading-[18px] font-semibold text-muted">Status</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#E8E6DF]" id="desktop-history-tbody">
+                    <tbody class="divide-y divide-border-organic" id="desktop-history-tbody">
                         @forelse ($orderCollection as $order)
                             @php
                                 $meta = $statusMeta((string) ($order->status ?? 'completed'));
                                 $searchable = strtolower(($order->order_code ?? '') . ' ' . ($order->buyer_name ?? '') . ' ' . ($order->item_summary ?? ''));
                             @endphp
-                            <tr class="history-item transition hover:bg-[#FAF9F5]/60"
+                            <tr class="history-item transition hover:bg-canvas/60"
                                 data-status="{{ $meta['key'] }}"
                                 data-search="{{ $searchable }}">
-                                <td class="px-4 py-4 font-mono text-[14px] font-semibold whitespace-nowrap {{ $meta['muted'] ? 'text-[#5C6860]' : 'text-[#1C241E]' }}">
+                                <td class="px-4 py-4 font-mono text-[14px] font-semibold whitespace-nowrap {{ $meta['muted'] ? 'text-muted' : 'text-ink' }}">
                                     {{ $order->order_code }}
                                 </td>
-                                <td class="px-4 py-4 text-[14px] text-[#5C6860] whitespace-nowrap tabular-nums">
+                                <td class="px-4 py-4 text-[14px] text-muted whitespace-nowrap tabular-nums">
                                     {{ $order->desktop_time ?? $order->time_label ?? '-' }}
                                 </td>
-                                <td class="px-4 py-4 text-[14px] font-semibold {{ $meta['muted'] ? 'text-[#5C6860] font-normal' : 'text-[#1C241E]' }}">
+                                <td class="px-4 py-4 text-[14px] font-semibold {{ $meta['muted'] ? 'text-muted font-normal' : 'text-ink' }}">
                                     {{ $order->buyer_name }}
                                 </td>
-                                <td class="px-4 py-4 text-[14px] {{ $meta['muted'] ? 'text-[#5C6860]' : 'text-[#1C241E]' }}">
+                                <td class="px-4 py-4 text-[14px] {{ $meta['muted'] ? 'text-muted' : 'text-ink' }}">
                                     {{ $order->desktop_item_summary ?? $order->item_summary }}
                                 </td>
                                 <td class="px-4 py-4 text-[14px] whitespace-nowrap tabular-nums">
                                     @if ($meta['key'] === 'completed')
-                                        <span class="font-semibold text-[#1F5E3B]">
+                                        <span class="font-semibold text-primary">
                                             Rp {{ number_format((int) ($order->total_price ?? 0), 0, ',', '.') }}
                                         </span>
                                         @if (!empty($order->payment_method_label))
-                                            <span class="ml-1 text-[12px] text-[#5C6860]">({{ $order->payment_method_label }})</span>
+                                            <span class="ml-1 text-[12px] text-muted">({{ $order->payment_method_label }})</span>
                                         @endif
                                     @else
-                                        <span class="text-[#5C6860]">
+                                        <span class="text-muted">
                                             Rp {{ number_format((int) ($order->total_price ?? 0), 0, ',', '.') }} ({{ $meta['key'] === 'expired' ? 'Kedaluwarsa' : 'Batal' }})
                                         </span>
                                     @endif
@@ -361,13 +361,13 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-6 py-10 text-center text-[14px] text-[#5C6860]">
+                                <td colspan="6" class="px-6 py-10 text-center text-[14px] text-muted">
                                     Belum ada riwayat transaksi pada periode {{ strtolower($currentPeriodLabel) }}.
                                 </td>
                             </tr>
                         @endforelse
                         <tr id="desktop-history-empty" class="hidden">
-                            <td colspan="6" class="px-6 py-10 text-center text-[14px] text-[#5C6860]">
+                            <td colspan="6" class="px-6 py-10 text-center text-[14px] text-muted">
                                 Tidak ada transaksi yang cocok dengan pencarian atau filter status.
                             </td>
                         </tr>
@@ -424,15 +424,15 @@
 
             statusBtns.forEach((btn) => {
                 const isSelected = btn.dataset.historyStatusBtn === activeStatus;
-                btn.classList.toggle('bg-[#1F5E3B]', isSelected);
-                btn.classList.toggle('text-[#FFFFFF]', isSelected);
+                btn.classList.toggle('bg-primary', isSelected);
+                btn.classList.toggle('text-surface', isSelected);
                 btn.classList.toggle('border', !isSelected);
-                btn.classList.toggle('border-[#E8E6DF]', !isSelected);
-                btn.classList.toggle('text-[#1C241E]', !isSelected);
+                btn.classList.toggle('border-border-organic', !isSelected);
+                btn.classList.toggle('text-ink', !isSelected);
                 if (!isSelected) {
-                    btn.classList.add('bg-[#FFFFFF]');
+                    btn.classList.add('bg-surface');
                 } else {
-                    btn.classList.remove('bg-[#FFFFFF]', 'bg-[#FAF9F5]');
+                    btn.classList.remove('bg-surface', 'bg-canvas');
                 }
             });
         };

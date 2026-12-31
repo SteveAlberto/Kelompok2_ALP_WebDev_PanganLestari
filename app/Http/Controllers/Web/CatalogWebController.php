@@ -12,6 +12,7 @@ use App\Services\ProductService;
 use App\Services\StoreService;
 use App\Support\WeightFormatter;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class CatalogWebController extends Controller
@@ -51,15 +52,15 @@ class CatalogWebController extends Controller
             'slug' => $c->slug,
         ])->all();
 
+        $now = Carbon::now('Asia/Makassar');
         $activeOrderCount = $request->user()
-            ? Order::where('buyer_id', $request->user()->id)->where('status', 'ready_pickup')->count()
+            ? Order::where('buyer_id', $request->user()->id)
+                ->where('status', 'ready_pickup')
+                ->where('pickup_expires_at', '>', $now)
+                ->count()
             : 0;
 
-        $activeStoreCount = $paginator->getCollection()
-            ->pluck('store.id')
-            ->filter()
-            ->unique()
-            ->count();
+        $activeStoreCount = $this->productService->countActiveCatalogStores($filters);
 
         return view('buyer.catalog', [
             'products' => $paginator,
@@ -81,8 +82,12 @@ class CatalogWebController extends Controller
 
         $productModel->loadMissing('store.user');
 
+        $now = Carbon::now('Asia/Makassar');
         $activeOrderCount = $request->user()
-            ? Order::where('buyer_id', $request->user()->id)->where('status', 'ready_pickup')->count()
+            ? Order::where('buyer_id', $request->user()->id)
+                ->where('status', 'ready_pickup')
+                ->where('pickup_expires_at', '>', $now)
+                ->count()
             : 0;
 
         return view('buyer.product-detail', [

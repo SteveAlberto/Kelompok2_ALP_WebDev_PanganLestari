@@ -6,26 +6,26 @@
 <main class="mx-auto flex min-h-screen w-full max-w-[448px] flex-col items-start justify-center gap-[16px] px-[16px] py-[39px]">
     <header class="flex w-full flex-col items-center gap-[8px]">
         <div class="flex items-center gap-[8px]">
-            <div class="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-[#EAF3ED]">
+            <div class="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-soft-sage">
                 <img src="{{ asset('images/icons/logo-leaf.svg') }}" alt="Logo PanganLestari" class="h-[26px] w-[26px]">
             </div>
-            <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.6px] text-[#1C241E]">
+            <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.6px] text-ink">
                 PanganLestari
             </h1>
         </div>
-        <p class="max-w-[300px] text-center text-[14px] leading-[20px] font-normal text-[#5C6860]">
+        <p class="max-w-[300px] text-center text-[14px] leading-[20px] font-normal text-muted">
             Selamatkan bahan baku segar, hemat belanja harian.
         </p>
     </header>
 
-    <section class="flex w-full flex-col gap-[16px] rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
-        <nav aria-label="Pilih masuk atau daftar" class="grid w-full grid-cols-2 gap-[4px] rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] p-[5px]">
+    <section class="flex w-full flex-col gap-[16px] rounded-[16px] border border-border-organic bg-surface p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+        <nav aria-label="Pilih masuk atau daftar" class="grid w-full grid-cols-2 gap-[4px] rounded-[12px] border border-border-organic bg-canvas p-[5px]">
             <span aria-current="page"
-                  class="flex min-h-[48px] items-center justify-center rounded-[8px] bg-[#1F5E3B] px-4 text-center text-[14px] leading-[18px] font-semibold text-white">
+                  class="flex min-h-[48px] items-center justify-center rounded-[8px] bg-primary px-4 text-center text-[14px] leading-[18px] font-semibold text-white">
                 Masuk
             </span>
             <a href="{{ route('register') }}"
-               class="flex min-h-[48px] items-center justify-center rounded-[8px] px-4 text-center text-[14px] leading-[18px] font-semibold text-[#5C6860] transition hover:text-[#1C241E]">
+               class="flex min-h-[48px] items-center justify-center rounded-[8px] px-4 text-center text-[14px] leading-[18px] font-semibold text-muted transition hover:text-ink">
                 Daftar
             </a>
         </nav>
@@ -34,7 +34,7 @@
             @csrf
 
             <div class="flex w-full flex-col gap-[4px]">
-                <label for="phone" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
+                <label for="phone" class="text-[14px] leading-[18px] font-semibold text-ink">
                     Nomor WhatsApp
                 </label>
                 <input type="tel"
@@ -45,14 +45,14 @@
                        autocomplete="tel"
                        inputmode="tel"
                        placeholder="Contoh: 0813-4567-8910"
-                       class="min-h-[48px] w-full rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] px-[13px] py-[12px] text-[14px] leading-[20px] text-[#1C241E] tabular-nums placeholder:text-[#5C6860] focus:border-[#1F5E3B] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#1F5E3B]/15 focus:outline-none">
+                       class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-canvas px-[13px] py-[12px] text-[14px] leading-[20px] text-ink tabular-nums placeholder:text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 focus:outline-none">
                 @error('phone')
-                    <p class="text-[12px] font-medium text-[#B42318]">{{ $message }}</p>
+                    <p class="text-[12px] font-medium text-danger-text">{{ $message }}</p>
                 @enderror
             </div>
 
             <div class="flex w-full flex-col gap-[4px]">
-                <label for="password" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
+                <label for="password" class="text-[14px] leading-[18px] font-semibold text-ink">
                     Kata Sandi
                 </label>
                 <div class="relative flex w-full items-center">
@@ -63,7 +63,7 @@
                            required
                            autocomplete="current-password"
                            placeholder="Masukkan kata sandi"
-                           class="min-h-[48px] w-full rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] py-[12px] pr-[49px] pl-[13px] text-[14px] leading-[20px] text-[#1C241E] placeholder:text-[#5C6860] focus:border-[#1F5E3B] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#1F5E3B]/15 focus:outline-none">
+                           class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-canvas py-[12px] pr-[49px] pl-[13px] text-[14px] leading-[20px] text-ink placeholder:text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 focus:outline-none">
                     <button type="button"
                             data-toggle-password="password"
                             aria-label="Tampilkan kata sandi"
@@ -73,21 +73,21 @@
                     </button>
                 </div>
                 @error('password')
-                    <p class="text-[12px] font-medium text-[#B42318]">{{ $message }}</p>
+                    <p class="text-[12px] font-medium text-danger-text">{{ $message }}</p>
                 @enderror
             </div>
 
             <div class="pt-[4px]">
                 <button type="submit"
-                        class="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[16px] py-[14px] text-center text-[15px] leading-[20px] font-semibold text-white transition hover:bg-[#16442B] focus:ring-2 focus:ring-[#1F5E3B]/30 focus:outline-none">
+                        class="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-primary px-[16px] py-[14px] text-center text-[15px] leading-[20px] font-semibold text-white transition hover:bg-primary-hover focus:ring-2 focus:ring-primary/30 focus:outline-none">
                     Masuk
                 </button>
             </div>
 
             <div class="flex w-full items-center justify-center gap-[4px] pt-[4px] text-[14px] leading-[20px]">
-                <span class="text-[#5C6860]">Belum punya akun?</span>
+                <span class="text-muted">Belum punya akun?</span>
                 <a href="{{ route('register') }}"
-                   class="inline-flex min-h-[48px] items-center font-semibold text-[#1F5E3B] transition hover:text-[#16442B]">
+                   class="inline-flex min-h-[48px] items-center font-semibold text-primary transition hover:text-primary-hover">
                     Daftar di sini
                 </a>
             </div>

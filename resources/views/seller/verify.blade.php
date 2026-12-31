@@ -41,25 +41,25 @@
     active-nav="verify"
     :pending-count="$pendingCount ?? $pendingList->count()"
 >
-    <header class="sticky top-0 z-20 flex min-h-[64px] items-center border-b border-[#E8E6DF] bg-[#FAF9F5]/95 px-4 py-2 backdrop-blur-sm lg:hidden">
-        <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-[#1C241E]">
+    <header class="sticky top-0 z-20 flex min-h-[64px] items-center border-b border-border-organic bg-canvas/95 px-4 py-2 backdrop-blur-sm lg:hidden">
+        <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-ink">
             Verifikasi Pengambilan
         </h1>
     </header>
 
     <header class="mb-6 hidden flex-col gap-1 lg:flex">
-        <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-[#1C241E]">
+        <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-ink">
             Verifikasi Pengambilan
         </h1>
-        <p class="text-[14px] leading-[20px] text-[#5C6860]">
-            Masukkan kode unik <span class="font-mono font-semibold text-[#1C241E]">PL-XXXX</span> dari pembeli untuk konfirmasi serah terima &amp; pembayaran di lapak.
+        <p class="text-[14px] leading-[20px] text-muted">
+            Masukkan kode unik <span class="font-mono font-semibold text-ink">PL-XXXX</span> dari pembeli untuk konfirmasi serah terima &amp; pembayaran di lapak.
         </p>
     </header>
 
     <div class="grid grid-cols-1 gap-6 px-4 pt-4 lg:grid-cols-12 lg:items-start lg:px-0 lg:pt-0">
         <div class="flex flex-col gap-5 lg:col-span-7">
             <section aria-label="Cari kode unik pembeli" class="flex flex-col gap-2">
-                <label for="input-order-code" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
+                <label for="input-order-code" class="text-[14px] leading-[18px] font-semibold text-ink">
                     Masukkan Kode Unik Pembeli
                 </label>
 
@@ -71,19 +71,19 @@
                            placeholder="PL-7492"
                            autocomplete="off"
                            spellcheck="false"
-                           class="min-h-[48px] flex-1 rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 py-3 font-mono text-[18px] leading-[24px] font-bold tracking-[0.9px] text-[#1C241E] uppercase placeholder:font-normal placeholder:text-[#5C6860]/50 focus:border-[#1F5E3B] focus:outline-none focus:ring-2 focus:ring-[#1F5E3B]/20">
+                           class="min-h-[48px] flex-1 rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 font-mono text-[18px] leading-[24px] font-bold tracking-[0.9px] text-ink uppercase placeholder:font-normal placeholder:text-muted/50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
 
                     <button type="submit"
-                            class="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-[12px] bg-[#1F5E3B] px-5 py-3 text-[14px] leading-[18px] font-semibold text-[#FFFFFF] transition hover:bg-[#16442B] cursor-pointer">
+                            class="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-[12px] bg-primary px-5 py-3 text-[14px] leading-[18px] font-semibold text-surface transition hover:bg-primary-hover cursor-pointer">
                         Cek Kode
                     </button>
                 </form>
             </section>
 
             @if ($errorCode === 'NOT_FOUND' || $errorCode === '404' || $errorCode === 'FORBIDDEN_ORDER')
-                <article role="alert" class="rounded-[16px] border border-[#B42318]/25 bg-[#FEECEB] p-4 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+                <article role="alert" class="rounded-[16px] border border-danger-text/25 bg-danger-bg p-4 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
                     <div class="flex items-start gap-3">
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#FFFFFF] text-[#B42318]">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-danger-text">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="11" cy="11" r="8"/>
                                 <path d="m21 21-4.3-4.3"/>
@@ -93,21 +93,21 @@
                         </span>
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <h2 class="text-[16px] leading-[22px] font-bold text-[#B42318]">Kode Tidak Ditemukan</h2>
+                                <h2 class="text-[16px] leading-[22px] font-bold text-danger-text">Kode Tidak Ditemukan</h2>
                                 @if ($searchedCode)
-                                    <span class="rounded-full bg-[#FFFFFF] px-2.5 py-0.5 font-mono text-[12px] font-bold text-[#B42318]">{{ $searchedCode }}</span>
+                                    <span class="rounded-full bg-surface px-2.5 py-0.5 font-mono text-[12px] font-bold text-danger-text">{{ $searchedCode }}</span>
                                 @endif
                             </div>
-                            <p class="mt-1 text-[14px] leading-[20px] text-[#B42318]/90">
+                            <p class="mt-1 text-[14px] leading-[20px] text-danger-text/90">
                                 Kode pengambilan tidak terdaftar di lapak Anda. Pastikan pembeli menunjukkan kode dengan format <span class="font-mono font-semibold">PL-XXXX</span> yang benar.
                             </p>
                         </div>
                     </div>
                 </article>
             @elseif ($errorCode === 'ORDER_EXPIRED')
-                <article role="alert" class="rounded-[16px] border border-[#F3D9B1] bg-[#FEF5E7] p-4 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+                <article role="alert" class="rounded-[16px] border border-[#F3D9B1] bg-warning-bg p-4 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
                     <div class="flex items-start gap-3">
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#FFFFFF] text-[#945B09]">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-warning-text">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10"/>
                                 <polyline points="12 6 12 12 16 14"/>
@@ -115,14 +115,14 @@
                         </span>
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <h2 class="text-[16px] leading-[22px] font-bold text-[#945B09]">Pesanan Kedaluwarsa</h2>
-                                <span class="rounded-full bg-[#FFFFFF] px-2.5 py-0.5 text-[12px] font-semibold text-[#945B09]">Lewat Batas Waktu</span>
+                                <h2 class="text-[16px] leading-[22px] font-bold text-warning-text">Pesanan Kedaluwarsa</h2>
+                                <span class="rounded-full bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-warning-text">Lewat Batas Waktu</span>
                             </div>
-                            <p class="mt-1 text-[14px] leading-[20px] text-[#945B09]/95">
+                            <p class="mt-1 text-[14px] leading-[20px] text-warning-text/95">
                                 Batas waktu pengambilan untuk kode <span class="font-mono font-bold">{{ $searchedCode }}</span> telah berakhir. Sistem telah mengembalikan stok secara otomatis ke daftar lapak.
                             </p>
                             @if ($errorMeta && !empty($errorMeta->buyer_name))
-                                <p class="mt-2 text-[13px] text-[#5C6860]">
+                                <p class="mt-2 text-[13px] text-muted">
                                     Pembeli: {{ $errorMeta->buyer_name }} · {{ $errorMeta->item_summary ?? '' }}
                                 </p>
                             @endif
@@ -130,9 +130,9 @@
                     </div>
                 </article>
             @elseif ($errorCode === 'ORDER_CANCELLED')
-                <article role="alert" class="rounded-[16px] border border-[#B42318]/25 bg-[#FEECEB] p-4 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+                <article role="alert" class="rounded-[16px] border border-danger-text/25 bg-danger-bg p-4 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
                     <div class="flex items-start gap-3">
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#FFFFFF] text-[#B42318]">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-danger-text">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10"/>
                                 <path d="m15 9-6 6"/>
@@ -141,19 +141,19 @@
                         </span>
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <h2 class="text-[16px] leading-[22px] font-bold text-[#B42318]">Pesanan Dibatalkan</h2>
-                                <span class="rounded-full bg-[#FFFFFF] px-2.5 py-0.5 text-[12px] font-semibold text-[#B42318]">Dibatalkan</span>
+                                <h2 class="text-[16px] leading-[22px] font-bold text-danger-text">Pesanan Dibatalkan</h2>
+                                <span class="rounded-full bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-danger-text">Dibatalkan</span>
                             </div>
-                            <p class="mt-1 text-[14px] leading-[20px] text-[#B42318]/90">
+                            <p class="mt-1 text-[14px] leading-[20px] text-danger-text/90">
                                 Pesanan <span class="font-mono font-bold">{{ $searchedCode }}</span> sudah dibatalkan oleh pembeli dan tidak bisa diverifikasi. Stok telah kembali tersedia di lapak.
                             </p>
                         </div>
                     </div>
                 </article>
             @elseif ($errorCode === 'ALREADY_VERIFIED')
-                <article role="status" class="rounded-[16px] border border-[#1F5E3B]/25 bg-[#EAF3ED] p-4 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+                <article role="status" class="rounded-[16px] border border-primary/25 bg-soft-sage p-4 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
                     <div class="flex items-start gap-3">
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#FFFFFF] text-[#1F5E3B]">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-primary">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                                 <polyline points="22 4 12 14.01 9 11.01"/>
@@ -161,10 +161,10 @@
                         </span>
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <h2 class="text-[16px] leading-[22px] font-bold text-[#1F5E3B]">Sudah Lunas &amp; Terverifikasi</h2>
-                                <span class="rounded-full bg-[#FFFFFF] px-2.5 py-0.5 text-[12px] font-semibold text-[#1F5E3B]">Sudah Lunas</span>
+                                <h2 class="text-[16px] leading-[22px] font-bold text-primary">Sudah Lunas &amp; Terverifikasi</h2>
+                                <span class="rounded-full bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-primary">Sudah Lunas</span>
                             </div>
-                            <p class="mt-1 text-[14px] leading-[20px] text-[#1F5E3B]/90">
+                            <p class="mt-1 text-[14px] leading-[20px] text-primary/90">
                                 Kode <span class="font-mono font-bold">{{ $searchedCode }}</span> sudah diverifikasi sebelumnya
                                 @if ($errorMeta && !empty($errorMeta->verified_at_label))
                                     pada <strong class="font-semibold">{{ $errorMeta->verified_at_label }}</strong>
@@ -180,12 +180,12 @@
             @endif
 
             @isset($orderObj)
-                <article class="overflow-hidden rounded-[16px] border-2 border-[#1F5E3B] bg-[#FFFFFF] shadow-[0_2px_8px_rgba(28,36,30,0.04)]">
-                    <div class="flex items-center justify-between gap-3 border-b border-[#E8E6DF] bg-[#EAF3ED] px-4 py-3">
-                        <p class="font-mono text-[28px] leading-[34px] font-bold tracking-[2px] text-[#1F5E3B] tabular-nums">
+                <article class="overflow-hidden rounded-[16px] border-2 border-primary bg-surface shadow-[0_2px_8px_rgba(28,36,30,0.04)]">
+                    <div class="flex items-center justify-between gap-3 border-b border-border-organic bg-soft-sage px-4 py-3">
+                        <p class="font-mono text-[28px] leading-[34px] font-bold tracking-[2px] text-primary tabular-nums">
                             {{ $orderObj->order_code }}
                         </p>
-                        <span class="inline-flex items-center gap-1 rounded-full bg-[#1F5E3B] px-3 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#FFFFFF]">
+                        <span class="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-surface">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10"/>
                                 <path d="m9 12 2 2 4-4"/>
@@ -196,7 +196,7 @@
 
                     <div class="flex flex-col gap-3.5 p-4">
                         @if (!empty($orderObj->is_extended))
-                            <div class="inline-flex w-fit max-w-full items-center gap-2 rounded-full border border-[#F3D9B1] bg-[#FEF5E7] px-3.5 py-1.5 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#945B09]">
+                            <div class="inline-flex w-fit max-w-full items-center gap-2 rounded-full border border-[#F3D9B1] bg-warning-bg px-3.5 py-1.5 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-warning-text">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
                                     <circle cx="12" cy="12" r="10"/>
                                     <polyline points="12 6 12 12 16 14"/>
@@ -206,33 +206,33 @@
                         @endif
 
                         <div class="flex flex-col gap-1">
-                            <p class="text-[16px] leading-[22px] font-semibold text-[#1C241E]">
+                            <p class="text-[16px] leading-[22px] font-semibold text-ink">
                                 Pembeli: {{ $orderObj->buyer_name ?? 'Pembeli PanganLestari' }}
                                 @if (!empty($orderObj->buyer_phone))
-                                    <span class="font-medium text-[#5C6860] tabular-nums">({{ $orderObj->buyer_phone }})</span>
+                                    <span class="font-medium text-muted tabular-nums">({{ $orderObj->buyer_phone }})</span>
                                 @endif
                             </p>
 
                             @if (!empty($orderObj->items) && is_iterable($orderObj->items))
-                                <div class="mt-0.5 flex flex-col gap-0.5 text-[14px] leading-[20px] text-[#5C6860]">
+                                <div class="mt-0.5 flex flex-col gap-0.5 text-[14px] leading-[20px] text-muted">
                                     @foreach ($orderObj->items as $item)
                                         @php $itemObj = is_array($item) ? (object) $item : $item; @endphp
                                         <p>Item: {{ $itemObj->product_name }} ({{ $itemObj->unit }}) × {{ $itemObj->quantity }}</p>
                                     @endforeach
                                 </div>
                             @elseif (!empty($orderObj->item_summary))
-                                <p class="text-[14px] leading-[20px] text-[#5C6860]">
+                                <p class="text-[14px] leading-[20px] text-muted">
                                     Item: {{ $orderObj->item_summary }}
                                 </p>
                             @endif
 
-                            <p class="text-[14px] leading-[20px] text-[#5C6860] tabular-nums">
-                                Batas Ambil: <strong class="font-semibold text-[#1C241E]">{{ $orderObj->pickup_deadline_label ?? '10.33 WITA' }}</strong>
+                            <p class="text-[14px] leading-[20px] text-muted tabular-nums">
+                                Batas Ambil: <strong class="font-semibold text-ink">{{ $orderObj->pickup_deadline_label ?? '10.33 WITA' }}</strong>
                             </p>
                         </div>
 
-                        <div role="status" class="flex items-center gap-2.5 rounded-[12px] border border-[#F3D9B1] bg-[#FEF5E7] p-3.5 text-[#5A1C00]">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[#945B09]" aria-hidden="true">
+                        <div role="status" class="flex items-center gap-2.5 rounded-[12px] border border-[#F3D9B1] bg-warning-bg p-3.5 text-[#5A1C00]">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-warning-text" aria-hidden="true">
                                 <rect width="20" height="12" x="2" y="6" rx="2"/>
                                 <circle cx="12" cy="12" r="2"/>
                                 <path d="M6 12h.01M18 12h.01"/>
@@ -247,11 +247,11 @@
                             @method('PATCH')
 
                             <fieldset class="flex flex-col gap-1.5">
-                                <legend class="text-[13px] leading-[18px] font-semibold text-[#1C241E]">
+                                <legend class="text-[13px] leading-[18px] font-semibold text-ink">
                                     Pilih Metode Pembayaran Diterima
                                 </legend>
                                 <div class="grid grid-cols-2 gap-2" id="payment-method-group">
-                                    <label class="payment-option flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] border border-[#1F5E3B] bg-[#EAF3ED] px-3 py-2.5 text-[14px] font-semibold text-[#1F5E3B] transition cursor-pointer">
+                                    <label class="payment-option flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] border border-primary bg-soft-sage px-3 py-2.5 text-[14px] font-semibold text-primary transition cursor-pointer">
                                         <input type="radio" name="payment_method" value="tunai" checked class="sr-only payment-radio">
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <rect width="20" height="12" x="2" y="6" rx="2"/>
@@ -259,7 +259,7 @@
                                         </svg>
                                         <span>Tunai</span>
                                     </label>
-                                    <label class="payment-option flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3 py-2.5 text-[14px] font-semibold text-[#1C241E] transition hover:border-[#1F5E3B]/50 cursor-pointer">
+                                    <label class="payment-option flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] border border-border-organic bg-surface px-3 py-2.5 text-[14px] font-semibold text-ink transition hover:border-primary/50 cursor-pointer">
                                         <input type="radio" name="payment_method" value="qris_lapak" class="sr-only payment-radio">
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/>
@@ -271,7 +271,7 @@
                             </fieldset>
 
                             <button type="submit"
-                                    class="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[12px] bg-[#1F5E3B] px-4 py-3.5 text-[15px] leading-[20px] font-semibold text-[#FFFFFF] transition hover:bg-[#16442B] cursor-pointer">
+                                    class="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[12px] bg-primary px-4 py-3.5 text-[15px] leading-[20px] font-semibold text-surface transition hover:bg-primary-hover cursor-pointer">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                                     <polyline points="22 4 12 14.01 9 11.01"/>
@@ -279,7 +279,7 @@
                                 <span>Konfirmasi Serah Terima &amp; Lunas</span>
                             </button>
 
-                            <p class="text-center text-[12px] leading-[16px] text-[#5C6860]">
+                            <p class="text-center text-[12px] leading-[16px] text-muted">
                                 Pesanan yang melewati batas ambil otomatis kedaluwarsa oleh sistem (60 menit) dan stok kembali ke lapak.
                             </p>
                         </form>
@@ -287,8 +287,8 @@
                 </article>
             @else
                 @if (!$errorCode)
-                    <div class="rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-6 text-center shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
-                        <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-[#EAF3ED] text-[#1F5E3B]">
+                    <div class="rounded-[16px] border border-border-organic bg-surface p-6 text-center shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+                        <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-soft-sage text-primary">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <rect width="18" height="14" x="3" y="5" rx="2"/>
                                 <path d="M7 15h4"/>
@@ -297,48 +297,48 @@
                                 <path d="M13 11h4"/>
                             </svg>
                         </span>
-                        <p class="mt-3 text-[16px] font-semibold text-[#1C241E]">Siap Verifikasi Pengambilan</p>
-                        <p class="mt-1 text-[14px] text-[#5C6860]">Ketik kode <span class="font-mono font-semibold text-[#1C241E]">PL-XXXX</span> dari pembeli di atas atau pilih pesanan dari antrean menunggu diambil.</p>
+                        <p class="mt-3 text-[16px] font-semibold text-ink">Siap Verifikasi Pengambilan</p>
+                        <p class="mt-1 text-[14px] text-muted">Ketik kode <span class="font-mono font-semibold text-ink">PL-XXXX</span> dari pembeli di atas atau pilih pesanan dari antrean menunggu diambil.</p>
                     </div>
                 @endif
             @endisset
         </div>
 
         <section aria-label="Menunggu diambil lainnya" class="flex flex-col gap-3 lg:col-span-5">
-            <h2 class="text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-[#1C241E]">
+            <h2 class="text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-ink">
                 Menunggu Diambil {{ $orderObj ? 'Lainnya ' : '' }}({{ $otherPending->count() }})
             </h2>
 
             @forelse ($otherPending as $pending)
                 <a href="{{ $verifyUrl . '?order_code=' . urlencode($pending->order_code) }}"
-                   class="group flex flex-col gap-2 rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-3.5 shadow-[0_2px_4px_rgba(28,36,30,0.04)] transition hover:border-[#1F5E3B]/50">
+                   class="group flex flex-col gap-2 rounded-[16px] border border-border-organic bg-surface p-3.5 shadow-[0_2px_4px_rgba(28,36,30,0.04)] transition hover:border-primary/50">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono text-[13px] leading-[16px] font-semibold tracking-[0.1px] text-[#5C6860] group-hover:text-[#1F5E3B]">
+                        <span class="font-mono text-[13px] leading-[16px] font-semibold tracking-[0.1px] text-muted group-hover:text-primary">
                             {{ $pending->order_code }}
                         </span>
                         <div class="flex flex-wrap items-center justify-end gap-1.5">
                             @if (!empty($pending->is_extended))
-                                <span class="inline-flex items-center rounded-full border border-[#F3D9B1] bg-[#FEF5E7] px-2.5 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#945B09]">
+                                <span class="inline-flex items-center rounded-full border border-[#F3D9B1] bg-warning-bg px-2.5 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-warning-text">
                                     Di jalan (+45 mnt)
                                 </span>
                             @endif
-                            <span class="inline-flex items-center rounded-full border border-[#E8E6DF] bg-[#FAF9F5] px-2.5 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#5C6860]">
+                            <span class="inline-flex items-center rounded-full border border-border-organic bg-canvas px-2.5 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-muted">
                                 Menunggu
                             </span>
                         </div>
                     </div>
 
                     <div class="flex flex-col gap-0.5">
-                        <h3 class="text-[16px] leading-[22px] font-semibold text-[#1C241E]">
+                        <h3 class="text-[16px] leading-[22px] font-semibold text-ink">
                             {{ $pending->buyer_name }} · {{ $pending->item_summary }}
                         </h3>
-                        <p class="text-[14px] leading-[20px] text-[#5C6860] tabular-nums">
+                        <p class="text-[14px] leading-[20px] text-muted tabular-nums">
                             Rp {{ number_format((int) ($pending->total_price ?? 0), 0, ',', '.') }} · Batas {{ $pending->pickup_deadline_label ?? '11.45 WITA' }}
                         </p>
                     </div>
                 </a>
             @empty
-                <div class="rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-5 text-center text-[14px] text-[#5C6860]">
+                <div class="rounded-[16px] border border-border-organic bg-surface p-5 text-center text-[14px] text-muted">
                     Tidak ada pesanan lain yang sedang menunggu diambil.
                 </div>
             @endforelse
@@ -361,11 +361,11 @@
                 const label = radio.closest('.payment-option');
                 if (!label) return;
                 if (radio.checked) {
-                    label.classList.add('border-[#1F5E3B]', 'bg-[#EAF3ED]', 'text-[#1F5E3B]');
-                    label.classList.remove('border-[#E8E6DF]', 'bg-[#FFFFFF]', 'text-[#1C241E]');
+                    label.classList.add('border-primary', 'bg-soft-sage', 'text-primary');
+                    label.classList.remove('border-border-organic', 'bg-surface', 'text-ink');
                 } else {
-                    label.classList.remove('border-[#1F5E3B]', 'bg-[#EAF3ED]', 'text-[#1F5E3B]');
-                    label.classList.add('border-[#E8E6DF]', 'bg-[#FFFFFF]', 'text-[#1C241E]');
+                    label.classList.remove('border-primary', 'bg-soft-sage', 'text-primary');
+                    label.classList.add('border-border-organic', 'bg-surface', 'text-ink');
                 }
             });
         };

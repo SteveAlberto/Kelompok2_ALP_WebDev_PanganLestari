@@ -11,6 +11,7 @@ use App\Support\WeightFormatter;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class OrderService
 {
@@ -22,16 +23,39 @@ class OrderService
 
     public const EXTEND_WINDOW_MINUTES = 15;
 
-    public function expireOverdueOrders(): int
+    public function expireOverdueOrders(?int $buyerId = null, ?int $storeId = null): int
     {
         $now = Carbon::now('Asia/Makassar');
 
-        return DB::transaction(function () use ($now) {
-            $overdueOrders = Order::where('status', 'ready_pickup')
+        $existsQuery = Order::where('status', 'ready_pickup')
+            ->where('pickup_expires_at', '<=', $now);
+
+        if ($buyerId !== null) {
+            $existsQuery->where('buyer_id', $buyerId);
+        }
+        if ($storeId !== null) {
+            $existsQuery->where('store_id', $storeId);
+        }
+
+        if (! $existsQuery->exists()) {
+            return 0;
+        }
+
+        return DB::transaction(function () use ($now, $buyerId, $storeId) {
+            $query = Order::where('status', 'ready_pickup')
                 ->where('pickup_expires_at', '<=', $now)
                 ->with('items')
-                ->lockForUpdate()
-                ->get();
+                ->orderBy('id')
+                ->lockForUpdate();
+
+            if ($buyerId !== null) {
+                $query->where('buyer_id', $buyerId);
+            }
+            if ($storeId !== null) {
+                $query->where('store_id', $storeId);
+            }
+
+            $overdueOrders = $query->get();
 
             foreach ($overdueOrders as $order) {
                 $order->update([
@@ -48,9 +72,10 @@ class OrderService
 
     public function createOrder(User $buyer, array $data): Order
     {
-        $this->expireOverdueOrders();
-
         $storeId = (int) $data['store_id'];
+        $this->expireOverdueOrders(buyerId: $buyer->id);
+        $this->expireOverdueOrders(storeId: $storeId);
+
         $rawItems = $data['items'] ?? [];
 
         $quantitiesByProduct = [];
@@ -97,11 +122,11 @@ class OrderService
 
             $now = Carbon::now('Asia/Makassar');
             $totalPrice = 0;
+            $maxPickupStart = null;
             $minPickupDeadline = null;
             $itemsToInsert = [];
 
             foreach ($quantitiesByProduct as $productId => $qty) {
-                /** @var Product|null $product */
                 $product = $products->get($productId);
 
                 if (! $product) {
@@ -126,6 +151,11 @@ class OrderService
                         "Stok {$product->name} tidak mencukupi (tersisa {$product->stock}).",
                         422
                     );
+                }
+
+                $startString = (string) $product->pickup_start;
+                if ($maxPickupStart === null || $startString > $maxPickupStart) {
+                    $maxPickupStart = $startString;
                 }
 
                 $deadlineString = (string) $product->pickup_deadline;
@@ -153,6 +183,18 @@ class OrderService
                     'pickup_start' => $product->pickup_start,
                     'pickup_deadline' => $product->pickup_deadline,
                 ];
+            }
+
+            $sessionStartAt = Carbon::today('Asia/Makassar')
+                ->setTimeFromTimeString((string) $maxPickupStart);
+
+            if ($now->lessThan($sessionStartAt)) {
+                $startFormatted = substr((string) $maxPickupStart, 0, 5);
+                throw new DomainException(
+                    'PICKUP_NOT_STARTED',
+                    "Sesi pengambilan bahan yang dipilih baru dimulai pukul {$startFormatted} WITA.",
+                    400
+                );
             }
 
             $sessionDeadlineAt = Carbon::today('Asia/Makassar')
@@ -190,17 +232,17 @@ class OrderService
                 OrderItem::create($itemRow);
             }
 
-            return $order->load(['store', 'items.product', 'rating', 'report']);
+            return $order->load(['store.user', 'items.product', 'rating', 'report']);
         });
     }
 
     public function listBuyerOrders(User $buyer, ?string $status = null, int $limit = 20): LengthAwarePaginator
     {
-        $this->expireOverdueOrders();
+        $this->expireOverdueOrders(buyerId: $buyer->id);
 
         $limit = min(max($limit, 1), 50);
 
-        $query = Order::with(['store', 'items.product', 'rating', 'report'])
+        $query = Order::with(['store.user', 'items.product', 'rating', 'report'])
             ->where('buyer_id', $buyer->id);
 
         if ($status === 'active' || $status === 'ready_pickup') {
@@ -216,9 +258,9 @@ class OrderService
 
     public function getBuyerOrder(User $buyer, int $orderId): Order
     {
-        $this->expireOverdueOrders();
+        $this->expireOverdueOrders(buyerId: $buyer->id);
 
-        $order = Order::with(['store', 'items.product', 'rating', 'report'])->find($orderId);
+        $order = Order::with(['store.user', 'items.product', 'rating', 'report'])->find($orderId);
 
         if (! $order) {
             throw new DomainException('ORDER_NOT_FOUND', 'Pesanan tidak ditemukan.', 404);
@@ -233,7 +275,7 @@ class OrderService
 
     public function extendOrder(User $buyer, int $orderId): Order
     {
-        $this->expireOverdueOrders();
+        $this->expireOverdueOrders(buyerId: $buyer->id);
 
         return DB::transaction(function () use ($buyer, $orderId) {
             $order = Order::where('id', $orderId)->lockForUpdate()->first();
@@ -297,13 +339,13 @@ class OrderService
                 'is_extended' => true,
             ]);
 
-            return $order->fresh(['store', 'items.product', 'rating', 'report']);
+            return $order->fresh(['store.user', 'items.product', 'rating', 'report']);
         });
     }
 
     public function cancelOrder(User $buyer, int $orderId): Order
     {
-        $this->expireOverdueOrders();
+        $this->expireOverdueOrders(buyerId: $buyer->id);
 
         return DB::transaction(function () use ($buyer, $orderId) {
             $order = Order::with('items')->where('id', $orderId)->lockForUpdate()->first();
@@ -331,18 +373,17 @@ class OrderService
 
             $this->restoreOrderStock($order);
 
-            return $order->fresh(['store', 'items.product', 'rating', 'report']);
+            return $order->fresh(['store.user', 'items.product', 'rating', 'report']);
         });
     }
 
     public function listSellerOrders(Store $store, array $filters = [], int $limit = 20): array
     {
-        $this->expireOverdueOrders();
+        $this->expireOverdueOrders(storeId: $store->id);
 
         $limit = min(max($limit, 1), 50);
 
-        $baseQuery = Order::with(['buyer', 'items.product'])
-            ->where('store_id', $store->id);
+        $baseQuery = Order::where('store_id', $store->id);
 
         $period = (string) ($filters['period'] ?? 'all');
         $now = Carbon::now('Asia/Makassar');
@@ -354,13 +395,6 @@ class OrderService
             $baseQuery->where('created_at', '>=', $now->copy()->startOfMonth());
         }
 
-        $status = (string) ($filters['status'] ?? '');
-        if ($status === 'history') {
-            $baseQuery->whereIn('status', ['completed', 'cancelled', 'expired']);
-        } elseif (in_array($status, ['ready_pickup', 'completed', 'cancelled', 'expired'], true)) {
-            $baseQuery->where('status', $status);
-        }
-
         if (! empty($filters['search'])) {
             $needle = '%' . mb_strtolower(trim((string) $filters['search'])) . '%';
             $baseQuery->where(function ($q) use ($needle) {
@@ -369,15 +403,33 @@ class OrderService
             });
         }
 
-        // Calculate summary over the filtered period/status set
-        $summaryOrders = (clone $baseQuery)->where('status', 'completed')->with('items')->get();
-        $revenue = (int) $summaryOrders->sum('total_price');
-        $paidCount = $summaryOrders->count();
-        $savedKg = (float) $summaryOrders->sum(function (Order $o) {
-            return $o->items->sum(fn (OrderItem $i) => $i->quantity * $i->weight_kg_per_unit);
-        });
+        $completedQuery = (clone $baseQuery)->where('status', 'completed');
+        $summaryStats = (clone $completedQuery)
+            ->selectRaw('COUNT(*) as paid_count, COALESCE(SUM(total_price), 0) as revenue')
+            ->first();
 
-        $orders = $baseQuery->orderByDesc('created_at')->orderByDesc('id')->paginate($limit);
+        $revenue = (int) ($summaryStats->revenue ?? 0);
+        $paidCount = (int) ($summaryStats->paid_count ?? 0);
+
+        $savedKg = $paidCount > 0
+            ? (float) OrderItem::query()
+                ->whereIn('order_id', (clone $completedQuery)->select('id'))
+                ->selectRaw('COALESCE(SUM(quantity * weight_kg_per_unit), 0) as total_kg')
+                ->value('total_kg')
+            : 0.0;
+
+        $status = (string) ($filters['status'] ?? '');
+        if ($status === 'history') {
+            $baseQuery->whereIn('status', ['completed', 'cancelled', 'expired']);
+        } elseif (in_array($status, ['ready_pickup', 'completed', 'cancelled', 'expired'], true)) {
+            $baseQuery->where('status', $status);
+        }
+
+        $orders = $baseQuery
+            ->with(['buyer', 'items.product'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($limit);
 
         return [
             'orders' => $orders,
@@ -392,7 +444,7 @@ class OrderService
 
     public function checkOrderByCode(Store $store, string $orderCode): Order
     {
-        $this->expireOverdueOrders();
+        $this->expireOverdueOrders(storeId: $store->id);
 
         $normalizedCode = strtoupper(trim($orderCode));
         $order = Order::with(['buyer', 'store', 'items.product'])
@@ -406,7 +458,7 @@ class OrderService
 
     public function verifyOrderByCode(Store $store, string $orderCode, string $paymentMethod): Order
     {
-        $this->expireOverdueOrders();
+        $this->expireOverdueOrders(storeId: $store->id);
 
         $normalizedCode = strtoupper(trim($orderCode));
 
@@ -483,9 +535,13 @@ class OrderService
 
     private function restoreOrderStock(Order $order): void
     {
-        $nowTime = Carbon::now('Asia/Makassar')->format('H:i:s');
+        $now = Carbon::now('Asia/Makassar');
+        $nowTime = $now->format('H:i:s');
+        $todayDate = $now->toDateString();
 
-        foreach ($order->items as $item) {
+        $sortedItems = $order->items->sortBy('product_id');
+
+        foreach ($sortedItems as $item) {
             $product = Product::withTrashed()->where('id', $item->product_id)->lockForUpdate()->first();
             if (! $product) {
                 continue;
@@ -494,7 +550,13 @@ class OrderService
             $product->stock = (int) $product->stock + (int) $item->quantity;
 
             if ($product->status === 'sold_out' && $product->stock > 0) {
-                $product->status = ((string) $product->pickup_deadline < $nowTime) ? 'expired' : 'available';
+                $updatedAt = $product->updated_at?->copy()->timezone('Asia/Makassar');
+                $scheduledForTomorrow = $updatedAt !== null
+                    && $updatedAt->toDateString() === $todayDate
+                    && $updatedAt->format('H:i:s') >= (string) $product->pickup_deadline;
+
+                $isOverdue = ! $scheduledForTomorrow && ((string) $product->pickup_deadline < $nowTime);
+                $product->status = $isOverdue ? 'expired' : 'available';
             }
 
             $product->save();
@@ -503,10 +565,26 @@ class OrderService
 
     private function generateUniqueOrderCode(): string
     {
-        do {
+        for ($attempt = 0; $attempt < 25; $attempt++) {
             $code = 'PL-' . str_pad((string) random_int(1000, 9999), 4, '0', STR_PAD_LEFT);
-        } while (Order::where('order_code', $code)->exists());
+            if (! Order::where('order_code', $code)->exists()) {
+                return $code;
+            }
+        }
 
-        return $code;
+        $alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+        $maxIndex = strlen($alphabet) - 1;
+        for ($attempt = 0; $attempt < 50; $attempt++) {
+            $suffix = '';
+            for ($i = 0; $i < 6; $i++) {
+                $suffix .= $alphabet[random_int(0, $maxIndex)];
+            }
+            $code = 'PL-' . $suffix;
+            if (! Order::where('order_code', $code)->exists()) {
+                return $code;
+            }
+        }
+
+        throw new RuntimeException('Gagal menghasilkan kode pesanan unik.');
     }
 }

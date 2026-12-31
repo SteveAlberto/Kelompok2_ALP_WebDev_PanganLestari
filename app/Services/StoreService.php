@@ -131,6 +131,7 @@ class StoreService
 
         $pendingPickups = Order::where('store_id', $store->id)
             ->where('status', 'ready_pickup')
+            ->where('pickup_expires_at', '>', $now)
             ->count();
 
         $activeProducts = Product::where('store_id', $store->id)

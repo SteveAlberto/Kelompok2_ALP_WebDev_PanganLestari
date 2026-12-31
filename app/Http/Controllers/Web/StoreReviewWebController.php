@@ -23,13 +23,11 @@ class StoreReviewWebController extends Controller
 
     public function ratings(int|string $store): View
     {
-        $storeModel = is_numeric($store)
-            ? Store::findOrFail((int) $store)
-            : Store::first();
-
-        if (! $storeModel) {
+        if (! is_numeric($store) || (int) $store <= 0) {
             abort(404);
         }
+
+        $storeModel = Store::findOrFail((int) $store);
 
         $result = $this->reviewService->getStoreRatings($storeModel->id, 50);
         $summary = $result['summary'];

@@ -257,7 +257,6 @@ class DemoSeeder extends Seeder
 
         $now = Carbon::now('Asia/Makassar');
 
-        // Seed 2 historical orders so buyer impact, seller history, store rating, and admin report moderation work immediately
         $ratedOrder = Order::updateOrCreate(
             ['order_code' => 'PL-7388'],
             [
@@ -374,7 +373,6 @@ class DemoSeeder extends Seeder
                 'created_at' => $now->copy()->subDay()->setTime(11, 15),
             ]
         );
-        // Keep storeBaji rating consistent with seeded StoreRating
         $storeBaji->update(['average_rating' => 5.00, 'rating_count' => 1]);
 
         StoreReport::updateOrCreate(

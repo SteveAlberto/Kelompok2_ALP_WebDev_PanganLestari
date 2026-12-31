@@ -20,29 +20,29 @@
     :active-order-count="$activeCount"
 />
 
-<header class="sticky top-0 z-20 border-b border-[#E8E6DF] bg-[#FAF9F5] px-[16px] pt-[16px] pb-[13px] lg:static lg:border-b-0 lg:px-[24px] lg:pt-[24px] lg:pb-0">
+<header class="sticky top-0 z-20 border-b border-border-organic bg-canvas px-[16px] pt-[16px] pb-[13px] lg:static lg:border-b-0 lg:px-[24px] lg:pt-[24px] lg:pb-0">
     <div class="mx-auto flex max-w-[1200px] flex-col gap-[12px] lg:flex-row lg:items-center lg:justify-between">
         <div class="flex flex-col gap-[12px] lg:flex-row lg:items-center lg:gap-[20px]">
-            <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-[#1C241E]">
+            <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-ink">
                 Pesanan Saya
             </h1>
 
             <nav aria-label="Status pesanan"
-                 class="grid w-full grid-cols-2 gap-[4px] rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] p-[5px] lg:w-[224px] lg:p-[4px]">
+                 class="grid w-full grid-cols-2 gap-[4px] rounded-[12px] border border-border-organic bg-surface p-[5px] lg:w-[224px] lg:p-[4px]">
                 <a href="{{ route('orders.index') }}"
-                   class="flex min-h-[44px] items-center justify-center rounded-[8px] px-[12px] text-[14px] leading-[18px] font-semibold text-[#5C6860] transition hover:text-[#1C241E] lg:min-h-[36px] lg:text-[13px]">
+                   class="flex min-h-[44px] items-center justify-center rounded-[8px] px-[12px] text-[14px] leading-[18px] font-semibold text-muted transition hover:text-ink lg:min-h-[36px] lg:text-[13px]">
                     Aktif ({{ $activeCount }})
                 </a>
                 <span aria-current="page"
-                      class="flex min-h-[44px] items-center justify-center rounded-[8px] bg-[#1F5E3B] px-[12px] text-[14px] leading-[18px] font-semibold text-white lg:min-h-[36px] lg:text-[13px]">
+                      class="flex min-h-[44px] items-center justify-center rounded-[8px] bg-primary px-[12px] text-[14px] leading-[18px] font-semibold text-white lg:min-h-[36px] lg:text-[13px]">
                     Riwayat
                 </span>
             </nav>
         </div>
 
-        <div class="hidden items-center gap-[8px] rounded-full border border-[#E8E6DF] bg-[#EAF3ED] px-[14px] py-[8px] lg:inline-flex">
+        <div class="hidden items-center gap-[8px] rounded-full border border-border-organic bg-soft-sage px-[14px] py-[8px] lg:inline-flex">
             <img src="{{ asset('images/icons/logo-leaf.svg') }}" alt="" class="h-[18px] w-[18px] shrink-0">
-            <span class="text-[13px] leading-[18px] font-semibold text-[#1F5E3B] tabular-nums">
+            <span class="text-[13px] leading-[18px] font-semibold text-primary tabular-nums">
                 {{ $impactData['saved_display'] }} bahan diselamatkan · Hemat Rp {{ number_format((int) $impactData['total_savings'], 0, ',', '.') }}
             </span>
         </div>
@@ -50,15 +50,15 @@
 </header>
 
 <main class="mx-auto flex w-full max-w-[1200px] flex-col gap-[16px] px-[16px] pt-[16px] pb-[112px] lg:px-[24px] lg:pt-[20px] lg:pb-[88px]">
-    <section class="flex items-center gap-[12px] rounded-[16px] border border-[#E8E6DF] bg-[#EAF3ED] p-[17px] lg:hidden">
-        <div class="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-[#FFFFFF]">
+    <section class="flex items-center gap-[12px] rounded-[16px] border border-border-organic bg-soft-sage p-[17px] lg:hidden">
+        <div class="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-surface">
             <img src="{{ asset('images/icons/logo-leaf.svg') }}" alt="" class="h-[24px] w-[24px]">
         </div>
         <div class="min-w-0">
-            <h2 class="text-[16px] leading-[22px] font-semibold text-[#1F5E3B]">
+            <h2 class="text-[16px] leading-[22px] font-semibold text-primary">
                 Dampak Penyelamatanmu
             </h2>
-            <p class="text-[14px] leading-[20px] font-semibold text-[#1F5E3B] tabular-nums">
+            <p class="text-[14px] leading-[20px] font-semibold text-primary tabular-nums">
                 {{ $impactData['saved_display'] }} bahan diselamatkan · Hemat Rp {{ number_format((int) $impactData['total_savings'], 0, ',', '.') }}
             </p>
         </div>
@@ -73,18 +73,18 @@
                     : route('orders.index', ['tab' => 'riwayat', 'status' => $key]);
             @endphp
             <a href="{{ $tabUrl }}"
-               class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-[16px] text-[14px] leading-[18px] font-semibold whitespace-nowrap transition {{ $isActiveStatus ? 'bg-[#1F5E3B] text-white' : 'border border-[#E8E6DF] bg-[#FFFFFF] text-[#1C241E] hover:border-[#1F5E3B]/40' }}">
+               class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-[16px] text-[14px] leading-[18px] font-semibold whitespace-nowrap transition {{ $isActiveStatus ? 'bg-primary text-white' : 'border border-border-organic bg-surface text-ink hover:border-primary/40' }}">
                 {{ $label }}
             </a>
         @endforeach
     </nav>
 
     @if (count($historyOrders) === 0)
-        <section class="flex flex-col items-center justify-center rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] px-[24px] py-[56px] text-center shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
-            <h2 class="text-[16px] leading-[22px] font-semibold text-[#1C241E]">
+        <section class="flex flex-col items-center justify-center rounded-[16px] border border-border-organic bg-surface px-[24px] py-[56px] text-center shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+            <h2 class="text-[16px] leading-[22px] font-semibold text-ink">
                 Belum ada riwayat pesanan
             </h2>
-            <p class="mt-[6px] max-w-xs text-[14px] leading-[20px] text-[#5C6860]">
+            <p class="mt-[6px] max-w-xs text-[14px] leading-[20px] text-muted">
                 Pesanan yang sudah selesai, dibatalkan, atau kedaluwarsa akan tampil di sini.
             </p>
         </section>
@@ -128,10 +128,10 @@
                     $cancelledBy = data_get($order, 'cancelled_by');
 
                     $statusMeta = match ($status) {
-                        'completed' => ['label' => 'Selesai', 'bg' => 'bg-[#EAF3ED]', 'text' => 'text-[#1F5E3B]'],
-                        'expired' => ['label' => 'Kedaluwarsa', 'bg' => 'bg-[#FEF5E7]', 'text' => 'text-[#945B09]'],
-                        'cancelled' => ['label' => 'Dibatalkan', 'bg' => 'bg-[#FEECEB]', 'text' => 'text-[#B42318]'],
-                        default => ['label' => ucfirst($status), 'bg' => 'bg-[#FAF9F5]', 'text' => 'text-[#5C6860]'],
+                        'completed' => ['label' => 'Selesai', 'bg' => 'bg-soft-sage', 'text' => 'text-primary'],
+                        'expired' => ['label' => 'Kedaluwarsa', 'bg' => 'bg-warning-bg', 'text' => 'text-warning-text'],
+                        'cancelled' => ['label' => 'Dibatalkan', 'bg' => 'bg-danger-bg', 'text' => 'text-danger-text'],
+                        default => ['label' => ucfirst($status), 'bg' => 'bg-canvas', 'text' => 'text-muted'],
                     };
 
                     $isMuted = in_array($status, ['expired', 'cancelled'], true);
@@ -150,14 +150,15 @@
                             'quantity' => (int) data_get($it, 'quantity', 1),
                             'max_stock' => (int) data_get($it, 'max_stock', 6),
                             'photo_url' => $fallbackPhoto(data_get($it, 'product_name', ''), data_get($it, 'photo_url')),
+                            'pickup_start' => data_get($it, 'pickup_start', '08:00'),
                             'pickup_deadline' => data_get($it, 'pickup_deadline', '19:00'),
                         ])->values()->all(),
                     ];
                 @endphp
 
-                <article class="flex h-full flex-col gap-[12px] rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-[13px] shadow-[0_2px_4px_rgba(28,36,30,0.04)] lg:p-[16px]">
-                    <header class="flex items-center justify-between gap-[8px] border-b border-[#E8E6DF] pb-[9px]">
-                        <p class="font-mono text-[13px] leading-[18px] font-semibold text-[#1C241E] tabular-nums lg:text-[14px]">
+                <article class="flex h-full flex-col gap-[12px] rounded-[16px] border border-border-organic bg-surface p-[13px] shadow-[0_2px_4px_rgba(28,36,30,0.04)] lg:p-[16px]">
+                    <header class="flex items-center justify-between gap-[8px] border-b border-border-organic pb-[9px]">
+                        <p class="font-mono text-[13px] leading-[18px] font-semibold text-ink tabular-nums lg:text-[14px]">
                             {{ $orderCode }} · {{ $orderDate }}
                         </p>
                         <span class="shrink-0 rounded-full px-[12px] py-[4px] text-[12px] leading-[16px] font-semibold {{ $statusMeta['bg'] }} {{ $statusMeta['text'] }}">
@@ -168,23 +169,23 @@
                     <div class="flex items-start gap-[12px]">
                         <img src="{{ $itemPhoto }}"
                              alt="{{ $itemName }}"
-                             class="size-[64px] shrink-0 rounded-[12px] bg-[#FAF9F5] object-cover {{ $isMuted ? 'opacity-75 grayscale' : '' }}">
+                             class="size-[64px] shrink-0 rounded-[12px] bg-canvas object-cover {{ $isMuted ? 'opacity-75 grayscale' : '' }}">
                         <div class="min-w-0 flex-1">
-                            <h3 class="text-[16px] leading-[22px] font-semibold text-[#1C241E]">
+                            <h3 class="text-[16px] leading-[22px] font-semibold text-ink">
                                 {{ $itemName }} ({{ $itemUnit }}) × {{ $itemQty }}
                                 @if ($extraCount > 0)
-                                    <span class="text-[13px] font-medium text-[#5C6860]">+{{ $extraCount }} item lainnya</span>
+                                    <span class="text-[13px] font-medium text-muted">+{{ $extraCount }} item lainnya</span>
                                 @endif
                             </h3>
-                            <p class="mt-[2px] text-[14px] leading-[20px] text-[#5C6860]">
+                            <p class="mt-[2px] text-[14px] leading-[20px] text-muted">
                                 {{ $storeName }}@if ($storeDistrict) · {{ $storeDistrict }}@endif
                             </p>
                             @if ($status === 'expired')
-                                <p class="mt-[2px] text-[12px] leading-[16px] font-medium text-[#945B09]">
+                                <p class="mt-[2px] text-[12px] leading-[16px] font-medium text-warning-text">
                                     Lewat batas 60 menit · Stok dikembalikan ke lapak
                                 </p>
                             @elseif ($status === 'cancelled')
-                                <p class="mt-[2px] text-[12px] leading-[16px] font-medium text-[#B42318]">
+                                <p class="mt-[2px] text-[12px] leading-[16px] font-medium text-danger-text">
                                     {{ $cancelledBy === 'seller' ? 'Dibatalkan oleh penjual' : 'Dibatalkan oleh pembeli' }}
                                 </p>
                             @endif
@@ -193,16 +194,16 @@
 
                     <div class="mt-auto flex items-center justify-between gap-[12px] pt-[2px]">
                         <div>
-                            <p class="text-[16px] leading-[22px] font-bold tabular-nums {{ $isMuted ? 'text-[#5C6860]' : 'text-[#1F5E3B]' }}">
+                            <p class="text-[16px] leading-[22px] font-bold tabular-nums {{ $isMuted ? 'text-muted' : 'text-primary' }}">
                                 Rp {{ number_format($totalPrice, 0, ',', '.') }}
                             </p>
                             @if ($status === 'completed')
-                                <p class="text-[11px] leading-[14px] font-medium text-[#5C6860]">Bayar di lapak</p>
+                                <p class="text-[11px] leading-[14px] font-medium text-muted">Bayar di lapak</p>
                             @endif
                         </div>
 
                         @if ($hasReported)
-                            <span class="inline-flex items-center gap-[4px] text-[12px] leading-[16px] font-semibold text-[#5C6860]">
+                            <span class="inline-flex items-center gap-[4px] text-[12px] leading-[16px] font-semibold text-muted">
                                 Sudah Dilaporkan
                             </span>
                         @else
@@ -212,22 +213,22 @@
                                     data-order-code="{{ $orderCode }}"
                                     data-store-name="{{ $storeName }}"
                                     data-item-summary="{{ $itemName }} ({{ $itemUnit }}) × {{ $itemQty }}"
-                                    class="inline-flex min-h-[36px] cursor-pointer items-center gap-[4px] rounded-[8px] px-[8px] text-[12px] leading-[16px] font-semibold text-[#5C6860] transition hover:bg-[#FEECEB] hover:text-[#B42318]">
+                                    class="inline-flex min-h-[36px] cursor-pointer items-center gap-[4px] rounded-[8px] px-[8px] text-[12px] leading-[16px] font-semibold text-muted transition hover:bg-danger-bg hover:text-danger-text">
                                 <img src="{{ asset('images/icons/flag-report.svg') }}" alt="" class="h-[16px] w-[16px] shrink-0">
                                 <span>Laporkan</span>
                             </button>
                         @endif
                     </div>
 
-                    <footer class="flex items-center justify-between gap-[8px] border-t border-[#E8E6DF] pt-[10px]">
+                    <footer class="flex items-center justify-between gap-[8px] border-t border-border-organic pt-[10px]">
                         @if ($status === 'completed')
                             @if ($hasRated)
-                                <span class="inline-flex min-h-[36px] items-center rounded-full bg-[#FEF5E7] px-[12px] text-[12px] leading-[16px] font-semibold text-[#945B09] tabular-nums">
-                                    <span class="mr-[4px] text-[#F59E0B]">★</span>{{ $userRating }} · Sudah Dinilai
+                                <span class="inline-flex min-h-[36px] items-center rounded-full bg-warning-bg px-[12px] text-[12px] leading-[16px] font-semibold text-warning-text tabular-nums">
+                                    <span class="mr-[4px] text-star">★</span>{{ $userRating }} · Sudah Dinilai
                                 </span>
                                 <button type="button"
                                         data-reorder-payload='@json($reorderPayload)'
-                                        class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[12px] border border-[#1F5E3B] bg-[#FFFFFF] px-[18px] text-[14px] leading-[18px] font-semibold text-[#1F5E3B] transition hover:bg-[#EAF3ED]">
+                                        class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[12px] border border-primary bg-surface px-[18px] text-[14px] leading-[18px] font-semibold text-primary transition hover:bg-soft-sage">
                                     Pesan Lagi
                                 </button>
                             @else
@@ -238,23 +239,23 @@
                                         data-store-name="{{ $storeName }}"
                                         data-item-summary="{{ $itemName }} ({{ $itemUnit }}) × {{ $itemQty }}"
                                         data-item-photo="{{ $itemPhoto }}"
-                                        class="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-[6px] rounded-[12px] bg-[#1F5E3B] px-[14px] text-[14px] leading-[18px] font-semibold text-white transition hover:bg-[#16442B]">
+                                        class="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-[6px] rounded-[12px] bg-primary px-[14px] text-[14px] leading-[18px] font-semibold text-white transition hover:bg-primary-hover">
                                     <img src="{{ asset('images/icons/star-gold.svg') }}" alt="" class="h-[16px] w-[16px] shrink-0">
                                     <span>Beri Rating</span>
                                 </button>
                                 <button type="button"
                                         data-reorder-payload='@json($reorderPayload)'
-                                        class="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-[12px] border border-[#1F5E3B] bg-[#FFFFFF] px-[14px] text-[14px] leading-[18px] font-semibold text-[#1F5E3B] transition hover:bg-[#EAF3ED]">
+                                        class="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-[12px] border border-primary bg-surface px-[14px] text-[14px] leading-[18px] font-semibold text-primary transition hover:bg-soft-sage">
                                     Pesan Lagi
                                 </button>
                             @endif
                         @else
-                            <span class="text-[12px] leading-[16px] font-medium text-[#5C6860]">
+                            <span class="text-[12px] leading-[16px] font-medium text-muted">
                                 {{ $status === 'expired' ? 'Tidak diambil' : ($cancelledBy === 'seller' ? 'Dibatalkan penjual' : 'Dibatalkan pembeli') }}
                             </span>
                             <button type="button"
                                     data-reorder-payload='@json($reorderPayload)'
-                                    class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[12px] border border-[#1F5E3B] bg-[#FFFFFF] px-[18px] text-[14px] leading-[18px] font-semibold text-[#1F5E3B] transition hover:bg-[#EAF3ED]">
+                                    class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[12px] border border-primary bg-surface px-[18px] text-[14px] leading-[18px] font-semibold text-primary transition hover:bg-soft-sage">
                                 Pesan Lagi
                             </button>
                         @endif

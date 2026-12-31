@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\Role;
 use App\Models\Store;
 use App\Models\User;
+use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -15,9 +17,6 @@ class AuthService
         private readonly StoreService $storeService,
     ) {}
 
-    /**
-     * Normalisasi nomor WhatsApp (08xxx / +628xxx / 628xxx -> 628xxx).
-     */
     public function normalizePhone(string $phone): string
     {
         $cleaned = preg_replace('/[^0-9+]/', '', trim($phone)) ?? '';
@@ -50,47 +49,60 @@ class AuthService
 
         $phone = $this->normalizePhone((string) $data['phone']);
 
-        if (User::where('phone', $phone)->exists()) {
-            throw ValidationException::withMessages([
-                'phone' => ['Nomor WhatsApp sudah terdaftar.'],
-            ]);
-        }
-
         $district = null;
         if (! empty($data['district'])) {
             $district = $this->storeService->normalizeDistrict((string) $data['district']);
         }
 
-        return DB::transaction(function () use ($data, $roleName, $phone, $district) {
-            $role = Role::where('name', $roleName)->firstOrFail();
+        try {
+            return DB::transaction(function () use ($data, $roleName, $phone, $district) {
+                if (User::where('phone', $phone)->lockForUpdate()->exists()) {
+                    throw ValidationException::withMessages([
+                        'phone' => ['Nomor WhatsApp sudah terdaftar.'],
+                    ]);
+                }
 
-            $user = User::create([
-                'role_id' => $role->id,
-                'name' => trim((string) $data['name']),
-                'phone' => $phone,
-                'district' => $district,
-                'password' => Hash::make((string) $data['password']),
+                $role = Role::where('name', $roleName)->firstOrFail();
+
+                $user = User::create([
+                    'role_id' => $role->id,
+                    'name' => trim((string) $data['name']),
+                    'phone' => $phone,
+                    'district' => $district,
+                    'password' => Hash::make((string) $data['password']),
+                ]);
+
+                if ($roleName === 'seller') {
+                    $storeDistrict = $this->storeService->normalizeDistrict((string) ($data['district'] ?? ''));
+                    $mapsUrl = $this->storeService->validateMapsUrl($data['maps_url'] ?? null);
+
+                    Store::create([
+                        'user_id' => $user->id,
+                        'store_name' => trim((string) $data['store_name']),
+                        'address' => trim((string) $data['address']),
+                        'district' => $storeDistrict,
+                        'pickup_hours' => trim((string) ($data['pickup_hours'] ?? '08:00-19:00 WITA')) ?: '08:00-19:00 WITA',
+                        'maps_url' => $mapsUrl,
+                        'is_open' => true,
+                        'average_rating' => 0.00,
+                        'rating_count' => 0,
+                    ]);
+                }
+
+                return $user->load(['role', 'store']);
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages([
+                'phone' => ['Nomor WhatsApp sudah terdaftar.'],
             ]);
-
-            if ($roleName === 'seller') {
-                $storeDistrict = $this->storeService->normalizeDistrict((string) ($data['district'] ?? ''));
-                $mapsUrl = $this->storeService->validateMapsUrl($data['maps_url'] ?? null);
-
-                Store::create([
-                    'user_id' => $user->id,
-                    'store_name' => trim((string) $data['store_name']),
-                    'address' => trim((string) $data['address']),
-                    'district' => $storeDistrict,
-                    'pickup_hours' => trim((string) ($data['pickup_hours'] ?? '08:00-19:00 WITA')) ?: '08:00-19:00 WITA',
-                    'maps_url' => $mapsUrl,
-                    'is_open' => true,
-                    'average_rating' => 0.00,
-                    'rating_count' => 0,
+        } catch (QueryException $e) {
+            if ((string) $e->getCode() === '23000') {
+                throw ValidationException::withMessages([
+                    'phone' => ['Nomor WhatsApp sudah terdaftar.'],
                 ]);
             }
-
-            return $user->load(['role', 'store']);
-        });
+            throw $e;
+        }
     }
 
     public function login(string $phone, string $password, bool $allowAdmin = false): User
@@ -148,7 +160,20 @@ class AuthService
         }
 
         if ($updates !== []) {
-            $user->update($updates);
+            try {
+                $user->update($updates);
+            } catch (UniqueConstraintViolationException) {
+                throw ValidationException::withMessages([
+                    'phone' => ['Nomor WhatsApp sudah digunakan oleh akun lain.'],
+                ]);
+            } catch (QueryException $e) {
+                if ((string) $e->getCode() === '23000') {
+                    throw ValidationException::withMessages([
+                        'phone' => ['Nomor WhatsApp sudah digunakan oleh akun lain.'],
+                    ]);
+                }
+                throw $e;
+            }
         }
 
         return $user->fresh(['role', 'store']);

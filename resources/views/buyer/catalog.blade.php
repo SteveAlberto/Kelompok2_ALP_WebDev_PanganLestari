@@ -44,13 +44,13 @@
     :filters="$currentFilters"
 />
 
-<header class="sticky top-0 z-20 border-b border-[#E8E6DF] bg-[#FAF9F5] px-[16px] py-[8px] lg:hidden">
+<header class="sticky top-0 z-20 border-b border-border-organic bg-canvas px-[16px] py-[8px] lg:hidden">
     <div class="mx-auto flex min-h-[48px] max-w-[768px] items-center justify-between gap-2 py-[4px]">
         <a href="{{ route('catalog.index') }}" class="flex shrink-0 items-center gap-[6px] rounded-[8px]">
-            <div class="flex size-[32px] shrink-0 items-center justify-center rounded-full bg-[#EAF3ED]">
+            <div class="flex size-[32px] shrink-0 items-center justify-center rounded-full bg-soft-sage">
                 <img src="{{ asset('images/icons/logo-leaf.svg') }}" alt="PanganLestari" class="h-[20px] w-[20px]">
             </div>
-            <span class="text-[16px] leading-[22px] font-semibold tracking-[-0.4px] text-[#1C241E]">
+            <span class="text-[16px] leading-[22px] font-semibold tracking-[-0.4px] text-ink">
                 PanganLestari
             </span>
         </a>
@@ -65,7 +65,7 @@
             <select name="district"
                     aria-label="Pilih kecamatan di Makassar"
                     onchange="this.form.submit()"
-                    class="min-h-[40px] max-w-[164px] cursor-pointer appearance-none truncate rounded-full bg-[#EAF3ED] py-[8px] pr-[28px] pl-[28px] text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#1F5E3B] focus:ring-2 focus:ring-[#1F5E3B]/20 focus:outline-none">
+                    class="min-h-[40px] max-w-[164px] cursor-pointer appearance-none truncate rounded-full bg-soft-sage py-[8px] pr-[28px] pl-[28px] text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                 <option value="">Makassar</option>
                 @foreach ($districts as $district)
                     <option value="{{ $district }}" {{ $activeDistrict === $district ? 'selected' : '' }}>
@@ -83,7 +83,7 @@
 <main class="mx-auto flex w-full max-w-[1200px] flex-col gap-[12px] px-[16px] pt-[16px] pb-[156px] lg:gap-[20px] lg:px-[24px] lg:pt-[24px] lg:pb-[104px]">
     <form method="GET"
           action="{{ route('catalog.index') }}"
-          class="flex min-h-[48px] w-full items-center gap-[8px] rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-[13px] shadow-[0_2px_4px_rgba(28,36,30,0.04)] lg:hidden">
+          class="flex min-h-[48px] w-full items-center gap-[8px] rounded-[12px] border border-border-organic bg-surface px-[13px] shadow-[0_2px_4px_rgba(28,36,30,0.04)] lg:hidden">
         @foreach ($queryWith(['search' => null]) as $k => $v)
             <input type="hidden" name="{{ $k }}" value="{{ $v }}">
         @endforeach
@@ -94,29 +94,29 @@
                name="search"
                value="{{ $searchQuery }}"
                placeholder="Cari tomat, cabai, wortel, buncis..."
-               class="w-full bg-transparent text-[14px] leading-[20px] text-[#1C241E] placeholder:text-[#5C6860] focus:outline-none">
+               class="w-full bg-transparent text-[14px] leading-[20px] text-ink placeholder:text-muted focus:outline-none">
     </form>
 
-    <aside class="flex w-full items-start justify-between gap-[12px] rounded-[16px] bg-[#EAF3ED] px-[16px] py-[12px] lg:items-center lg:border lg:border-[#1F5E3B]/10 lg:px-[20px] lg:py-[14px]">
+    <aside class="flex w-full items-start justify-between gap-[12px] rounded-[16px] bg-soft-sage px-[16px] py-[12px] lg:items-center lg:border lg:border-primary/10 lg:px-[20px] lg:py-[14px]">
         <div class="flex items-start gap-[8px] lg:items-center lg:gap-[10px]">
             <img src="{{ asset('images/icons/shield-check.svg') }}" alt="" class="mt-[2px] h-[20px] w-[20px] shrink-0 lg:mt-0">
-            <p class="text-[14px] leading-[20px] font-normal text-[#1F5E3B]">
+            <p class="text-[14px] leading-[20px] font-normal text-primary">
                 <span class="hidden font-semibold lg:inline">Hemat Bahan Segar Makassar —</span>
                 Pesan sekarang, bayar langsung di lapak (Tunai/QRIS). Ambil maks. 60 menit setelah pesan.
             </p>
         </div>
-        <span class="hidden shrink-0 rounded-full border border-[#E8E6DF] bg-[#FFFFFF] px-[12px] py-[5px] text-[12px] leading-[16px] font-semibold text-[#1C241E] tabular-nums lg:inline-flex">
+        <span class="hidden shrink-0 rounded-full border border-border-organic bg-surface px-[12px] py-[5px] text-[12px] leading-[16px] font-semibold text-ink tabular-nums lg:inline-flex">
             {{ $activeStoreCount ?? 3 }} Lapak Aktif Hari Ini
         </span>
     </aside>
 
     @if ($activeStoreId)
         <div class="flex items-center gap-[8px]">
-            <span class="inline-flex items-center gap-[8px] rounded-full border border-[#1F5E3B]/25 bg-[#EAF3ED] px-[12px] py-[6px] text-[12px] leading-[16px] font-semibold text-[#1F5E3B]">
+            <span class="inline-flex items-center gap-[8px] rounded-full border border-primary/25 bg-soft-sage px-[12px] py-[6px] text-[12px] leading-[16px] font-semibold text-primary">
                 <span>Menampilkan lapak: {{ $activeStoreName ?? ('#' . $activeStoreId) }}</span>
                 <a href="{{ route('catalog.index', $queryWith(['store_id' => null])) }}"
                    aria-label="Hapus filter lapak"
-                   class="inline-flex size-[18px] items-center justify-center rounded-full bg-[#1F5E3B]/15 text-[#1F5E3B] hover:bg-[#1F5E3B]/25">
+                   class="inline-flex size-[18px] items-center justify-center rounded-full bg-primary/15 text-primary hover:bg-primary/25">
                     ×
                 </a>
             </span>
@@ -126,7 +126,7 @@
     <div class="flex flex-col gap-[10px] lg:flex-row lg:items-center lg:justify-between">
         <nav aria-label="Kategori bahan" class="-mx-[16px] flex items-center gap-[8px] overflow-x-auto px-[16px] pb-[2px] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0">
             <a href="{{ route('catalog.index', $queryWith(['category_id' => null])) }}"
-               class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-[16px] text-[14px] leading-[18px] font-semibold whitespace-nowrap transition {{ empty($activeCategory) ? 'bg-[#1F5E3B] text-white' : 'border border-[#E8E6DF] bg-[#FFFFFF] text-[#1C241E] hover:border-[#1F5E3B]/40' }}">
+               class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-[16px] text-[14px] leading-[18px] font-semibold whitespace-nowrap transition {{ empty($activeCategory) ? 'bg-primary text-white' : 'border border-border-organic bg-surface text-ink hover:border-primary/40' }}">
                 Semua
             </a>
             @foreach ($categories as $category)
@@ -135,7 +135,7 @@
                     $isActiveCat = (string) $activeCategory === $catId;
                 @endphp
                 <a href="{{ route('catalog.index', $queryWith(['category_id' => $catId])) }}"
-                   class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-[16px] text-[14px] leading-[18px] font-semibold whitespace-nowrap transition {{ $isActiveCat ? 'bg-[#1F5E3B] text-white' : 'border border-[#E8E6DF] bg-[#FFFFFF] text-[#1C241E] hover:border-[#1F5E3B]/40' }}">
+                   class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-[16px] text-[14px] leading-[18px] font-semibold whitespace-nowrap transition {{ $isActiveCat ? 'bg-primary text-white' : 'border border-border-organic bg-surface text-ink hover:border-primary/40' }}">
                     {{ data_get($category, 'name') }}
                 </a>
             @endforeach
@@ -143,8 +143,8 @@
 
         <div class="flex flex-wrap items-center gap-[8px] lg:shrink-0">
             <a href="{{ route('catalog.index', $queryWith(['available_now' => $availableNow ? null : '1'])) }}"
-               class="inline-flex min-h-[40px] items-center gap-[6px] rounded-full px-[12px] text-[12px] leading-[16px] font-semibold whitespace-nowrap transition {{ $availableNow ? 'border border-[#1F5E3B] bg-[#EAF3ED] text-[#1F5E3B]' : 'border border-[#E8E6DF] bg-[#FFFFFF] text-[#5C6860] hover:border-[#1F5E3B]/40' }}">
-                <span class="size-[7px] rounded-full {{ $availableNow ? 'bg-[#1F5E3B]' : 'bg-[#5C6860]/50' }}"></span>
+               class="inline-flex min-h-[40px] items-center gap-[6px] rounded-full px-[12px] text-[12px] leading-[16px] font-semibold whitespace-nowrap transition {{ $availableNow ? 'border border-primary bg-soft-sage text-primary' : 'border border-border-organic bg-surface text-muted hover:border-primary/40' }}">
+                <span class="size-[7px] rounded-full {{ $availableNow ? 'bg-primary' : 'bg-muted/50' }}"></span>
                 Tersedia Sekarang
             </a>
 
@@ -152,12 +152,12 @@
                 @foreach ($queryWith(['sort' => null]) as $k => $v)
                     <input type="hidden" name="{{ $k }}" value="{{ $v }}">
                 @endforeach
-                <span class="text-[12px] font-semibold text-[#5C6860]">Urutkan:</span>
+                <span class="text-[12px] font-semibold text-muted">Urutkan:</span>
                 <div class="relative">
                     <select name="sort"
                             aria-label="Urutkan produk"
                             onchange="this.form.submit()"
-                            class="min-h-[40px] cursor-pointer appearance-none rounded-full border border-[#E8E6DF] bg-[#FFFFFF] py-[8px] pr-[30px] pl-[13px] text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#1C241E] focus:border-[#1F5E3B] focus:outline-none">
+                            class="min-h-[40px] cursor-pointer appearance-none rounded-full border border-border-organic bg-surface py-[8px] pr-[30px] pl-[13px] text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-ink focus:border-primary focus:outline-none">
                         @foreach ($sortOptions as $sortKey => $sortLabel)
                             <option value="{{ $sortKey }}" {{ $activeSort === $sortKey ? 'selected' : '' }}>{{ $sortLabel }}</option>
                         @endforeach
@@ -171,18 +171,18 @@
     </div>
 
     @if (count($products) === 0)
-        <section class="flex flex-col items-center justify-center rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] px-6 py-16 text-center">
-            <div class="flex size-[52px] items-center justify-center rounded-full bg-[#EAF3ED]">
+        <section class="flex flex-col items-center justify-center rounded-[16px] border border-border-organic bg-surface px-6 py-16 text-center">
+            <div class="flex size-[52px] items-center justify-center rounded-full bg-soft-sage">
                 <img src="{{ asset('images/icons/search.svg') }}" alt="" class="h-[24px] w-[24px]">
             </div>
-            <h2 class="mt-4 text-[16px] leading-[22px] font-semibold text-[#1C241E]">
+            <h2 class="mt-4 text-[16px] leading-[22px] font-semibold text-ink">
                 Tidak ada bahan yang cocok
             </h2>
-            <p class="mt-1 max-w-sm text-[14px] leading-[20px] text-[#5C6860]">
+            <p class="mt-1 max-w-sm text-[14px] leading-[20px] text-muted">
                 Coba ubah kata kunci pencarian, kategori, atau pilih kecamatan lain di Kota Makassar.
             </p>
             <a href="{{ route('catalog.index') }}"
-               class="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-[12px] bg-[#1F5E3B] px-5 text-[14px] font-semibold text-white transition hover:bg-[#16442B]">
+               class="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-[12px] bg-primary px-5 text-[14px] font-semibold text-white transition hover:bg-primary-hover">
                 Reset Filter
             </a>
         </section>
@@ -233,6 +233,7 @@
                         'quantity' => 1,
                         'max_stock' => $pstock,
                         'photo_url' => $pphoto,
+                        'pickup_start' => $pstartRaw,
                         'pickup_deadline' => $pdeadlineRaw,
                         'store_id' => (int) $storeId,
                         'store_name' => $storeName,
@@ -240,53 +241,53 @@
                     ];
                 @endphp
 
-                <article class="flex flex-col overflow-hidden rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] shadow-[0_2px_4px_rgba(28,36,30,0.04)] transition hover:border-[#1F5E3B]/30">
+                <article class="flex flex-col overflow-hidden rounded-[16px] border border-border-organic bg-surface shadow-[0_2px_4px_rgba(28,36,30,0.04)] transition hover:border-primary/30">
                     <div class="flex flex-col gap-[12px] p-[13px] lg:hidden">
                         <div class="flex items-start gap-[12px]">
                             <a href="{{ route('products.show', $pid) }}"
-                               class="relative size-[96px] shrink-0 overflow-hidden rounded-[12px] bg-[#FAF9F5]">
+                               class="relative size-[96px] shrink-0 overflow-hidden rounded-[12px] bg-canvas">
                                 <img src="{{ $pphoto }}"
                                      alt="{{ $pname }} {{ $punit }}"
                                      class="h-full w-full object-cover">
-                                <span class="pointer-events-none absolute inset-x-0 top-0 h-[40px] bg-gradient-to-b from-[#1C241E]/55 to-transparent"></span>
-                                <span class="absolute top-[4px] left-[4px] rounded-full bg-[#D95D24] px-[8px] py-[2px] text-[12px] leading-[16px] font-semibold text-white tabular-nums">
+                                <span class="pointer-events-none absolute inset-x-0 top-0 h-[40px] bg-gradient-to-b from-ink/55 to-transparent"></span>
+                                <span class="absolute top-[4px] left-[4px] rounded-full bg-discount px-[8px] py-[2px] text-[12px] leading-[16px] font-semibold text-white tabular-nums">
                                     -{{ $ppercent }}%
                                 </span>
                             </a>
 
                             <div class="flex min-w-0 flex-1 flex-col gap-[4px]">
                                 <a href="{{ route('products.show', $pid) }}"
-                                   class="text-[16px] leading-[22px] font-semibold text-[#1C241E] hover:text-[#1F5E3B]">
+                                   class="text-[16px] leading-[22px] font-semibold text-ink hover:text-primary">
                                     {{ $pname }} · {{ $punit }}
                                 </a>
                                 <div>
-                                    <span class="inline-flex rounded-full bg-[#FEF5E7] px-[8px] py-[4px] text-[12px] leading-[16px] font-semibold text-[#945B09]">
+                                    <span class="inline-flex rounded-full bg-warning-bg px-[8px] py-[4px] text-[12px] leading-[16px] font-semibold text-warning-text">
                                         {{ $pcondition }}
                                     </span>
                                 </div>
                                 <div class="flex items-baseline gap-[8px] pt-[2px]">
-                                    <span class="text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-[#1F5E3B] tabular-nums">
+                                    <span class="text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-primary tabular-nums">
                                         Rp {{ number_format($pdiscount, 0, ',', '.') }}
                                     </span>
-                                    <span class="text-[14px] leading-[20px] text-[#5C6860] line-through tabular-nums">
+                                    <span class="text-[14px] leading-[20px] text-muted line-through tabular-nums">
                                         Rp {{ number_format($poriginal, 0, ',', '.') }}
                                     </span>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="flex items-end justify-between gap-[8px] border-t border-[#E8E6DF] pt-[9px]">
+                        <div class="flex items-end justify-between gap-[8px] border-t border-border-organic pt-[9px]">
                             <div class="flex min-w-0 flex-1 flex-col gap-[2px]">
                                 <div class="flex items-start gap-[6px]">
                                     <img src="{{ asset('images/icons/store-mini.svg') }}" alt="" class="mt-[2px] h-[16px] w-[16px] shrink-0">
-                                    <p class="text-[14px] leading-[20px] text-[#1C241E]">
+                                    <p class="text-[14px] leading-[20px] text-ink">
                                         {{ $storeName }} ·
-                                        <span class="text-[#F59E0B]">★</span>
+                                        <span class="text-star">★</span>
                                         <span class="font-semibold tabular-nums">{{ $storeRating }}</span>
                                         · {{ $storeDistrict }}
                                     </p>
                                 </div>
-                                <p class="text-[13px] leading-[18px] text-[#5C6860] tabular-nums">
+                                <p class="text-[13px] leading-[18px] text-muted tabular-nums">
                                     Tersedia {{ $pstart }}–{{ $pdeadline }} · Sisa {{ $pstock }} {{ $pstockLabel }}
                                 </p>
                             </div>
@@ -298,14 +299,14 @@
                                      data-product='@json($cartPayload)'>
                                     <button type="button"
                                             data-cart-add
-                                            class="flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[18px] text-[14px] leading-[18px] font-semibold text-white transition hover:bg-[#16442B]">
+                                            class="flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[12px] bg-primary px-[18px] text-[14px] leading-[18px] font-semibold text-white transition hover:bg-primary-hover">
                                         Pesan
                                     </button>
                                 </div>
                             @else
                                 <button type="button"
                                         disabled
-                                        class="flex min-h-[44px] shrink-0 cursor-not-allowed items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] px-[14px] text-[13px] leading-[18px] font-semibold text-[#5C6860]">
+                                        class="flex min-h-[44px] shrink-0 cursor-not-allowed items-center justify-center rounded-[12px] border border-border-organic bg-canvas px-[14px] text-[13px] leading-[18px] font-semibold text-muted">
                                     Stok Habis
                                 </button>
                             @endif
@@ -313,48 +314,48 @@
                     </div>
 
                     <div class="hidden h-full flex-col lg:flex">
-                        <a href="{{ route('products.show', $pid) }}" class="relative block aspect-[4/3] w-full overflow-hidden bg-[#FAF9F5]">
+                        <a href="{{ route('products.show', $pid) }}" class="relative block aspect-[4/3] w-full overflow-hidden bg-canvas">
                             <img src="{{ $pphoto }}"
                                  alt="{{ $pname }} {{ $punit }}"
                                  class="h-full w-full object-cover transition duration-300 hover:scale-[1.03]">
-                            <span class="pointer-events-none absolute inset-x-0 top-0 h-[56px] bg-gradient-to-b from-[#1C241E]/50 to-transparent"></span>
-                            <span class="absolute top-[12px] left-[12px] rounded-full bg-[#D95D24] px-[10px] py-[4px] text-[12px] leading-[16px] font-semibold text-white tabular-nums">
+                            <span class="pointer-events-none absolute inset-x-0 top-0 h-[56px] bg-gradient-to-b from-ink/50 to-transparent"></span>
+                            <span class="absolute top-[12px] left-[12px] rounded-full bg-discount px-[10px] py-[4px] text-[12px] leading-[16px] font-semibold text-white tabular-nums">
                                 -{{ $ppercent }}%
                             </span>
                         </a>
 
                         <div class="flex flex-1 flex-col gap-[8px] p-[16px]">
                             <a href="{{ route('products.show', $pid) }}"
-                               class="text-[16px] leading-[22px] font-bold text-[#1C241E] transition hover:text-[#1F5E3B]">
+                               class="text-[16px] leading-[22px] font-bold text-ink transition hover:text-primary">
                                 {{ $pname }} · {{ $punit }}
                             </a>
 
                             <div>
-                                <span class="inline-flex rounded-full bg-[#FEF5E7] px-[10px] py-[4px] text-[12px] leading-[16px] font-semibold text-[#945B09]">
+                                <span class="inline-flex rounded-full bg-warning-bg px-[10px] py-[4px] text-[12px] leading-[16px] font-semibold text-warning-text">
                                     {{ $pcondition }}
                                 </span>
                             </div>
 
                             <div class="flex items-baseline gap-[8px]">
-                                <span class="text-[20px] leading-[26px] font-bold tracking-[-0.2px] text-[#1F5E3B] tabular-nums">
+                                <span class="text-[20px] leading-[26px] font-bold tracking-[-0.2px] text-primary tabular-nums">
                                     Rp {{ number_format($pdiscount, 0, ',', '.') }}
                                 </span>
-                                <span class="text-[14px] leading-[20px] text-[#5C6860] line-through tabular-nums">
+                                <span class="text-[14px] leading-[20px] text-muted line-through tabular-nums">
                                     Rp {{ number_format($poriginal, 0, ',', '.') }}
                                 </span>
                             </div>
 
                             <div class="mt-auto flex flex-col gap-[4px] pt-[6px] text-[13px] leading-[18px]">
-                                <div class="flex items-center gap-[6px] text-[#1C241E]">
+                                <div class="flex items-center gap-[6px] text-ink">
                                     <img src="{{ asset('images/icons/store-mini.svg') }}" alt="" class="h-[15px] w-[15px] shrink-0">
                                     <span class="truncate">{{ $storeName }}</span>
                                     <span>·</span>
                                     <span class="shrink-0 font-semibold tabular-nums">
-                                        <span class="text-[#F59E0B]">★</span> {{ $storeRating }}
+                                        <span class="text-star">★</span> {{ $storeRating }}
                                     </span>
-                                    <span class="shrink-0 text-[#5C6860]">· {{ $storeDistrict }}</span>
+                                    <span class="shrink-0 text-muted">· {{ $storeDistrict }}</span>
                                 </div>
-                                <p class="text-[#5C6860] tabular-nums">
+                                <p class="text-muted tabular-nums">
                                     Tersedia {{ $pstart }}–{{ $pdeadline }} · Sisa {{ $pstock }} {{ $pstockLabel }}
                                 </p>
                             </div>
@@ -366,7 +367,7 @@
                                      data-product='@json($cartPayload)'>
                                     <button type="button"
                                             data-cart-add
-                                            class="flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[16px] text-[14px] leading-[18px] font-semibold text-white transition hover:bg-[#16442B]">
+                                            class="flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-primary px-[16px] text-[14px] leading-[18px] font-semibold text-white transition hover:bg-primary-hover">
                                         Pesan
                                     </button>
                                 </div>
@@ -374,7 +375,7 @@
                                 <div class="mt-[8px]">
                                     <button type="button"
                                             disabled
-                                            class="flex min-h-[44px] w-full cursor-not-allowed items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] px-[16px] text-[14px] leading-[18px] font-semibold text-[#5C6860]">
+                                            class="flex min-h-[44px] w-full cursor-not-allowed items-center justify-center rounded-[12px] border border-border-organic bg-canvas px-[16px] text-[14px] leading-[18px] font-semibold text-muted">
                                         Stok Habis
                                     </button>
                                 </div>

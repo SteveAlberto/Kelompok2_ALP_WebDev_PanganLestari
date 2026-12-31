@@ -13,29 +13,29 @@
     :active-order-count="$activeCount"
 />
 
-<header class="sticky top-0 z-20 border-b border-[#E8E6DF] bg-[#FAF9F5] px-[16px] pt-[16px] pb-[13px] lg:static lg:border-b-0 lg:px-[24px] lg:pt-[24px] lg:pb-0">
+<header class="sticky top-0 z-20 border-b border-border-organic bg-canvas px-[16px] pt-[16px] pb-[13px] lg:static lg:border-b-0 lg:px-[24px] lg:pt-[24px] lg:pb-0">
     <div class="mx-auto flex max-w-[1200px] flex-col gap-[12px] lg:flex-row lg:items-center lg:justify-between">
         <div class="flex flex-col gap-[12px] lg:flex-row lg:items-center lg:gap-[20px]">
-            <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-[#1C241E]">
+            <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-ink">
                 Pesanan Saya
             </h1>
 
             <nav aria-label="Status pesanan"
-                 class="grid w-full grid-cols-2 gap-[4px] rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] p-[5px] lg:w-[224px] lg:p-[4px]">
+                 class="grid w-full grid-cols-2 gap-[4px] rounded-[12px] border border-border-organic bg-surface p-[5px] lg:w-[224px] lg:p-[4px]">
                 <span aria-current="page"
-                      class="flex min-h-[44px] items-center justify-center rounded-[8px] bg-[#1F5E3B] px-[12px] text-[14px] leading-[18px] font-semibold text-white lg:min-h-[36px] lg:text-[13px]">
+                      class="flex min-h-[44px] items-center justify-center rounded-[8px] bg-primary px-[12px] text-[14px] leading-[18px] font-semibold text-white lg:min-h-[36px] lg:text-[13px]">
                     Aktif ({{ $activeCount }})
                 </span>
                 <a href="{{ route('orders.index', ['tab' => 'riwayat']) }}"
-                   class="flex min-h-[44px] items-center justify-center rounded-[8px] px-[12px] text-[14px] leading-[18px] font-semibold text-[#5C6860] transition hover:text-[#1C241E] lg:min-h-[36px] lg:text-[13px]">
+                   class="flex min-h-[44px] items-center justify-center rounded-[8px] px-[12px] text-[14px] leading-[18px] font-semibold text-muted transition hover:text-ink lg:min-h-[36px] lg:text-[13px]">
                     Riwayat
                 </a>
             </nav>
         </div>
 
-        <div class="hidden items-center gap-[8px] rounded-full border border-[#E8E6DF] bg-[#EAF3ED] px-[14px] py-[8px] lg:inline-flex">
+        <div class="hidden items-center gap-[8px] rounded-full border border-border-organic bg-soft-sage px-[14px] py-[8px] lg:inline-flex">
             <img src="{{ asset('images/icons/logo-leaf.svg') }}" alt="" class="h-[18px] w-[18px] shrink-0">
-            <span class="text-[13px] leading-[18px] font-semibold text-[#1F5E3B] tabular-nums">
+            <span class="text-[13px] leading-[18px] font-semibold text-primary tabular-nums">
                 {{ $impactData['saved_display'] }} bahan diselamatkan · Hemat Rp {{ number_format((int) $impactData['total_savings'], 0, ',', '.') }}
             </span>
         </div>
@@ -44,18 +44,18 @@
 
 <main class="mx-auto w-full max-w-[1200px] px-[16px] pt-[16px] pb-[112px] lg:px-[24px] lg:pt-[20px] lg:pb-[88px]">
     @if ($activeCount === 0)
-        <section class="mx-auto flex max-w-[520px] flex-col items-center justify-center rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] px-[24px] py-[56px] text-center shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
-            <div class="flex size-[52px] items-center justify-center rounded-full bg-[#EAF3ED]">
+        <section class="mx-auto flex max-w-[520px] flex-col items-center justify-center rounded-[16px] border border-border-organic bg-surface px-[24px] py-[56px] text-center shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+            <div class="flex size-[52px] items-center justify-center rounded-full bg-soft-sage">
                 <img src="{{ asset('images/icons/logo-leaf.svg') }}" alt="" class="h-[26px] w-[26px]">
             </div>
-            <h2 class="mt-[16px] text-[16px] leading-[22px] font-semibold text-[#1C241E]">
+            <h2 class="mt-[16px] text-[16px] leading-[22px] font-semibold text-ink">
                 Belum ada pesanan aktif
             </h2>
-            <p class="mt-[6px] max-w-xs text-[14px] leading-[20px] text-[#5C6860]">
+            <p class="mt-[6px] max-w-xs text-[14px] leading-[20px] text-muted">
                 Pilih bahan baku segar berlebih di katalog untuk mendapatkan kode pengambilan unik.
             </p>
             <a href="{{ route('catalog.index') }}"
-               class="mt-[20px] inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[24px] text-[14px] font-semibold text-white transition hover:bg-[#16442B]">
+               class="mt-[20px] inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-primary px-[24px] text-[14px] font-semibold text-white transition hover:bg-primary-hover">
                 Mulai Belanja
             </a>
         </section>
@@ -88,14 +88,14 @@
                     $remainingMinutes = max(0, (int) ceil(\Illuminate\Support\Carbon::now()->diffInSeconds(\Illuminate\Support\Carbon::parse($expiresIso), false) / 60));
                 @endphp
 
-                <article class="flex flex-col gap-[16px] rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)] {{ $activeCount === 1 ? 'lg:col-span-7' : '' }}">
+                <article class="flex flex-col gap-[16px] rounded-[16px] border border-border-organic bg-surface p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)] {{ $activeCount === 1 ? 'lg:col-span-7' : '' }}">
                     <div class="flex flex-wrap items-center gap-[8px]">
-                        <span class="inline-flex items-center rounded-full bg-[#FEF5E7] px-[12px] py-[4px] text-[12px] leading-[16px] font-semibold text-[#945B09]">
+                        <span class="inline-flex items-center rounded-full bg-warning-bg px-[12px] py-[4px] text-[12px] leading-[16px] font-semibold text-warning-text">
                             Menunggu Diambil
                         </span>
 
                         @if ($isExtended)
-                            <span class="inline-flex items-center rounded-full bg-[#EAF3ED] px-[12px] py-[4px] text-[12px] leading-[16px] font-semibold text-[#1F5E3B]">
+                            <span class="inline-flex items-center rounded-full bg-soft-sage px-[12px] py-[4px] text-[12px] leading-[16px] font-semibold text-primary">
                                 Diperpanjang (+45 mnt)
                             </span>
                         @endif
@@ -113,24 +113,24 @@
                         </span>
                     </div>
 
-                    <section class="flex flex-col items-center gap-[12px] rounded-[16px] border-2 border-dashed border-[#1F5E3B] bg-[#EAF3ED] p-[18px]">
-                        <p class="font-mono text-[28px] leading-[34px] font-bold tracking-[2px] text-[#1F5E3B] tabular-nums">
+                    <section class="flex flex-col items-center gap-[12px] rounded-[16px] border-2 border-dashed border-primary bg-soft-sage p-[18px]">
+                        <p class="font-mono text-[28px] leading-[34px] font-bold tracking-[2px] text-primary tabular-nums">
                             {{ $orderCode }}
                         </p>
                         <button type="button"
                                 data-copy-code="{{ $orderCode }}"
-                                class="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-[6px] rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-[18px] text-[14px] leading-[18px] font-semibold text-[#1C241E] transition hover:border-[#1F5E3B]/40">
+                                class="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-[6px] rounded-[12px] border border-border-organic bg-surface px-[18px] text-[14px] leading-[18px] font-semibold text-ink transition hover:border-primary/40">
                             <img src="{{ asset('images/icons/copy.svg') }}" alt="" class="h-[18px] w-[18px]">
                             <span>Salin Kode</span>
                         </button>
-                        <p class="max-w-[260px] text-center text-[14px] leading-[20px] text-[#1F5E3B]">
+                        <p class="max-w-[260px] text-center text-[14px] leading-[20px] text-primary">
                             Sebutkan kode unik ini ke penjual saat di lapak.
                         </p>
                     </section>
 
                     <div class="flex flex-col gap-[6px]">
                         @if ($isExtended)
-                            <div class="flex min-h-[48px] w-full items-center justify-center gap-[8px] rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] px-[16px] text-[14px] font-semibold text-[#5C6860]">
+                            <div class="flex min-h-[48px] w-full items-center justify-center gap-[8px] rounded-[12px] border border-border-organic bg-canvas px-[16px] text-[14px] font-semibold text-muted">
                                 <img src="{{ asset('images/icons/clock-extend.svg') }}" alt="" class="h-[20px] w-[20px] opacity-60">
                                 <span>Perpanjangan +45 menit sudah digunakan (maks. 1×)</span>
                             </div>
@@ -141,33 +141,33 @@
                                 <button type="submit"
                                         id="extend-btn-{{ $orderId }}"
                                         {{ $canExtend ? '' : 'disabled' }}
-                                        class="flex min-h-[48px] w-full items-center justify-center gap-[8px] rounded-[12px] border px-[16px] text-[14px] leading-[18px] font-semibold transition {{ $canExtend ? 'cursor-pointer border-[#F3D9B1] bg-[#FEF5E7] text-[#945B09] hover:bg-[#FDEBD0]' : 'cursor-not-allowed border-[#E8E6DF] bg-[#FAF9F5] text-[#5C6860] opacity-75' }}">
+                                        class="flex min-h-[48px] w-full items-center justify-center gap-[8px] rounded-[12px] border px-[16px] text-[14px] leading-[18px] font-semibold transition {{ $canExtend ? 'cursor-pointer border-[#F3D9B1] bg-warning-bg text-warning-text hover:bg-[#FDEBD0]' : 'cursor-not-allowed border-border-organic bg-canvas text-muted opacity-75' }}">
                                     <img src="{{ asset('images/icons/clock-extend.svg') }}" alt="" class="h-[20px] w-[20px] shrink-0">
                                     <span>{{ $canExtend ? 'Masih di Jalan (+45 mnt)' : 'Aktif otomatis saat sisa waktu ≤ 15 menit' }}</span>
                                 </button>
                             </form>
-                            <p class="text-center text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#5C6860]">
+                            <p class="text-center text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-muted">
                                 Bisa diklik 1 kali jika masih di jalan (maks. jam tutup sesi)
                             </p>
                         @endif
                     </div>
 
-                    <dl class="flex flex-col gap-[8px] border-t border-[#E8E6DF] pt-[13px] text-[14px] leading-[20px]">
+                    <dl class="flex flex-col gap-[8px] border-t border-border-organic pt-[13px] text-[14px] leading-[20px]">
                         <div class="flex items-start justify-between gap-[12px]">
-                            <dt class="shrink-0 text-[#5C6860]">Item</dt>
-                            <dd class="text-right font-medium text-[#1C241E]">{{ $itemSummary }}</dd>
+                            <dt class="shrink-0 text-muted">Item</dt>
+                            <dd class="text-right font-medium text-ink">{{ $itemSummary }}</dd>
                         </div>
                         <div class="flex items-start justify-between gap-[12px]">
-                            <dt class="shrink-0 text-[#5C6860]">Sesi Tersedia</dt>
-                            <dd class="text-right text-[#1C241E] tabular-nums">{{ $sessionWindow }}</dd>
+                            <dt class="shrink-0 text-muted">Sesi Tersedia</dt>
+                            <dd class="text-right text-ink tabular-nums">{{ $sessionWindow }}</dd>
                         </div>
                         <div class="flex items-start justify-between gap-[12px]">
-                            <dt class="shrink-0 text-[#5C6860]">Lokasi</dt>
-                            <dd class="text-right text-[#1C241E]">{{ $storeName }} · {{ $storeAddress }}</dd>
+                            <dt class="shrink-0 text-muted">Lokasi</dt>
+                            <dd class="text-right text-ink">{{ $storeName }} · {{ $storeAddress }}</dd>
                         </div>
                         <div class="flex items-start justify-between gap-[12px]">
-                            <dt class="shrink-0 text-[#5C6860]">Bayar di Tempat</dt>
-                            <dd class="text-right text-[16px] leading-[22px] font-semibold text-[#1F5E3B] tabular-nums">
+                            <dt class="shrink-0 text-muted">Bayar di Tempat</dt>
+                            <dd class="text-right text-[16px] leading-[22px] font-semibold text-primary tabular-nums">
                                 Rp {{ number_format($totalPrice, 0, ',', '.') }} (Tunai/QRIS)
                             </dd>
                         </div>
@@ -178,7 +178,7 @@
                             <a href="{{ $storeMapsUrl ?: '#' }}"
                                target="_blank"
                                rel="noopener noreferrer"
-                               class="flex min-h-[48px] items-center justify-center gap-[6px] rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-[12px] text-[14px] leading-[18px] font-semibold text-[#1C241E] transition hover:border-[#1F5E3B]/40">
+                               class="flex min-h-[48px] items-center justify-center gap-[6px] rounded-[12px] border border-border-organic bg-surface px-[12px] text-[14px] leading-[18px] font-semibold text-ink transition hover:border-primary/40">
                                 <img src="{{ asset('images/icons/map-fold.svg') }}" alt="" class="h-[18px] w-[18px] shrink-0">
                                 <span>Buka Maps</span>
                             </a>
@@ -186,7 +186,7 @@
                             <a href="https://wa.me/{{ $storePhone }}?text={{ $waMessage }}"
                                target="_blank"
                                rel="noopener noreferrer"
-                               class="flex min-h-[48px] items-center justify-center gap-[6px] rounded-[12px] border border-[#1F5E3B] bg-[#FFFFFF] px-[12px] text-[14px] leading-[18px] font-semibold text-[#1F5E3B] transition hover:bg-[#EAF3ED]">
+                               class="flex min-h-[48px] items-center justify-center gap-[6px] rounded-[12px] border border-primary bg-surface px-[12px] text-[14px] leading-[18px] font-semibold text-primary transition hover:bg-soft-sage">
                                 <img src="{{ asset('images/icons/chat-wa.svg') }}" alt="" class="h-[18px] w-[18px] shrink-0">
                                 <span>Chat WA Penjual</span>
                             </a>
@@ -198,7 +198,7 @@
                             @csrf
                             @method('PATCH')
                             <button type="submit"
-                                    class="flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-[12px] text-[14px] leading-[18px] font-semibold text-[#B42318] transition hover:bg-[#FEECEB]">
+                                    class="flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-[12px] text-[14px] leading-[18px] font-semibold text-danger-text transition hover:bg-danger-bg">
                                 Batalkan Pesanan
                             </button>
                         </form>
@@ -208,37 +208,37 @@
 
             @if ($activeCount === 1)
                 <aside class="hidden flex-col gap-[16px] lg:col-span-5 lg:flex">
-                    <section class="flex flex-col gap-[16px] rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-[20px] shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
-                        <h2 class="text-[16px] leading-[22px] font-bold text-[#1C241E]">
+                    <section class="flex flex-col gap-[16px] rounded-[16px] border border-border-organic bg-surface p-[20px] shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+                        <h2 class="text-[16px] leading-[22px] font-bold text-ink">
                             Cara Ambil di Lapak
                         </h2>
 
                         <ol class="flex flex-col gap-[14px]">
                             <li class="flex items-start gap-[12px]">
-                                <span class="flex size-[28px] shrink-0 items-center justify-center rounded-full bg-[#EAF3ED] text-[13px] font-bold text-[#1F5E3B] tabular-nums">1</span>
+                                <span class="flex size-[28px] shrink-0 items-center justify-center rounded-full bg-soft-sage text-[13px] font-bold text-primary tabular-nums">1</span>
                                 <div>
-                                    <p class="text-[14px] leading-[20px] font-semibold text-[#1C241E]">Datang sebelum batas waktu</p>
-                                    <p class="mt-[2px] text-[13px] leading-[18px] text-[#5C6860]">Stok dikunci 60 menit. Bila masih di jalan saat sisa ≤ 15 menit, gunakan tombol +45 mnt (maks. 1×).</p>
+                                    <p class="text-[14px] leading-[20px] font-semibold text-ink">Datang sebelum batas waktu</p>
+                                    <p class="mt-[2px] text-[13px] leading-[18px] text-muted">Stok dikunci 60 menit. Bila masih di jalan saat sisa ≤ 15 menit, gunakan tombol +45 mnt (maks. 1×).</p>
                                 </div>
                             </li>
                             <li class="flex items-start gap-[12px]">
-                                <span class="flex size-[28px] shrink-0 items-center justify-center rounded-full bg-[#EAF3ED] text-[13px] font-bold text-[#1F5E3B] tabular-nums">2</span>
+                                <span class="flex size-[28px] shrink-0 items-center justify-center rounded-full bg-soft-sage text-[13px] font-bold text-primary tabular-nums">2</span>
                                 <div>
-                                    <p class="text-[14px] leading-[20px] font-semibold text-[#1C241E]">Sebutkan kode <span class="font-mono">PL-XXXX</span></p>
-                                    <p class="mt-[2px] text-[13px] leading-[18px] text-[#5C6860]">Tunjukkan atau sebutkan kode unik pesanan ke penjual agar pesanan diverifikasi.</p>
+                                    <p class="text-[14px] leading-[20px] font-semibold text-ink">Sebutkan kode <span class="font-mono">PL-XXXX</span></p>
+                                    <p class="mt-[2px] text-[13px] leading-[18px] text-muted">Tunjukkan atau sebutkan kode unik pesanan ke penjual agar pesanan diverifikasi.</p>
                                 </div>
                             </li>
                             <li class="flex items-start gap-[12px]">
-                                <span class="flex size-[28px] shrink-0 items-center justify-center rounded-full bg-[#EAF3ED] text-[13px] font-bold text-[#1F5E3B] tabular-nums">3</span>
+                                <span class="flex size-[28px] shrink-0 items-center justify-center rounded-full bg-soft-sage text-[13px] font-bold text-primary tabular-nums">3</span>
                                 <div>
-                                    <p class="text-[14px] leading-[20px] font-semibold text-[#1C241E]">Bayar langsung di lapak</p>
-                                    <p class="mt-[2px] text-[13px] leading-[18px] text-[#5C6860]">Pembayaran dilakukan langsung di tempat menggunakan Tunai atau QRIS lapak.</p>
+                                    <p class="text-[14px] leading-[20px] font-semibold text-ink">Bayar langsung di lapak</p>
+                                    <p class="mt-[2px] text-[13px] leading-[18px] text-muted">Pembayaran dilakukan langsung di tempat menggunakan Tunai atau QRIS lapak.</p>
                                 </div>
                             </li>
                         </ol>
                     </section>
 
-                    <div class="rounded-[16px] border border-[#1F5E3B]/15 bg-[#EAF3ED] p-[16px] text-[13px] leading-[19px] text-[#1F5E3B]">
+                    <div class="rounded-[16px] border border-primary/15 bg-soft-sage p-[16px] text-[13px] leading-[19px] text-primary">
                         Kamu dapat memiliki hingga <strong class="font-semibold">5 pesanan aktif</strong> sekaligus. Pesanan yang melewati batas waktu akan dibatalkan otomatis dan stok kembali ke lapak.
                     </div>
                 </aside>
@@ -314,8 +314,8 @@
 
                 if (extendBtn && !isExtended && diffSec <= 900 && beforeSessionEnd) {
                     extendBtn.disabled = false;
-                    extendBtn.classList.remove('cursor-not-allowed', 'border-[#E8E6DF]', 'bg-[#FAF9F5]', 'text-[#5C6860]', 'opacity-75');
-                    extendBtn.classList.add('cursor-pointer', 'border-[#F3D9B1]', 'bg-[#FEF5E7]', 'text-[#945B09]', 'hover:bg-[#FDEBD0]');
+                    extendBtn.classList.remove('cursor-not-allowed', 'border-border-organic', 'bg-canvas', 'text-muted', 'opacity-75');
+                    extendBtn.classList.add('cursor-pointer', 'border-[#F3D9B1]', 'bg-warning-bg', 'text-warning-text', 'hover:bg-[#FDEBD0]');
                     const span = extendBtn.querySelector('span');
                     if (span) span.textContent = 'Masih di Jalan (+45 mnt)';
                 }

@@ -165,7 +165,7 @@ class SellerWebController extends Controller
     public function verify(Request $request): View
     {
         $store = $this->requireSellerStore($request);
-        $this->orderService->expireOverdueOrders();
+        $this->orderService->expireOverdueOrders(storeId: $store->id);
 
         $pendingCollection = Order::with(['buyer', 'items'])
             ->where('store_id', $store->id)
@@ -180,12 +180,7 @@ class SellerWebController extends Controller
         $lookupError = null;
         $lookupErrorMeta = null;
 
-        if ($code === '') {
-            if (count($pendingOrders) > 0) {
-                $order = $pendingOrders[0];
-                $code = $order->order_code;
-            }
-        } else {
+        if ($code !== '') {
             try {
                 $found = $this->orderService->checkOrderByCode($store, $code);
                 $order = $this->formatPendingOrder($found);
@@ -305,7 +300,7 @@ class SellerWebController extends Controller
 
         return view('seller.orders-history', [
             'store' => $this->formatStore($store),
-            'period' => $period === 'all' ? 'month' : $period,
+            'period' => $period,
             'statusFilter' => $statusFilter,
             'searchQuery' => $searchQuery,
             'summary' => (object) $result['summary'],

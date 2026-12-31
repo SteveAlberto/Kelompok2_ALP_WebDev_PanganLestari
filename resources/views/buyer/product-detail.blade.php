@@ -54,6 +54,7 @@
         'discount_price' => $pdiscount,
         'max_stock' => $pstock,
         'photo_url' => $primaryPhoto,
+        'pickup_start' => $pstartRaw,
         'pickup_deadline' => $pdeadlineRaw,
         'store_id' => (int) $storeId,
         'store_name' => $storeName,
@@ -66,40 +67,40 @@
     :active-order-count="$activeOrderCount ?? 0"
 />
 
-<header class="sticky top-0 z-20 border-b border-[#E8E6DF] bg-[#FAF9F5] px-[16px] pt-[8px] pb-[9px] lg:hidden">
+<header class="sticky top-0 z-20 border-b border-border-organic bg-canvas px-[16px] pt-[8px] pb-[9px] lg:hidden">
     <div class="mx-auto flex min-h-[48px] max-w-[768px] items-center gap-[8px]">
         <a href="{{ route('catalog.index') }}"
            aria-label="Kembali ke katalog"
-           class="-ml-[8px] flex size-[48px] shrink-0 items-center justify-center rounded-[12px] transition hover:bg-[#E8E6DF]/50">
+           class="-ml-[8px] flex size-[48px] shrink-0 items-center justify-center rounded-[12px] transition hover:bg-border-organic/50">
             <img src="{{ asset('images/icons/arrow-left.svg') }}" alt="" class="h-[24px] w-[24px]">
         </a>
-        <h1 class="text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-[#1C241E]">
+        <h1 class="text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-ink">
             Detail Bahan
         </h1>
     </div>
 </header>
 
 <main class="mx-auto w-full max-w-[768px] px-[16px] pt-[16px] pb-[150px] lg:max-w-[1040px] lg:px-[24px] lg:pt-[24px] lg:pb-[104px]">
-    <nav aria-label="Breadcrumb" class="mb-[16px] hidden items-center gap-[8px] text-[13px] font-medium text-[#5C6860] lg:flex">
-        <a href="{{ route('catalog.index') }}" class="hover:text-[#1F5E3B]">Katalog Belanja</a>
+    <nav aria-label="Breadcrumb" class="mb-[16px] hidden items-center gap-[8px] text-[13px] font-medium text-muted lg:flex">
+        <a href="{{ route('catalog.index') }}" class="hover:text-primary">Katalog Belanja</a>
         <span>/</span>
-        <span class="text-[#1C241E]">{{ $pname }}</span>
+        <span class="text-ink">{{ $pname }}</span>
     </nav>
 
     <div class="flex flex-col gap-[16px] lg:grid lg:grid-cols-12 lg:items-start lg:gap-[24px]">
         <div class="flex flex-col gap-[16px] lg:col-span-7">
             <section aria-label="Foto bahan"
-                     class="overflow-hidden rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] shadow-[0_2px_8px_rgba(28,36,30,0.04)]">
-                <div class="relative aspect-[4/3] w-full overflow-hidden bg-[#FAF9F5]">
+                     class="overflow-hidden rounded-[16px] border border-border-organic bg-surface shadow-[0_2px_8px_rgba(28,36,30,0.04)]">
+                <div class="relative aspect-[4/3] w-full overflow-hidden bg-canvas">
                     <img id="detail-main-photo"
                          src="{{ $primaryPhoto }}"
                          alt="{{ $pname }} {{ $punit }}"
                          class="h-full w-full object-cover">
 
-                    <div class="pointer-events-none absolute inset-x-0 top-0 h-[64px] bg-gradient-to-b from-[#1C241E]/50 to-transparent"></div>
-                    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-[64px] bg-gradient-to-t from-[#1C241E]/50 to-transparent"></div>
+                    <div class="pointer-events-none absolute inset-x-0 top-0 h-[64px] bg-gradient-to-b from-ink/50 to-transparent"></div>
+                    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-[64px] bg-gradient-to-t from-ink/50 to-transparent"></div>
 
-                    <span class="absolute top-[12px] left-[12px] rounded-full bg-[#D95D24] px-[12px] py-[4px] text-[14px] leading-[18px] font-semibold text-white shadow-sm tabular-nums">
+                    <span class="absolute top-[12px] left-[12px] rounded-full bg-discount px-[12px] py-[4px] text-[14px] leading-[18px] font-semibold text-white shadow-sm tabular-nums">
                         -{{ $ppercent }}%
                     </span>
 
@@ -107,7 +108,7 @@
                         <button type="button"
                                 id="detail-photo-toggle"
                                 data-photos='@json($photoUrls)'
-                                class="absolute right-[12px] bottom-[12px] flex min-h-[36px] cursor-pointer items-center gap-[6px] rounded-full bg-[#1C241E]/90 px-[12px] py-[8px] text-[12px] leading-[16px] font-semibold text-white transition hover:bg-[#1C241E] tabular-nums">
+                                class="absolute right-[12px] bottom-[12px] flex min-h-[36px] cursor-pointer items-center gap-[6px] rounded-full bg-ink/90 px-[12px] py-[8px] text-[12px] leading-[16px] font-semibold text-white transition hover:bg-ink tabular-nums">
                             <img src="{{ asset('images/icons/camera.svg') }}" alt="" class="h-[16px] w-[16px]">
                             <span id="detail-photo-counter">1/{{ count($photoUrls) }} Foto</span>
                         </button>
@@ -115,14 +116,14 @@
                 </div>
             </section>
 
-            <article class="flex flex-col gap-[12px] rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+            <article class="flex flex-col gap-[12px] rounded-[16px] border border-border-organic bg-surface p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
                 <header class="flex items-center gap-[8px]">
                     <img src="{{ asset('images/icons/condition-check.svg') }}" alt="" class="h-[20px] w-[20px] shrink-0">
-                    <h2 class="text-[16px] leading-[22px] font-semibold text-[#1C241E]">
+                    <h2 class="text-[16px] leading-[22px] font-semibold text-ink">
                         Kondisi Bahan &amp; Saran Pakai
                     </h2>
                 </header>
-                <div class="flex flex-col gap-[8px] text-[14px] leading-[20px] text-[#1C241E]">
+                <div class="flex flex-col gap-[8px] text-[14px] leading-[20px] text-ink">
                     <p>
                         <strong class="font-semibold">Kondisi:</strong>
                         {{ $pcondition }}
@@ -140,52 +141,52 @@
         <div class="flex flex-col gap-[16px] lg:col-span-5">
             <section class="flex flex-col gap-[8px]">
                 <div class="flex items-start justify-between gap-[12px]">
-                    <h1 class="text-[20px] leading-[28px] font-bold tracking-[-0.2px] text-[#1C241E] lg:text-[24px] lg:leading-[32px]">
+                    <h1 class="text-[20px] leading-[28px] font-bold tracking-[-0.2px] text-ink lg:text-[24px] lg:leading-[32px]">
                         {{ $pname }} · {{ $punit }}
                     </h1>
-                    <span class="shrink-0 rounded-full bg-[#EAF3ED] px-[12px] py-[4px] text-[12px] leading-[16px] font-semibold text-[#1F5E3B] tabular-nums">
+                    <span class="shrink-0 rounded-full bg-soft-sage px-[12px] py-[4px] text-[12px] leading-[16px] font-semibold text-primary tabular-nums">
                         Sisa {{ $pstock }} {{ $pstockLabel }}
                     </span>
                 </div>
 
                 <div class="flex items-baseline gap-[12px]">
-                    <span class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-[#1F5E3B] tabular-nums">
+                    <span class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-primary tabular-nums">
                         Rp {{ number_format($pdiscount, 0, ',', '.') }}
                     </span>
-                    <span class="text-[16px] leading-[24px] text-[#5C6860] line-through tabular-nums">
+                    <span class="text-[16px] leading-[24px] text-muted line-through tabular-nums">
                         Rp {{ number_format($poriginal, 0, ',', '.') }}
                     </span>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-[8px]">
-                    <span class="inline-flex items-center gap-[6px] rounded-full bg-[#EAF3ED] px-[12px] py-[4px] text-[12px] leading-[16px] font-semibold text-[#1F5E3B] tabular-nums">
+                    <span class="inline-flex items-center gap-[6px] rounded-full bg-soft-sage px-[12px] py-[4px] text-[12px] leading-[16px] font-semibold text-primary tabular-nums">
                         <img src="{{ asset('images/icons/clock-green.svg') }}" alt="" class="h-[16px] w-[16px]">
                         Sesi Tersedia: {{ $pstart }}–{{ $pdeadline }} WITA
                     </span>
 
                     @foreach ($pcategories as $cat)
-                        <span class="inline-flex rounded-full border border-[#E8E6DF] bg-[#FFFFFF] px-[10px] py-[4px] text-[12px] leading-[16px] font-semibold text-[#5C6860]">
+                        <span class="inline-flex rounded-full border border-border-organic bg-surface px-[10px] py-[4px] text-[12px] leading-[16px] font-semibold text-muted">
                             {{ data_get($cat, 'name') }}
                         </span>
                     @endforeach
                 </div>
             </section>
 
-            <article class="flex flex-col gap-[12px] rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+            <article class="flex flex-col gap-[12px] rounded-[16px] border border-border-organic bg-surface p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
                 <div class="flex items-start justify-between gap-[12px]">
                     <div class="flex min-w-0 flex-col gap-[6px]">
-                        <h2 class="text-[16px] leading-[22px] font-semibold text-[#1C241E]">
+                        <h2 class="text-[16px] leading-[22px] font-semibold text-ink">
                             {{ $storeName }}
                         </h2>
                         <a href="{{ url('/toko/' . $storeId . '/ulasan') }}"
-                           class="inline-flex w-fit items-center gap-[4px] rounded-full border border-[#E2E6E3] bg-[#F5F7F5] px-[12px] py-[4px] text-[12px] leading-[16px] font-semibold transition hover:border-[#1F5E3B]/40">
-                            <span class="text-[#F59E0B]">★</span>
-                            <span class="text-[#1C241E] tabular-nums">{{ $storeRating }}</span>
-                            <span class="text-[#5C6860] tabular-nums">({{ $storeRatingCount }} ulasan)</span>
-                            <span class="text-[#5C6860]">·</span>
-                            <span class="text-[#1F5E3B]">Lihat ulasan ›</span>
+                           class="inline-flex w-fit items-center gap-[4px] rounded-full border border-[#E2E6E3] bg-[#F5F7F5] px-[12px] py-[4px] text-[12px] leading-[16px] font-semibold transition hover:border-primary/40">
+                            <span class="text-star">★</span>
+                            <span class="text-ink tabular-nums">{{ $storeRating }}</span>
+                            <span class="text-muted tabular-nums">({{ $storeRatingCount }} ulasan)</span>
+                            <span class="text-muted">·</span>
+                            <span class="text-primary">Lihat ulasan ›</span>
                         </a>
-                        <p class="text-[14px] leading-[20px] text-[#5C6860]">
+                        <p class="text-[14px] leading-[20px] text-muted">
                             {{ $storeAddress }} · {{ $storeDistrict }}
                         </p>
                     </div>
@@ -194,49 +195,49 @@
                         <a href="{{ $storeMapsUrl }}"
                            target="_blank"
                            rel="noopener noreferrer"
-                           class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-[4px] rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-[13px] text-[14px] font-semibold text-[#1C241E] transition hover:border-[#1F5E3B]/40">
+                           class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-[4px] rounded-[12px] border border-border-organic bg-surface px-[13px] text-[14px] font-semibold text-ink transition hover:border-primary/40">
                             <img src="{{ asset('images/icons/map-pin.svg') }}" alt="" class="h-[18px] w-[18px]">
                             Peta
                         </a>
                     @endif
                 </div>
 
-                <div class="flex items-center gap-[6px] border-t border-[#E8E6DF] pt-[9px] text-[14px] leading-[20px] text-[#1C241E] tabular-nums">
+                <div class="flex items-center gap-[6px] border-t border-border-organic pt-[9px] text-[14px] leading-[20px] text-ink tabular-nums">
                     <img src="{{ asset('images/icons/clock-dark.svg') }}" alt="" class="h-[18px] w-[18px] shrink-0">
                     <span>Buka {{ str_replace(':', '.', $storeHours) }}</span>
                 </div>
             </article>
 
-            <aside class="flex items-start gap-[10px] rounded-[16px] border border-[#F3D9B1] bg-[#FEF5E7] p-[17px]">
+            <aside class="flex items-start gap-[10px] rounded-[16px] border border-[#F3D9B1] bg-warning-bg p-[17px]">
                 <img src="{{ asset('images/icons/timer-amber.svg') }}" alt="" class="mt-[2px] h-[20px] w-[20px] shrink-0">
-                <p class="text-[14px] leading-[20px] text-[#945B09]">
+                <p class="text-[14px] leading-[20px] text-warning-text">
                     Wajib diambil maks. 60 menit setelah pesan (stok dilepas otomatis jika lewat). Bayar di lapak saat ambil (Tunai/QRIS).
                 </p>
             </aside>
 
-            <section class="hidden flex-col gap-[12px] rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)] lg:flex">
+            <section class="hidden flex-col gap-[12px] rounded-[16px] border border-border-organic bg-surface p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)] lg:flex">
                 <div class="flex items-center justify-between gap-[12px]">
-                    <div class="flex items-center overflow-hidden rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5]">
+                    <div class="flex items-center overflow-hidden rounded-[12px] border border-border-organic bg-canvas">
                         <button type="button"
                                 data-qty-step="-1"
                                 aria-label="Kurangi jumlah"
-                                class="flex size-[48px] cursor-pointer items-center justify-center text-[18px] font-bold text-[#1C241E] transition hover:bg-[#E8E6DF]/50">
+                                class="flex size-[48px] cursor-pointer items-center justify-center text-[18px] font-bold text-ink transition hover:bg-border-organic/50">
                             −
                         </button>
-                        <span class="detail-qty-display min-w-[68px] text-center text-[15px] font-semibold text-[#1C241E] tabular-nums">
+                        <span class="detail-qty-display min-w-[68px] text-center text-[15px] font-semibold text-ink tabular-nums">
                             1 {{ $pstockLabel }}
                         </span>
                         <button type="button"
                                 data-qty-step="1"
                                 aria-label="Tambah jumlah"
-                                class="flex size-[48px] cursor-pointer items-center justify-center text-[18px] font-bold text-[#1C241E] transition hover:bg-[#E8E6DF]/50">
+                                class="flex size-[48px] cursor-pointer items-center justify-center text-[18px] font-bold text-ink transition hover:bg-border-organic/50">
                             +
                         </button>
                     </div>
 
                     <div class="text-right">
-                        <p class="text-[12px] leading-[16px] font-semibold text-[#5C6860]">Bayar di Lapak</p>
-                        <p class="detail-total-display text-[18px] leading-[24px] font-bold text-[#1F5E3B] tabular-nums">
+                        <p class="text-[12px] leading-[16px] font-semibold text-muted">Bayar di Lapak</p>
+                        <p class="detail-total-display text-[18px] leading-[24px] font-bold text-primary tabular-nums">
                             Rp {{ number_format($pdiscount, 0, ',', '.') }}
                         </p>
                     </div>
@@ -246,13 +247,13 @@
                     <button type="button"
                             data-detail-add
                             data-product='@json($detailCartPayload)'
-                            class="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[16px] text-[15px] leading-[20px] font-semibold text-white transition hover:bg-[#16442B]">
+                            class="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-primary px-[16px] text-[15px] leading-[20px] font-semibold text-white transition hover:bg-primary-hover">
                         Tambah ke Keranjang
                     </button>
                 @else
                     <button type="button"
                             disabled
-                            class="flex min-h-[48px] w-full cursor-not-allowed items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] px-[16px] text-[15px] leading-[20px] font-semibold text-[#5C6860]">
+                            class="flex min-h-[48px] w-full cursor-not-allowed items-center justify-center rounded-[12px] border border-border-organic bg-canvas px-[16px] text-[15px] leading-[20px] font-semibold text-muted">
                         Stok Habis
                     </button>
                 @endif
@@ -263,30 +264,30 @@
 
 <x-buyer.cart-modal :catalog-url="route('catalog.index')" />
 
-<footer class="fixed inset-x-0 bottom-0 z-30 border-t border-[#E8E6DF] bg-[#FFFFFF] px-[16px] pt-[12px] pb-[14px] shadow-[0_-4px_8px_rgba(28,36,30,0.06)] lg:hidden">
+<footer class="fixed inset-x-0 bottom-0 z-30 border-t border-border-organic bg-surface px-[16px] pt-[12px] pb-[14px] shadow-[0_-4px_8px_rgba(28,36,30,0.06)] lg:hidden">
     <div class="mx-auto flex max-w-[768px] flex-col gap-[8px]">
         <div class="flex items-center justify-between gap-[12px]">
-            <div class="flex items-center overflow-hidden rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5]">
+            <div class="flex items-center overflow-hidden rounded-[12px] border border-border-organic bg-canvas">
                 <button type="button"
                         data-qty-step="-1"
                         aria-label="Kurangi jumlah"
-                        class="flex size-[48px] cursor-pointer items-center justify-center text-[18px] font-bold text-[#1C241E]">
+                        class="flex size-[48px] cursor-pointer items-center justify-center text-[18px] font-bold text-ink">
                     −
                 </button>
-                <span class="detail-qty-display min-w-[64px] text-center text-[15px] font-semibold text-[#1C241E] tabular-nums">
+                <span class="detail-qty-display min-w-[64px] text-center text-[15px] font-semibold text-ink tabular-nums">
                     1 {{ $pstockLabel }}
                 </span>
                 <button type="button"
                         data-qty-step="1"
                         aria-label="Tambah jumlah"
-                        class="flex size-[48px] cursor-pointer items-center justify-center text-[18px] font-bold text-[#1C241E]">
+                        class="flex size-[48px] cursor-pointer items-center justify-center text-[18px] font-bold text-ink">
                     +
                 </button>
             </div>
 
             <div class="text-right">
-                <p class="text-[12px] leading-[16px] font-semibold text-[#5C6860]">Bayar di Lapak</p>
-                <p class="detail-total-display text-[18px] leading-[24px] font-bold text-[#1F5E3B] tabular-nums">
+                <p class="text-[12px] leading-[16px] font-semibold text-muted">Bayar di Lapak</p>
+                <p class="detail-total-display text-[18px] leading-[24px] font-bold text-primary tabular-nums">
                     Rp {{ number_format($pdiscount, 0, ',', '.') }}
                 </p>
             </div>
@@ -296,13 +297,13 @@
             <button type="button"
                     data-detail-add
                     data-product='@json($detailCartPayload)'
-                    class="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[16px] text-[15px] leading-[20px] font-semibold text-white transition hover:bg-[#16442B]">
+                    class="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-primary px-[16px] text-[15px] leading-[20px] font-semibold text-white transition hover:bg-primary-hover">
                 Tambah ke Keranjang
             </button>
         @else
             <button type="button"
                     disabled
-                    class="flex min-h-[48px] w-full cursor-not-allowed items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] px-[16px] text-[15px] leading-[20px] font-semibold text-[#5C6860]">
+                    class="flex min-h-[48px] w-full cursor-not-allowed items-center justify-center rounded-[12px] border border-border-organic bg-canvas px-[16px] text-[15px] leading-[20px] font-semibold text-muted">
                 Stok Habis
             </button>
         @endif

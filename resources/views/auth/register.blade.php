@@ -13,26 +13,26 @@
 <main class="mx-auto flex min-h-screen w-full max-w-[448px] flex-col items-start justify-center gap-[16px] px-[16px] py-[39px]">
     <header class="flex w-full flex-col items-center gap-[8px]">
         <div class="flex items-center gap-[8px]">
-            <div class="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-[#EAF3ED]">
+            <div class="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-soft-sage">
                 <img src="{{ asset('images/icons/logo-leaf.svg') }}" alt="Logo PanganLestari" class="h-[26px] w-[26px]">
             </div>
-            <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.6px] text-[#1C241E]">
+            <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.6px] text-ink">
                 PanganLestari
             </h1>
         </div>
-        <p class="max-w-[300px] text-center text-[14px] leading-[20px] font-normal text-[#5C6860]">
+        <p class="max-w-[300px] text-center text-[14px] leading-[20px] font-normal text-muted">
             Selamatkan bahan baku segar, hemat belanja harian.
         </p>
     </header>
 
-    <section class="flex w-full flex-col gap-[16px] rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
-        <nav aria-label="Pilih masuk atau daftar" class="grid w-full grid-cols-2 gap-[4px] rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] p-[5px]">
+    <section class="flex w-full flex-col gap-[16px] rounded-[16px] border border-border-organic bg-surface p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+        <nav aria-label="Pilih masuk atau daftar" class="grid w-full grid-cols-2 gap-[4px] rounded-[12px] border border-border-organic bg-canvas p-[5px]">
             <a href="{{ route('login') }}"
-               class="flex min-h-[48px] items-center justify-center rounded-[8px] px-4 text-center text-[14px] leading-[18px] font-semibold text-[#5C6860] transition hover:text-[#1C241E]">
+               class="flex min-h-[48px] items-center justify-center rounded-[8px] px-4 text-center text-[14px] leading-[18px] font-semibold text-muted transition hover:text-ink">
                 Masuk
             </a>
             <span aria-current="page"
-                  class="flex min-h-[48px] items-center justify-center rounded-[8px] bg-[#1F5E3B] px-4 text-center text-[14px] leading-[18px] font-semibold text-white">
+                  class="flex min-h-[48px] items-center justify-center rounded-[8px] bg-primary px-4 text-center text-[14px] leading-[18px] font-semibold text-white">
                 Daftar
             </span>
         </nav>
@@ -42,7 +42,7 @@
             <input type="hidden" name="role" id="role-input" value="{{ $selectedRole }}">
 
             <div class="flex w-full flex-col gap-[4px]">
-                <span class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
+                <span class="text-[14px] leading-[18px] font-semibold text-ink">
                     Daftar sebagai
                 </span>
                 <div class="grid w-full grid-cols-2 gap-[8px]" role="radiogroup" aria-label="Pilih peran akun">
@@ -50,30 +50,30 @@
                             data-role="buyer"
                             role="radio"
                             aria-checked="{{ $selectedRole === 'buyer' ? 'true' : 'false' }}"
-                            class="role-card flex flex-col items-start gap-[4px] rounded-[12px] p-[13px] text-left transition {{ $selectedRole === 'buyer' ? 'border-2 border-[#1F5E3B] bg-[#EAF3ED]' : 'border border-[#E8E6DF] bg-[#FFFFFF] hover:border-[#1F5E3B]/40' }}">
+                            class="role-card flex flex-col items-start gap-[4px] rounded-[12px] p-[13px] text-left transition {{ $selectedRole === 'buyer' ? 'border-2 border-primary bg-soft-sage' : 'border border-border-organic bg-surface hover:border-primary/40' }}">
                         <img src="{{ asset('images/icons/role-buyer.svg') }}" alt="" class="h-[24px] w-[24px] shrink-0">
-                        <span class="text-[16px] leading-[22px] font-semibold text-[#1C241E]">Pembeli</span>
-                        <span class="text-[14px] leading-[20px] font-normal text-[#5C6860]">Cari bahan masak hemat</span>
+                        <span class="text-[16px] leading-[22px] font-semibold text-ink">Pembeli</span>
+                        <span class="text-[14px] leading-[20px] font-normal text-muted">Cari bahan masak hemat</span>
                     </button>
 
                     <button type="button"
                             data-role="seller"
                             role="radio"
                             aria-checked="{{ $selectedRole === 'seller' ? 'true' : 'false' }}"
-                            class="role-card flex flex-col items-start gap-[4px] rounded-[12px] p-[13px] text-left transition {{ $selectedRole === 'seller' ? 'border-2 border-[#1F5E3B] bg-[#EAF3ED]' : 'border border-[#E8E6DF] bg-[#FFFFFF] hover:border-[#1F5E3B]/40' }}">
+                            class="role-card flex flex-col items-start gap-[4px] rounded-[12px] p-[13px] text-left transition {{ $selectedRole === 'seller' ? 'border-2 border-primary bg-soft-sage' : 'border border-border-organic bg-surface hover:border-primary/40' }}">
                         <img src="{{ asset('images/icons/role-seller.svg') }}" alt="" class="h-[24px] w-[24px] shrink-0">
-                        <span class="text-[16px] leading-[22px] font-semibold text-[#1C241E]">Mitra Penjual</span>
-                        <span class="text-[14px] leading-[20px] font-normal text-[#5C6860]">Jual cepat stok harian &amp; berlebih</span>
+                        <span class="text-[16px] leading-[22px] font-semibold text-ink">Mitra Penjual</span>
+                        <span class="text-[14px] leading-[20px] font-normal text-muted">Jual cepat stok harian &amp; berlebih</span>
                     </button>
                 </div>
                 @error('role')
-                    <p class="mt-1 text-[12px] font-medium text-[#B42318]">{{ $message }}</p>
+                    <p class="mt-1 text-[12px] font-medium text-danger-text">{{ $message }}</p>
                 @enderror
             </div>
 
             <div class="flex w-full flex-col gap-[12px]">
                 <div class="flex w-full flex-col gap-[4px]">
-                    <label for="name" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
+                    <label for="name" class="text-[14px] leading-[18px] font-semibold text-ink">
                         Nama Lengkap
                     </label>
                     <input type="text"
@@ -83,14 +83,14 @@
                            required
                            autocomplete="name"
                            placeholder="Contoh: Daeng Rani"
-                           class="min-h-[48px] w-full rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] px-[13px] py-[12px] text-[14px] leading-[20px] text-[#1C241E] placeholder:text-[#5C6860] focus:border-[#1F5E3B] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#1F5E3B]/15 focus:outline-none">
+                           class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-canvas px-[13px] py-[12px] text-[14px] leading-[20px] text-ink placeholder:text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 focus:outline-none">
                     @error('name')
-                        <p class="text-[12px] font-medium text-[#B42318]">{{ $message }}</p>
+                        <p class="text-[12px] font-medium text-danger-text">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div class="flex w-full flex-col gap-[4px]">
-                    <label for="phone" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
+                    <label for="phone" class="text-[14px] leading-[18px] font-semibold text-ink">
                         Nomor WhatsApp (Wajib)
                     </label>
                     <input type="tel"
@@ -101,17 +101,17 @@
                            autocomplete="tel"
                            inputmode="tel"
                            placeholder="Contoh: 0813-4567-8910"
-                           class="min-h-[48px] w-full rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] px-[13px] py-[12px] text-[14px] leading-[20px] text-[#1C241E] tabular-nums placeholder:text-[#5C6860] focus:border-[#1F5E3B] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#1F5E3B]/15 focus:outline-none">
-                    <p class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#5C6860]">
+                           class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-canvas px-[13px] py-[12px] text-[14px] leading-[20px] text-ink tabular-nums placeholder:text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 focus:outline-none">
+                    <p class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-muted">
                         Dipakai untuk koordinasi pengambilan di lapak
                     </p>
                     @error('phone')
-                        <p class="text-[12px] font-medium text-[#B42318]">{{ $message }}</p>
+                        <p class="text-[12px] font-medium text-danger-text">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div class="flex w-full flex-col gap-[4px]">
-                    <label for="password" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
+                    <label for="password" class="text-[14px] leading-[18px] font-semibold text-ink">
                         Kata Sandi
                     </label>
                     <div class="relative flex w-full items-center">
@@ -122,7 +122,7 @@
                                required
                                autocomplete="new-password"
                                placeholder="Minimal 8 karakter"
-                               class="min-h-[48px] w-full rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] py-[12px] pr-[49px] pl-[13px] text-[14px] leading-[20px] text-[#1C241E] placeholder:text-[#5C6860] focus:border-[#1F5E3B] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#1F5E3B]/15 focus:outline-none">
+                               class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-canvas py-[12px] pr-[49px] pl-[13px] text-[14px] leading-[20px] text-ink placeholder:text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 focus:outline-none">
                         <button type="button"
                                 data-toggle-password="password"
                                 aria-label="Tampilkan kata sandi"
@@ -132,27 +132,27 @@
                         </button>
                     </div>
                     @error('password')
-                        <p class="text-[12px] font-medium text-[#B42318]">{{ $message }}</p>
+                        <p class="text-[12px] font-medium text-danger-text">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div class="pt-[4px]">
                     <button type="submit"
                             id="register-submit-btn"
-                            class="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1F5E3B] px-[16px] py-[14px] text-center text-[15px] leading-[20px] font-semibold text-white transition hover:bg-[#16442B] focus:ring-2 focus:ring-[#1F5E3B]/30 focus:outline-none">
+                            class="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-primary px-[16px] py-[14px] text-center text-[15px] leading-[20px] font-semibold text-white transition hover:bg-primary-hover focus:ring-2 focus:ring-primary/30 focus:outline-none">
                         {{ $selectedRole === 'seller' ? 'Lanjut Isi Data Lapak' : 'Daftar Sekarang' }}
                     </button>
                 </div>
             </div>
 
-            <p class="text-center text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#5C6860]">
+            <p class="text-center text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-muted">
                 Dengan mendaftar, kamu menyetujui Syarat &amp; Ketentuan PanganLestari.
             </p>
 
             <div class="flex w-full items-center justify-center gap-[4px] text-[14px] leading-[20px]">
-                <span class="text-[#5C6860]">Sudah punya akun?</span>
+                <span class="text-muted">Sudah punya akun?</span>
                 <a href="{{ route('login') }}"
-                   class="inline-flex min-h-[48px] items-center font-semibold text-[#1F5E3B] transition hover:text-[#16442B]">
+                   class="inline-flex min-h-[48px] items-center font-semibold text-primary transition hover:text-primary-hover">
                     Masuk di sini
                 </a>
             </div>
@@ -176,12 +176,12 @@
                 const isActive = card.dataset.role === role;
                 card.setAttribute('aria-checked', isActive ? 'true' : 'false');
                 card.classList.toggle('border-2', isActive);
-                card.classList.toggle('border-[#1F5E3B]', isActive);
-                card.classList.toggle('bg-[#EAF3ED]', isActive);
+                card.classList.toggle('border-primary', isActive);
+                card.classList.toggle('bg-soft-sage', isActive);
                 card.classList.toggle('border', !isActive);
-                card.classList.toggle('border-[#E8E6DF]', !isActive);
-                card.classList.toggle('bg-[#FFFFFF]', !isActive);
-                card.classList.toggle('hover:border-[#1F5E3B]/40', !isActive);
+                card.classList.toggle('border-border-organic', !isActive);
+                card.classList.toggle('bg-surface', !isActive);
+                card.classList.toggle('hover:border-primary/40', !isActive);
             });
 
             if (submitBtn) {

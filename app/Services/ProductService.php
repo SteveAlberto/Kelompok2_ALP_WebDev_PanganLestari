@@ -18,15 +18,24 @@ class ProductService
         private readonly StoreService $storeService,
     ) {}
 
-    public function listCatalog(array $filters, int $limit = 15): LengthAwarePaginator
+    public function buildCatalogQuery(array $filters)
     {
-        $limit = min(max($limit, 1), 50);
+        $now = Carbon::now('Asia/Makassar');
+        $nowTime = $now->format('H:i:s');
+        $todayDate = $now->toDateString();
 
         $query = Product::query()
             ->select('products.*')
             ->join('stores', 'stores.id', '=', 'products.store_id')
-            ->with(['store', 'categories'])
-            ->where('products.status', '!=', 'expired');
+            ->with(['store.user', 'categories'])
+            ->where('products.status', '!=', 'expired')
+            ->where(function ($q) use ($todayDate, $nowTime) {
+                $q->where('products.pickup_deadline', '>=', $nowTime)
+                    ->orWhere(function ($tomorrow) use ($todayDate) {
+                        $tomorrow->whereDate('products.updated_at', $todayDate)
+                            ->whereRaw('TIME(products.updated_at) >= products.pickup_deadline');
+                    });
+            });
 
         if (! empty($filters['search'])) {
             $needle = '%' . mb_strtolower(trim((string) $filters['search'])) . '%';
@@ -63,7 +72,6 @@ class ProductService
 
         $availableNow = filter_var($filters['available_now'] ?? false, FILTER_VALIDATE_BOOLEAN);
         if ($availableNow) {
-            $nowTime = Carbon::now('Asia/Makassar')->format('H:i:s');
             $query->where('products.status', 'available')
                 ->where('products.stock', '>', 0)
                 ->where('stores.is_open', true)
@@ -79,12 +87,27 @@ class ProductService
             default => $query->orderByDesc('products.created_at')->orderByDesc('products.id'),
         };
 
-        return $query->paginate($limit);
+        return $query;
+    }
+
+    public function listCatalog(array $filters, int $limit = 15): LengthAwarePaginator
+    {
+        $limit = min(max($limit, 1), 50);
+
+        return $this->buildCatalogQuery($filters)->paginate($limit);
+    }
+
+    public function countActiveCatalogStores(array $filters): int
+    {
+        return (int) $this->buildCatalogQuery($filters)
+            ->reorder()
+            ->distinct('products.store_id')
+            ->count('products.store_id');
     }
 
     public function getPublicProduct(int $productId): Product
     {
-        $product = Product::with(['store', 'categories'])->find($productId);
+        $product = Product::with(['store.user', 'categories'])->find($productId);
 
         if (! $product) {
             throw new DomainException('PRODUCT_NOT_FOUND', 'Produk tidak ditemukan.', 404);
@@ -127,7 +150,7 @@ class ProductService
 
         $originalPrice = (int) $data['original_price'];
         $discountPrice = (int) $data['discount_price'];
-        $discountPercent = (int) round((($originalPrice - $discountPrice) / $originalPrice) * 100);
+        $discountPercent = max(1, (int) round((($originalPrice - $discountPrice) / $originalPrice) * 100));
 
         $photoPath = $photo ? $this->mediaStorage->upload($photo, 'products') : null;
         $photo2Path = $photo2 ? $this->mediaStorage->upload($photo2, 'products') : null;
@@ -183,7 +206,6 @@ class ProductService
             throw new DomainException('FORBIDDEN_PRODUCT', 'Produk ini bukan milik lapak Anda.', 403);
         }
 
-        // Quick status-only update supported cleanly
         $merged = [
             'original_price' => $data['original_price'] ?? $product->original_price,
             'discount_price' => $data['discount_price'] ?? $product->discount_price,
@@ -211,7 +233,7 @@ class ProductService
 
         $originalPrice = (int) $merged['original_price'];
         $discountPrice = (int) $merged['discount_price'];
-        $discountPercent = (int) round((($originalPrice - $discountPrice) / $originalPrice) * 100);
+        $discountPercent = max(1, (int) round((($originalPrice - $discountPrice) / $originalPrice) * 100));
 
         $oldPhoto1 = $product->photo_path;
         $oldPhoto2 = $product->photo_2_path;
@@ -301,10 +323,16 @@ class ProductService
 
     public function expireOverdueProducts(): int
     {
-        $nowTime = Carbon::now('Asia/Makassar')->format('H:i:s');
+        $now = Carbon::now('Asia/Makassar');
+        $nowTime = $now->format('H:i:s');
+        $todayDate = $now->toDateString();
 
         return Product::where('status', 'available')
             ->where('pickup_deadline', '<', $nowTime)
+            ->whereNot(function ($q) use ($todayDate) {
+                $q->whereDate('updated_at', $todayDate)
+                    ->whereRaw('TIME(updated_at) >= pickup_deadline');
+            })
             ->update(['status' => 'expired']);
     }
 

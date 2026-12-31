@@ -18,6 +18,7 @@ use App\Services\StoreReviewService;
 use App\Services\StoreService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -159,15 +160,17 @@ class BuyerOrderWebController extends Controller
     {
         $buyer = $request->user();
         $impact = $this->impactService->getBuyerImpact($buyer);
+        $now = Carbon::now('Asia/Makassar');
         $activeOrderCount = Order::where('buyer_id', $buyer->id)
             ->where('status', 'ready_pickup')
+            ->where('pickup_expires_at', '>', $now)
             ->count();
 
         return view('buyer.account', [
             'profile' => [
                 'name' => $buyer->name,
                 'phone' => $buyer->phone,
-                'district' => $buyer->district ?? 'Panakkukang',
+                'district' => $buyer->district,
             ],
             'impact' => $impact,
             'districts' => StoreService::MAKASSAR_DISTRICTS,
@@ -230,6 +233,7 @@ class BuyerOrderWebController extends Controller
                     'weight_kg_per_unit' => (float) $item->weight_kg_per_unit,
                     'max_stock' => (int) ($product?->stock ?? 0),
                     'photo_url' => $this->mediaStorage->url($product?->photo_path),
+                    'pickup_start' => substr((string) $item->pickup_start, 0, 5),
                     'pickup_deadline' => substr((string) $item->pickup_deadline, 0, 5),
                 ];
             })->all(),

@@ -13,6 +13,16 @@ class UpdateStoreRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('district')) && trim($this->input('district')) !== '') {
+            $matched = app(StoreService::class)->matchDistrict($this->input('district'));
+            if ($matched !== null) {
+                $this->merge(['district' => $matched]);
+            }
+        }
+    }
+
     public function rules(): array
     {
         return [

@@ -17,18 +17,28 @@ class MediaStorageService
         return strtolower((string) config('media.driver', 'local'));
     }
 
-    /**
-     * Upload gambar (jpg/jpeg/png/webp maks. 2 MB) ke driver aktif ('local' atau 'firebase').
-     */
     public function upload(UploadedFile $file, string $folder): string
     {
         $allowedMimes = config('media.allowed_mimes', ['jpg', 'jpeg', 'png', 'webp']);
         $maxSizeBytes = ((int) config('media.max_size_kb', 2048)) * 1024;
 
-        $extension = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: '');
-        if (! in_array($extension, $allowedMimes, true)) {
+        $mimeToExtension = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+        ];
+
+        $detectedMime = strtolower((string) ($file->getMimeType() ?: ''));
+        $extension = $mimeToExtension[$detectedMime]
+            ?? strtolower((string) ($file->guessExtension() ?: $file->extension() ?: ''));
+
+        if ($extension === 'jpeg') {
+            $extension = 'jpg';
+        }
+
+        if (! isset($mimeToExtension[$detectedMime]) || ! in_array($extension, $allowedMimes, true)) {
             throw ValidationException::withMessages([
-                'photo' => ['Format gambar harus jpg, jpeg, png, atau webp.'],
+                'photo' => ['Format gambar harus jpg, jpeg, png, atau webp yang valid.'],
             ]);
         }
 
@@ -110,7 +120,9 @@ class MediaStorageService
             throw new RuntimeException('Gagal membaca file gambar untuk diunggah ke Firebase Storage.');
         }
 
-        $response = Http::withToken($token)
+        $response = Http::connectTimeout(5)
+            ->timeout(15)
+            ->withToken($token)
             ->withBody($contents, $mimeType)
             ->post(sprintf(
                 'https://storage.googleapis.com/upload/storage/v1/b/%s/o?uploadType=media&name=%s',
@@ -128,11 +140,14 @@ class MediaStorageService
         $bucket = $this->firebaseBucket();
         $token = $this->getFirebaseAccessToken();
 
-        Http::withToken($token)->delete(sprintf(
-            'https://storage.googleapis.com/storage/v1/b/%s/o/%s',
-            rawurlencode($bucket),
-            rawurlencode(ltrim($path, '/'))
-        ));
+        Http::connectTimeout(5)
+            ->timeout(15)
+            ->withToken($token)
+            ->delete(sprintf(
+                'https://storage.googleapis.com/storage/v1/b/%s/o/%s',
+                rawurlencode($bucket),
+                rawurlencode(ltrim($path, '/'))
+            ));
     }
 
     private function firebaseBucket(): string
@@ -183,10 +198,13 @@ class MediaStorageService
 
             $jwt = $signingInput . '.' . $this->base64UrlEncode($signature);
 
-            $response = Http::asForm()->post('https://oauth2.googleapis.com/token', [
-                'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-                'assertion' => $jwt,
-            ]);
+            $response = Http::connectTimeout(5)
+                ->timeout(15)
+                ->asForm()
+                ->post('https://oauth2.googleapis.com/token', [
+                    'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+                    'assertion' => $jwt,
+                ]);
 
             if (! $response->successful() || ! $response->json('access_token')) {
                 throw new RuntimeException('Gagal memperoleh OAuth token Firebase: ' . $response->body());

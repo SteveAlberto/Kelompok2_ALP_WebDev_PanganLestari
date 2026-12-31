@@ -79,7 +79,7 @@
         />
 
         @if (session('error_code') === 'PRODUCT_HAS_ACTIVE_ORDERS' || request('error_code') === 'PRODUCT_HAS_ACTIVE_ORDERS')
-            <div role="alert" class="flex items-start gap-2.5 rounded-[16px] border border-[#B42318]/25 bg-[#FEECEB] p-3.5 text-[13px] leading-[18px] text-[#B42318]">
+            <div role="alert" class="flex items-start gap-2.5 rounded-[16px] border border-danger-text/25 bg-danger-bg p-3.5 text-[13px] leading-[18px] text-danger-text">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 shrink-0" aria-hidden="true">
                     <circle cx="12" cy="12" r="10"/>
                     <line x1="12" x2="12" y1="8" y2="12"/>
@@ -87,7 +87,7 @@
                 </svg>
                 <div>
                     <p class="font-semibold">Produk belum bisa dihapus</p>
-                    <p class="mt-0.5 text-[#B42318]/90">Masih ada pesanan aktif yang menunggu diambil. Selesaikan pesanan dulu atau tandai stok habis.</p>
+                    <p class="mt-0.5 text-danger-text/90">Masih ada pesanan aktif yang menunggu diambil. Selesaikan pesanan dulu atau tandai stok habis.</p>
                 </div>
             </div>
         @endif
@@ -112,9 +112,9 @@
                     $photoUrl = $resolveProductPhoto($product->photo_url ?? null, (string) ($product->name ?? ''));
                 @endphp
 
-                <article class="flex flex-col gap-3 rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-3 {{ $isSoldOut ? '' : 'shadow-[0_2px_4px_rgba(28,36,30,0.04)]' }}">
+                <article class="flex flex-col gap-3 rounded-[16px] border border-border-organic bg-surface p-3 {{ $isSoldOut ? '' : 'shadow-[0_2px_4px_rgba(28,36,30,0.04)]' }}">
                     <div class="flex items-start gap-3">
-                        <div class="relative size-20 shrink-0 overflow-hidden rounded-[12px] bg-[#FAF9F5]">
+                        <div class="relative size-20 shrink-0 overflow-hidden rounded-[12px] bg-canvas">
                             <img src="{{ $photoUrl }}"
                                  alt="{{ $product->name }}"
                                  loading="lazy"
@@ -124,22 +124,22 @@
 
                         <div class="flex min-w-0 flex-1 flex-col gap-1">
                             <div class="flex items-start justify-between gap-2">
-                                <h2 class="text-[16px] leading-[22px] font-semibold {{ $isSoldOut ? 'text-[#5C6860]' : 'text-[#1C241E]' }}">
+                                <h2 class="text-[16px] leading-[22px] font-semibold {{ $isSoldOut ? 'text-muted' : 'text-ink' }}">
                                     {{ $product->name }} · {{ $unitText }}
                                 </h2>
                                 @if ($isSoldOut)
-                                    <span class="shrink-0 rounded-full border border-[#E8E6DF] bg-[#FAF9F5] px-2.5 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#5C6860]">
+                                    <span class="shrink-0 rounded-full border border-border-organic bg-canvas px-2.5 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-muted">
                                         Habis Terjual
                                     </span>
                                 @endif
                             </div>
 
                             <p class="flex items-baseline gap-2 tabular-nums">
-                                <span class="{{ $isSoldOut ? 'text-[16px] leading-[22px] font-semibold text-[#5C6860]' : 'text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-[#D95D24]' }}">
+                                <span class="{{ $isSoldOut ? 'text-[16px] leading-[22px] font-semibold text-muted' : 'text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-discount' }}">
                                     Rp {{ number_format((int) ($product->discount_price ?? 0), 0, ',', '.') }}
                                 </span>
                                 @if (!empty($product->original_price) && (int) $product->original_price > (int) ($product->discount_price ?? 0))
-                                    <span class="text-[14px] leading-[20px] text-[#5C6860] line-through">
+                                    <span class="text-[14px] leading-[20px] text-muted line-through">
                                         Rp {{ number_format((int) $product->original_price, 0, ',', '.') }}
                                     </span>
                                 @endif
@@ -147,13 +147,13 @@
 
                             @if (!$isSoldOut && !empty($product->condition_note))
                                 <div class="pt-0.5">
-                                    <span class="inline-flex items-center rounded-full bg-[#FEF5E7] px-2.5 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#945B09]">
+                                    <span class="inline-flex items-center rounded-full bg-warning-bg px-2.5 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-warning-text">
                                         {{ $product->condition_note }}
                                     </span>
                                 </div>
                             @endif
 
-                            <p class="text-[14px] leading-[20px] text-[#5C6860] tabular-nums">
+                            <p class="text-[14px] leading-[20px] text-muted tabular-nums">
                                 @if ($isSoldOut)
                                     Terjual {{ (int) ($product->sold_today ?? 6) }} {{ $stockUnitLabel }} hari ini
                                 @else
@@ -164,9 +164,9 @@
                     </div>
 
                     @if ($isSoldOut)
-                        <div class="flex items-center gap-2 border-t border-[#E8E6DF] pt-2.5">
+                        <div class="flex items-center gap-2 border-t border-border-organic pt-2.5">
                             <a href="{{ $editUrl }}"
-                               class="flex min-h-[48px] flex-1 items-center justify-center rounded-[12px] border border-[#1F5E3B] bg-[#FFFFFF] px-3 py-3 text-[14px] leading-[18px] font-semibold text-[#1F5E3B] transition hover:bg-[#EAF3ED]">
+                               class="flex min-h-[48px] flex-1 items-center justify-center rounded-[12px] border border-primary bg-surface px-3 py-3 text-[14px] leading-[18px] font-semibold text-primary transition hover:bg-soft-sage">
                                 Isi Stok Lagi
                             </a>
                             <button type="button"
@@ -174,7 +174,7 @@
                                     data-delete-url="{{ $deleteUrl }}"
                                     data-product-name="{{ $product->name }} · {{ $unitText }}"
                                     aria-label="Hapus {{ $product->name }}"
-                                    class="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] text-[#B42318] transition hover:border-[#B42318]/40 hover:bg-[#FEECEB] cursor-pointer">
+                                    class="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-[12px] border border-border-organic bg-surface text-danger-text transition hover:border-danger-text/40 hover:bg-danger-bg cursor-pointer">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M3 6h18"/>
                                     <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
@@ -183,9 +183,9 @@
                             </button>
                         </div>
                     @else
-                        <div class="flex items-center gap-2 border-t border-[#E8E6DF] pt-2.5">
+                        <div class="flex items-center gap-2 border-t border-border-organic pt-2.5">
                             <a href="{{ $editUrl }}"
-                               class="flex min-h-[48px] flex-1 items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3 py-3 text-[14px] leading-[18px] font-semibold text-[#1C241E] transition hover:bg-[#FAF9F5]">
+                               class="flex min-h-[48px] flex-1 items-center justify-center rounded-[12px] border border-border-organic bg-surface px-3 py-3 text-[14px] leading-[18px] font-semibold text-ink transition hover:bg-canvas">
                                 Ubah
                             </a>
                             <form method="POST" action="{{ $updateUrl }}" class="flex-1">
@@ -194,7 +194,7 @@
                                 <input type="hidden" name="status" value="sold_out">
                                 <input type="hidden" name="quick_status_only" value="1">
                                 <button type="submit"
-                                        class="flex min-h-[48px] w-full items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3 py-3 text-[14px] leading-[18px] font-semibold text-[#D95D24] transition hover:border-[#D95D24]/40 hover:bg-[#FEF5E7]/60 cursor-pointer">
+                                        class="flex min-h-[48px] w-full items-center justify-center rounded-[12px] border border-border-organic bg-surface px-3 py-3 text-[14px] leading-[18px] font-semibold text-discount transition hover:border-discount/40 hover:bg-warning-bg/60 cursor-pointer">
                                     Tandai Habis
                                 </button>
                             </form>
@@ -203,7 +203,7 @@
                                     data-delete-url="{{ $deleteUrl }}"
                                     data-product-name="{{ $product->name }} · {{ $unitText }}"
                                     aria-label="Hapus {{ $product->name }}"
-                                    class="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] text-[#B42318] transition hover:border-[#B42318]/40 hover:bg-[#FEECEB] cursor-pointer">
+                                    class="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-[12px] border border-border-organic bg-surface text-danger-text transition hover:border-danger-text/40 hover:bg-danger-bg cursor-pointer">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M3 6h18"/>
                                     <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
@@ -214,8 +214,8 @@
                     @endif
                 </article>
             @empty
-                <div class="flex flex-col items-center justify-center gap-3 rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] px-6 py-10 text-center">
-                    <span class="flex size-12 items-center justify-center rounded-full bg-[#EAF3ED] text-[#1F5E3B]">
+                <div class="flex flex-col items-center justify-center gap-3 rounded-[16px] border border-border-organic bg-surface px-6 py-10 text-center">
+                    <span class="flex size-12 items-center justify-center rounded-full bg-soft-sage text-primary">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="m7.5 4.27 9 5.15"/>
                             <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
@@ -224,11 +224,11 @@
                         </svg>
                     </span>
                     <div>
-                        <p class="text-[16px] font-semibold text-[#1C241E]">Belum ada stok bahan baku hari ini</p>
-                        <p class="mt-1 text-[14px] text-[#5C6860]">Tambahkan bahan segar berlebih agar bisa segera diselamatkan pembeli sekitar.</p>
+                        <p class="text-[16px] font-semibold text-ink">Belum ada stok bahan baku hari ini</p>
+                        <p class="mt-1 text-[14px] text-muted">Tambahkan bahan segar berlebih agar bisa segera diselamatkan pembeli sekitar.</p>
                     </div>
                     <a href="{{ $createProductUrl }}"
-                       class="mt-1 inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-[#1F5E3B] px-5 py-3 text-[14px] font-semibold text-[#FFFFFF] transition hover:bg-[#16442B]">
+                       class="mt-1 inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-primary px-5 py-3 text-[14px] font-semibold text-surface transition hover:bg-primary-hover">
                         + Tambah Stok Pertama
                     </a>
                 </div>
@@ -239,10 +239,10 @@
     <div class="hidden lg:flex lg:flex-col lg:gap-6">
         <header class="flex flex-wrap items-center justify-between gap-4">
             <div class="flex flex-col gap-1">
-                <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-[#1C241E]">
+                <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-ink">
                     Dasbor Lapak Penjual
                 </h1>
-                <p class="text-[14px] leading-[20px] text-[#5C6860]">
+                <p class="text-[14px] leading-[20px] text-muted">
                     Kelola stok bahan segar dan pantau pesanan pembeli hari ini.
                 </p>
             </div>
@@ -253,14 +253,14 @@
                     @method('PATCH')
                     <input type="hidden" name="is_open" value="{{ ($storeObj->is_open ?? true) ? 0 : 1 }}">
                     <button type="submit"
-                            class="inline-flex min-h-[48px] items-center gap-2 rounded-[12px] border px-4 py-3 text-[14px] leading-[18px] font-semibold transition cursor-pointer {{ ($storeObj->is_open ?? true) ? 'border-[#1F5E3B]/20 bg-[#EAF3ED] text-[#1F5E3B] hover:bg-[#dcebe1]' : 'border-[#B42318]/25 bg-[#FEECEB] text-[#B42318] hover:bg-[#fbdad8]' }}">
-                        <span class="size-2.5 rounded-full {{ ($storeObj->is_open ?? true) ? 'bg-[#1F5E3B]' : 'bg-[#B42318]' }}"></span>
+                            class="inline-flex min-h-[48px] items-center gap-2 rounded-[12px] border px-4 py-3 text-[14px] leading-[18px] font-semibold transition cursor-pointer {{ ($storeObj->is_open ?? true) ? 'border-primary/20 bg-soft-sage text-primary hover:bg-[#dcebe1]' : 'border-danger-text/25 bg-danger-bg text-danger-text hover:bg-[#fbdad8]' }}">
+                        <span class="size-2.5 rounded-full {{ ($storeObj->is_open ?? true) ? 'bg-primary' : 'bg-danger-text' }}"></span>
                         <span>{{ ($storeObj->is_open ?? true) ? 'Lapak Buka' : 'Lapak Tutup' }}</span>
                     </button>
                 </form>
 
                 <a href="{{ $createProductUrl }}"
-                   class="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-[12px] bg-[#1F5E3B] px-4 py-3 text-[14px] leading-[18px] font-semibold text-[#FFFFFF] transition hover:bg-[#16442B]">
+                   class="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-[12px] bg-primary px-4 py-3 text-[14px] leading-[18px] font-semibold text-surface transition hover:bg-primary-hover">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M5 12h14"/>
                         <path d="M12 5v14"/>
@@ -271,7 +271,7 @@
         </header>
 
         @if (session('error_code') === 'PRODUCT_HAS_ACTIVE_ORDERS' || request('error_code') === 'PRODUCT_HAS_ACTIVE_ORDERS')
-            <div role="alert" class="flex items-start gap-3 rounded-[16px] border border-[#B42318]/25 bg-[#FEECEB] p-4 text-[14px] leading-[20px] text-[#B42318]">
+            <div role="alert" class="flex items-start gap-3 rounded-[16px] border border-danger-text/25 bg-danger-bg p-4 text-[14px] leading-[20px] text-danger-text">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 shrink-0" aria-hidden="true">
                     <circle cx="12" cy="12" r="10"/>
                     <line x1="12" x2="12" y1="8" y2="12"/>
@@ -279,14 +279,14 @@
                 </svg>
                 <div>
                     <p class="font-semibold">Produk tidak dapat dihapus (PRODUCT_HAS_ACTIVE_ORDERS)</p>
-                    <p class="mt-0.5 text-[#B42318]/90">Produk masih memiliki pesanan aktif yang menunggu diambil pembeli. Selesaikan verifikasi pengambilan terlebih dahulu atau tandai stok habis.</p>
+                    <p class="mt-0.5 text-danger-text/90">Produk masih memiliki pesanan aktif yang menunggu diambil pembeli. Selesaikan verifikasi pengambilan terlebih dahulu atau tandai stok habis.</p>
                 </div>
             </div>
         @endif
 
         <section aria-label="Ringkasan performa lapak" class="grid grid-cols-3 gap-4">
             <a href="{{ $verifyUrl }}"
-               class="flex items-center justify-between rounded-[16px] border border-[#F3D9B1] bg-[#FEF5E7] p-4 transition hover:brightness-[0.98]">
+               class="flex items-center justify-between rounded-[16px] border border-[#F3D9B1] bg-warning-bg p-4 transition hover:brightness-[0.98]">
                 <div class="flex flex-col gap-1">
                     <div class="flex items-center gap-1.5 text-[#5A1C00]">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -304,21 +304,21 @@
                 </svg>
             </a>
 
-            <article class="flex flex-col gap-1 rounded-[16px] border border-[#E8E6DF] bg-[#EAF3ED] p-4">
-                <div class="flex items-center gap-1.5 text-[#1F5E3B]">
+            <article class="flex flex-col gap-1 rounded-[16px] border border-border-organic bg-soft-sage p-4">
+                <div class="flex items-center gap-1.5 text-primary">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
                         <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
                     </svg>
                     <span class="text-[14px] leading-[18px] font-semibold">Diselamatkan (Minggu ini)</span>
                 </div>
-                <p class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-[#1F5E3B] tabular-nums">
+                <p class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-primary tabular-nums">
                     {{ $savedKgFormatted }} kg
                 </p>
             </article>
 
-            <article class="flex flex-col gap-1 rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-4 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
-                <div class="flex items-center gap-1.5 text-[#5C6860]">
+            <article class="flex flex-col gap-1 rounded-[16px] border border-border-organic bg-surface p-4 shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
+                <div class="flex items-center gap-1.5 text-muted">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m7.5 4.27 9 5.15"/>
                         <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
@@ -327,18 +327,18 @@
                     </svg>
                     <span class="text-[14px] leading-[18px] font-semibold">Stok Aktif</span>
                 </div>
-                <p class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-[#1C241E] tabular-nums">
+                <p class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-ink tabular-nums">
                     {{ $displayCount }} Bahan
                 </p>
             </article>
         </section>
 
-        <section aria-label="Daftar stok lapak" class="overflow-hidden rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] shadow-[0_2px_8px_rgba(28,36,30,0.04)]">
-            <div class="flex items-center justify-between border-b border-[#E8E6DF] px-4 py-3">
-                <h2 class="text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-[#1C241E]">
+        <section aria-label="Daftar stok lapak" class="overflow-hidden rounded-[16px] border border-border-organic bg-surface shadow-[0_2px_8px_rgba(28,36,30,0.04)]">
+            <div class="flex items-center justify-between border-b border-border-organic px-4 py-3">
+                <h2 class="text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-ink">
                     Stok Lapak Aktif ({{ $displayCount }})
                 </h2>
-                <p class="text-[14px] leading-[20px] text-[#5C6860]">
+                <p class="text-[14px] leading-[20px] text-muted">
                     Terakhir diperbarui {{ $kpiObj->last_updated ?? 'hari ini, 08.15 WITA' }}
                 </p>
             </div>
@@ -346,15 +346,15 @@
             <div class="overflow-x-auto">
                 <table class="w-full border-collapse text-left">
                     <thead>
-                        <tr class="border-b border-[#E8E6DF] bg-[#FAF9F5]">
-                            <th class="px-4 py-3 text-[14px] leading-[18px] font-semibold text-[#5C6860]">Bahan Baku</th>
-                            <th class="px-4 py-3 text-[14px] leading-[18px] font-semibold text-[#5C6860]">Kondisi</th>
-                            <th class="px-4 py-3 text-[14px] leading-[18px] font-semibold text-[#5C6860]">Harga</th>
-                            <th class="px-4 py-3 text-[14px] leading-[18px] font-semibold text-[#5C6860]">Stok &amp; Sesi Tersedia</th>
-                            <th class="px-4 py-3 text-right text-[14px] leading-[18px] font-semibold text-[#5C6860]">Aksi</th>
+                        <tr class="border-b border-border-organic bg-canvas">
+                            <th class="px-4 py-3 text-[14px] leading-[18px] font-semibold text-muted">Bahan Baku</th>
+                            <th class="px-4 py-3 text-[14px] leading-[18px] font-semibold text-muted">Kondisi</th>
+                            <th class="px-4 py-3 text-[14px] leading-[18px] font-semibold text-muted">Harga</th>
+                            <th class="px-4 py-3 text-[14px] leading-[18px] font-semibold text-muted">Stok &amp; Sesi Tersedia</th>
+                            <th class="px-4 py-3 text-right text-[14px] leading-[18px] font-semibold text-muted">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#E8E6DF]">
+                    <tbody class="divide-y divide-border-organic">
                         @forelse ($productItems as $product)
                             @php
                                 $isSoldOut = ($product->status ?? 'available') === 'sold_out' || (int) ($product->stock ?? 0) <= 0;
@@ -373,10 +373,10 @@
                                 $pickupDeadline = str_replace(':', '.', substr((string) ($product->pickup_deadline ?? '11:00'), 0, 5));
                                 $photoUrl = $resolveProductPhoto($product->photo_url ?? null, (string) ($product->name ?? ''));
                             @endphp
-                            <tr class="transition hover:bg-[#FAF9F5]/60">
+                            <tr class="transition hover:bg-canvas/60">
                                 <td class="px-4 py-3.5">
                                     <div class="flex items-center gap-3">
-                                        <div class="size-12 shrink-0 overflow-hidden rounded-[12px] bg-[#FAF9F5]">
+                                        <div class="size-12 shrink-0 overflow-hidden rounded-[12px] bg-canvas">
                                             <img src="{{ $photoUrl }}"
                                                  alt="{{ $product->name }}"
                                                  loading="lazy"
@@ -384,11 +384,11 @@
                                                  class="size-full object-cover {{ $isSoldOut ? 'grayscale opacity-75' : '' }}">
                                         </div>
                                         <div class="min-w-0">
-                                            <p class="text-[16px] leading-[22px] font-semibold {{ $isSoldOut ? 'text-[#5C6860]' : 'text-[#1C241E]' }}">
+                                            <p class="text-[16px] leading-[22px] font-semibold {{ $isSoldOut ? 'text-muted' : 'text-ink' }}">
                                                 {{ $product->name }} · {{ $unitText }}
                                             </p>
                                             @if (!empty($product->category_names))
-                                                <p class="mt-0.5 text-[12px] leading-[16px] text-[#5C6860]">
+                                                <p class="mt-0.5 text-[12px] leading-[16px] text-muted">
                                                     {{ is_array($product->category_names) ? implode(' · ', $product->category_names) : $product->category_names }}
                                                 </p>
                                             @endif
@@ -397,26 +397,26 @@
                                 </td>
                                 <td class="px-4 py-3.5">
                                     @if ($isSoldOut)
-                                        <span class="inline-flex items-center rounded-full border border-[#E8E6DF] bg-[#FAF9F5] px-3 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#5C6860]">
+                                        <span class="inline-flex items-center rounded-full border border-border-organic bg-canvas px-3 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-muted">
                                             Habis Terjual
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center rounded-full bg-[#FEF5E7] px-3 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#945B09]">
+                                        <span class="inline-flex items-center rounded-full bg-warning-bg px-3 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-warning-text">
                                             {{ $product->condition_note ?? 'Stok berlebih' }}
                                         </span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3.5 tabular-nums whitespace-nowrap">
-                                    <p class="text-[16px] leading-[22px] font-semibold {{ $isSoldOut ? 'text-[#5C6860]' : 'text-[#1F5E3B]' }}">
+                                    <p class="text-[16px] leading-[22px] font-semibold {{ $isSoldOut ? 'text-muted' : 'text-primary' }}">
                                         Rp {{ number_format((int) ($product->discount_price ?? 0), 0, ',', '.') }}
                                     </p>
                                     @if (!empty($product->original_price) && (int) $product->original_price > (int) ($product->discount_price ?? 0))
-                                        <p class="text-[14px] leading-[20px] text-[#5C6860] line-through">
+                                        <p class="text-[14px] leading-[20px] text-muted line-through">
                                             Rp {{ number_format((int) $product->original_price, 0, ',', '.') }}
                                         </p>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3.5 text-[14px] leading-[20px] tabular-nums {{ $isSoldOut ? 'text-[#5C6860]' : 'text-[#1C241E]' }}">
+                                <td class="px-4 py-3.5 text-[14px] leading-[20px] tabular-nums {{ $isSoldOut ? 'text-muted' : 'text-ink' }}">
                                     @if ($isSoldOut)
                                         Terjual {{ (int) ($product->sold_today ?? 6) }} {{ $stockUnitLabel }} hari ini
                                     @else
@@ -427,12 +427,12 @@
                                     <div class="flex items-center justify-end gap-2">
                                         @if ($isSoldOut)
                                             <a href="{{ $editUrl }}"
-                                               class="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-[#1F5E3B] bg-[#FFFFFF] px-4 py-2.5 text-[14px] leading-[18px] font-semibold text-[#1F5E3B] transition hover:bg-[#EAF3ED]">
+                                               class="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-primary bg-surface px-4 py-2.5 text-[14px] leading-[18px] font-semibold text-primary transition hover:bg-soft-sage">
                                                 Isi Stok Lagi
                                             </a>
                                         @else
                                             <a href="{{ $editUrl }}"
-                                               class="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 py-2.5 text-[14px] leading-[18px] font-semibold text-[#1C241E] transition hover:bg-[#FAF9F5]">
+                                               class="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-border-organic bg-surface px-3.5 py-2.5 text-[14px] leading-[18px] font-semibold text-ink transition hover:bg-canvas">
                                                 Ubah
                                             </a>
                                             <form method="POST" action="{{ $updateUrl }}">
@@ -441,7 +441,7 @@
                                                 <input type="hidden" name="status" value="sold_out">
                                                 <input type="hidden" name="quick_status_only" value="1">
                                                 <button type="submit"
-                                                        class="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 py-2.5 text-[14px] leading-[18px] font-semibold whitespace-nowrap text-[#D95D24] transition hover:border-[#D95D24]/40 hover:bg-[#FEF5E7]/60 cursor-pointer">
+                                                        class="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-border-organic bg-surface px-3.5 py-2.5 text-[14px] leading-[18px] font-semibold whitespace-nowrap text-discount transition hover:border-discount/40 hover:bg-warning-bg/60 cursor-pointer">
                                                     Tandai Habis
                                                 </button>
                                             </form>
@@ -453,7 +453,7 @@
                                                 data-product-name="{{ $product->name }} · {{ $unitText }}"
                                                 title="Hapus stok"
                                                 aria-label="Hapus {{ $product->name }}"
-                                                class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] text-[#B42318] transition hover:border-[#B42318]/40 hover:bg-[#FEECEB] cursor-pointer">
+                                                class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[12px] border border-border-organic bg-surface text-danger-text transition hover:border-danger-text/40 hover:bg-danger-bg cursor-pointer">
                                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M3 6h18"/>
                                                 <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
@@ -466,8 +466,8 @@
                         @empty
                             <tr>
                                 <td colspan="5" class="px-6 py-12 text-center">
-                                    <p class="text-[16px] font-semibold text-[#1C241E]">Belum ada stok bahan baku di lapak Anda</p>
-                                    <p class="mt-1 text-[14px] text-[#5C6860]">Klik tombol "Tambah Stok" di kanan atas untuk mulai menayangkan bahan segar.</p>
+                                    <p class="text-[16px] font-semibold text-ink">Belum ada stok bahan baku di lapak Anda</p>
+                                    <p class="mt-1 text-[14px] text-muted">Klik tombol "Tambah Stok" di kanan atas untuk mulai menayangkan bahan segar.</p>
                                 </td>
                             </tr>
                         @endforelse
@@ -481,10 +481,10 @@
          role="dialog"
          aria-modal="true"
          aria-labelledby="delete-modal-title"
-         class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1C241E]/50 p-4 backdrop-blur-[2px]">
-        <div class="w-full max-w-md rounded-[16px] border border-[#E8E6DF] bg-[#FFFFFF] p-6 shadow-xl">
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/50 p-4 backdrop-blur-[2px]">
+        <div class="w-full max-w-md rounded-[16px] border border-border-organic bg-surface p-6 shadow-xl">
             <div class="flex items-start gap-3">
-                <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#FEECEB] text-[#B42318]">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-danger-bg text-danger-text">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M3 6h18"/>
                         <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
@@ -492,13 +492,13 @@
                     </svg>
                 </span>
                 <div>
-                    <h3 id="delete-modal-title" class="text-[18px] leading-[24px] font-bold text-[#1C241E]">
+                    <h3 id="delete-modal-title" class="text-[18px] leading-[24px] font-bold text-ink">
                         Hapus Stok dari Lapak?
                     </h3>
-                    <p class="mt-1.5 text-[14px] leading-[20px] text-[#5C6860]">
-                        Anda akan menghapus <strong id="delete-modal-product-name" class="font-semibold text-[#1C241E]">produk ini</strong> dari daftar lapak.
+                    <p class="mt-1.5 text-[14px] leading-[20px] text-muted">
+                        Anda akan menghapus <strong id="delete-modal-product-name" class="font-semibold text-ink">produk ini</strong> dari daftar lapak.
                     </p>
-                    <p class="mt-2 rounded-[12px] bg-[#FEF5E7] px-3 py-2 text-[12px] leading-[16px] text-[#945B09]">
+                    <p class="mt-2 rounded-[12px] bg-warning-bg px-3 py-2 text-[12px] leading-[16px] text-warning-text">
                         Catatan: Penghapusan akan ditolak otomatis jika masih ada pesanan aktif menunggu diambil pembeli.
                     </p>
                 </div>
@@ -509,11 +509,11 @@
                 @method('DELETE')
                 <button type="button"
                         id="delete-modal-cancel"
-                        class="min-h-[44px] rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-4 py-2.5 text-[14px] font-semibold text-[#1C241E] transition hover:bg-[#FAF9F5] cursor-pointer">
+                        class="min-h-[44px] rounded-[12px] border border-border-organic bg-surface px-4 py-2.5 text-[14px] font-semibold text-ink transition hover:bg-canvas cursor-pointer">
                     Batal
                 </button>
                 <button type="submit"
-                        class="min-h-[44px] rounded-[12px] bg-[#B42318] px-4 py-2.5 text-[14px] font-semibold text-[#FFFFFF] transition hover:bg-[#911b12] cursor-pointer">
+                        class="min-h-[44px] rounded-[12px] bg-danger-text px-4 py-2.5 text-[14px] font-semibold text-surface transition hover:bg-[#911b12] cursor-pointer">
                     Ya, Hapus Stok
                 </button>
             </form>

@@ -96,17 +96,17 @@
     :pending-count="$pendingCount ?? 2"
     :hide-bottom-nav="true"
 >
-    <header class="sticky top-0 z-20 flex min-h-[64px] items-center border-b border-[#E8E6DF] bg-[#FAF9F5]/95 px-4 py-2 backdrop-blur-sm lg:hidden">
+    <header class="sticky top-0 z-20 flex min-h-[64px] items-center border-b border-border-organic bg-canvas/95 px-4 py-2 backdrop-blur-sm lg:hidden">
         <div class="flex min-h-[48px] items-center gap-2">
             <a href="{{ $dashboardUrl }}"
                aria-label="Kembali ke dasbor lapak"
-               class="-ml-2 flex size-12 items-center justify-center rounded-[12px] text-[#1C241E] transition hover:bg-[#E8E6DF]/50">
+               class="-ml-2 flex size-12 items-center justify-center rounded-[12px] text-ink transition hover:bg-border-organic/50">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="m12 19-7-7 7-7"/>
                     <path d="M19 12H5"/>
                 </svg>
             </a>
-            <h1 class="text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-[#1C241E]">
+            <h1 class="text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-ink">
                 {{ $isEdit ? 'Edit Stok Bahan Baku' : 'Tambah Stok Bahan Baku' }}
             </h1>
         </div>
@@ -115,7 +115,7 @@
     <header class="mb-6 hidden items-center justify-between gap-4 lg:flex">
         <div class="flex items-center gap-3">
             <a href="{{ $dashboardUrl }}"
-               class="inline-flex size-11 items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] text-[#1C241E] transition hover:bg-[#FAF9F5]"
+               class="inline-flex size-11 items-center justify-center rounded-[12px] border border-border-organic bg-surface text-ink transition hover:bg-canvas"
                aria-label="Kembali ke dasbor lapak">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="m12 19-7-7 7-7"/>
@@ -123,10 +123,10 @@
                 </svg>
             </a>
             <div>
-                <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-[#1C241E]">
+                <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-ink">
                     {{ $isEdit ? 'Edit Stok Bahan Baku' : 'Tambah Stok Bahan Baku' }}
                 </h1>
-                <p class="text-[14px] leading-[20px] text-[#5C6860]">
+                <p class="text-[14px] leading-[20px] text-muted">
                     {{ $isEdit ? 'Perbarui harga, jumlah stok, foto, atau sesi pengambilan bahan baku di lapak Anda.' : 'Unggah bahan baku segar berlebih dengan cepat agar segera diselamatkan pembeli Makassar.' }}
                 </p>
             </div>
@@ -134,7 +134,7 @@
     </header>
 
     @if ($errors->any())
-        <div class="mx-4 mt-4 rounded-[16px] border border-[#B42318]/25 bg-[#FEECEB] p-4 text-[14px] text-[#B42318] lg:mx-0 lg:mt-0 lg:mb-5">
+        <div class="mx-4 mt-4 rounded-[16px] border border-danger-text/25 bg-danger-bg p-4 text-[14px] text-danger-text lg:mx-0 lg:mt-0 lg:mb-5">
             <p class="font-semibold">Mohon periksa kembali isian formulir:</p>
             <ul class="mt-1.5 list-disc pl-5 space-y-0.5 text-[13px]">
                 @foreach ($errors->all() as $error)
@@ -154,58 +154,58 @@
             @method('PATCH')
         @endif
 
-        <div class="flex flex-col gap-5 lg:max-w-[760px] lg:rounded-[16px] lg:border lg:border-[#E8E6DF] lg:bg-[#FFFFFF] lg:p-6 lg:shadow-[0_2px_8px_rgba(28,36,30,0.04)]">
+        <div class="flex flex-col gap-5 lg:max-w-[760px] lg:rounded-[16px] lg:border lg:border-border-organic lg:bg-surface lg:p-6 lg:shadow-[0_2px_8px_rgba(28,36,30,0.04)]">
 
             <section class="flex flex-col gap-2.5">
                 <div class="flex items-center justify-between">
-                    <label class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
-                        Foto Bahan Baku <span class="text-[#B42318]">*</span>
+                    <label class="text-[14px] leading-[18px] font-semibold text-ink">
+                        Foto Bahan Baku <span class="text-danger-text">*</span>
                     </label>
-                    <span class="text-[12px] leading-[16px] font-medium text-[#5C6860]">Maks. 2 foto · 2 MB/foto (JPG/PNG/WebP)</span>
+                    <span class="text-[12px] leading-[16px] font-medium text-muted">Maks. 2 foto · 2 MB/foto (JPG/PNG/WebP)</span>
                 </div>
 
                 <button type="button"
                         id="photo-upload-trigger"
-                        class="flex min-h-[120px] w-full flex-col items-center justify-center gap-1.5 rounded-[16px] border-2 border-dashed border-[#1F5E3B] bg-[#EAF3ED] px-4 py-6 text-center transition hover:bg-[#dfeee4] cursor-pointer">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="text-[#1F5E3B]" aria-hidden="true">
+                        class="flex min-h-[120px] w-full flex-col items-center justify-center gap-1.5 rounded-[16px] border-2 border-dashed border-primary bg-soft-sage px-4 py-6 text-center transition hover:bg-[#dfeee4] cursor-pointer">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="text-primary" aria-hidden="true">
                         <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
                         <circle cx="12" cy="13" r="3"/>
                         <path d="M19 3v4"/>
                         <path d="M17 5h4"/>
                     </svg>
-                    <span class="text-[15px] leading-[20px] font-semibold text-[#1F5E3B]">
+                    <span class="text-[15px] leading-[20px] font-semibold text-primary">
                         + Tambah Foto (Maks. 2 foto)
                     </span>
-                    <span class="text-[12px] leading-[16px] text-[#5C6860]">
+                    <span class="text-[12px] leading-[16px] text-muted">
                         Ketuk untuk memilih Foto Utama atau Foto Tambahan
                     </span>
                 </button>
-                <p class="text-[14px] leading-[20px] text-[#5C6860]">
+                <p class="text-[14px] leading-[20px] text-muted">
                     Foto apa adanya di lapak, tidak perlu diedit.
                 </p>
 
                 <div id="photo-validation-error"
                      role="alert"
-                     class="hidden rounded-[12px] border border-[#B42318]/25 bg-[#FEECEB] px-3.5 py-2.5 text-[13px] font-medium text-[#B42318]">
+                     class="hidden rounded-[12px] border border-danger-text/25 bg-danger-bg px-3.5 py-2.5 text-[13px] font-medium text-danger-text">
                 </div>
 
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div class="flex flex-col gap-2 rounded-[14px] border border-[#E8E6DF] bg-[#FAF9F5] p-3">
+                    <div class="flex flex-col gap-2 rounded-[14px] border border-border-organic bg-canvas p-3">
                         <div class="flex items-center justify-between">
-                            <span class="text-[12px] font-semibold text-[#1C241E]">
-                                Foto 1 (Utama) @unless($isEdit)<span class="text-[#B42318]">*</span>@endunless
+                            <span class="text-[12px] font-semibold text-ink">
+                                Foto 1 (Utama) @unless($isEdit)<span class="text-danger-text">*</span>@endunless
                             </span>
-                            <label for="input-photo-1" class="text-[12px] font-semibold text-[#1F5E3B] underline-offset-2 hover:underline cursor-pointer">
+                            <label for="input-photo-1" class="text-[12px] font-semibold text-primary underline-offset-2 hover:underline cursor-pointer">
                                 {{ $existingPhoto1 ? 'Ganti Foto' : 'Pilih File' }}
                             </label>
                         </div>
 
-                        <div id="preview-wrap-1" class="relative h-36 w-full overflow-hidden rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] flex items-center justify-center">
+                        <div id="preview-wrap-1" class="relative h-36 w-full overflow-hidden rounded-[12px] border border-border-organic bg-surface flex items-center justify-center">
                             <img id="preview-img-1"
                                  src="{{ $existingPhoto1 ?? '' }}"
                                  alt="Preview foto utama"
                                  class="{{ $existingPhoto1 ? 'size-full object-cover' : 'hidden size-full object-cover' }}">
-                            <div id="preview-placeholder-1" class="{{ $existingPhoto1 ? 'hidden' : 'flex' }} flex-col items-center gap-1 text-[#5C6860]">
+                            <div id="preview-placeholder-1" class="{{ $existingPhoto1 ? 'hidden' : 'flex' }} flex-col items-center gap-1 text-muted">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                     <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
                                     <circle cx="9" cy="9" r="2"/>
@@ -220,25 +220,25 @@
                                type="file"
                                accept="image/jpeg,image/png,image/webp"
                                class="sr-only">
-                        <p id="photo-meta-1" class="truncate text-[12px] text-[#5C6860]">
+                        <p id="photo-meta-1" class="truncate text-[12px] text-muted">
                             {{ $existingPhoto1 ? 'Foto tersimpan saat ini' : 'Wajib diisi · Maks. 2 MB' }}
                         </p>
                     </div>
 
-                    <div class="flex flex-col gap-2 rounded-[14px] border border-[#E8E6DF] bg-[#FAF9F5] p-3">
+                    <div class="flex flex-col gap-2 rounded-[14px] border border-border-organic bg-canvas p-3">
                         <div class="flex items-center justify-between">
-                            <span class="text-[12px] font-semibold text-[#1C241E]">Foto 2 (Opsional)</span>
-                            <label for="input-photo-2" class="text-[12px] font-semibold text-[#1F5E3B] underline-offset-2 hover:underline cursor-pointer">
+                            <span class="text-[12px] font-semibold text-ink">Foto 2 (Opsional)</span>
+                            <label for="input-photo-2" class="text-[12px] font-semibold text-primary underline-offset-2 hover:underline cursor-pointer">
                                 {{ $existingPhoto2 ? 'Ganti Foto' : 'Pilih File' }}
                             </label>
                         </div>
 
-                        <div id="preview-wrap-2" class="relative h-36 w-full overflow-hidden rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] flex items-center justify-center">
+                        <div id="preview-wrap-2" class="relative h-36 w-full overflow-hidden rounded-[12px] border border-border-organic bg-surface flex items-center justify-center">
                             <img id="preview-img-2"
                                  src="{{ $existingPhoto2 ?? '' }}"
                                  alt="Preview foto tambahan"
                                  class="{{ $existingPhoto2 ? 'size-full object-cover' : 'hidden size-full object-cover' }}">
-                            <div id="preview-placeholder-2" class="{{ $existingPhoto2 ? 'hidden' : 'flex' }} flex-col items-center gap-1 text-[#5C6860]">
+                            <div id="preview-placeholder-2" class="{{ $existingPhoto2 ? 'hidden' : 'flex' }} flex-col items-center gap-1 text-muted">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                     <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
                                     <circle cx="9" cy="9" r="2"/>
@@ -247,7 +247,7 @@
                                 <span class="text-[12px]">Opsional (sudut lain/detail)</span>
                             </div>
                             <span id="photo-2-removed-badge"
-                                  class="hidden absolute inset-0 items-center justify-center bg-[#1C241E]/60 text-[13px] font-semibold text-[#FFFFFF]">
+                                  class="hidden absolute inset-0 items-center justify-center bg-ink/60 text-[13px] font-semibold text-surface">
                                 Foto 2 akan dihapus saat disimpan
                             </span>
                         </div>
@@ -259,17 +259,17 @@
                                class="sr-only">
 
                         <div class="flex items-center justify-between gap-2">
-                            <p id="photo-meta-2" class="truncate text-[12px] text-[#5C6860]">
+                            <p id="photo-meta-2" class="truncate text-[12px] text-muted">
                                 {{ $existingPhoto2 ? 'Foto tambahan tersimpan' : 'Opsional · Maks. 2 MB' }}
                             </p>
                             @if ($isEdit && $existingPhoto2)
-                                <label class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#B42318]/30 bg-[#FEECEB] px-2.5 py-1 text-[12px] font-semibold text-[#B42318] cursor-pointer">
+                                <label class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-danger-text/30 bg-danger-bg px-2.5 py-1 text-[12px] font-semibold text-danger-text cursor-pointer">
                                     <input type="checkbox"
                                            id="remove-photo-2-checkbox"
                                            name="remove_photo_2"
                                            value="1"
                                            @checked(old('remove_photo_2'))
-                                           class="size-3.5 accent-[#B42318]">
+                                           class="size-3.5 accent-danger-text">
                                     <span>Hapus Foto 2</span>
                                 </label>
                             @endif
@@ -279,8 +279,8 @@
             </section>
 
             <section class="flex flex-col gap-2">
-                <label for="input-product-name" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
-                    Nama Bahan <span class="text-[#B42318]">*</span>
+                <label for="input-product-name" class="text-[14px] leading-[18px] font-semibold text-ink">
+                    Nama Bahan <span class="text-danger-text">*</span>
                 </label>
                 <input id="input-product-name"
                        name="name"
@@ -289,14 +289,14 @@
                        maxlength="120"
                        value="{{ $productNameVal }}"
                        placeholder="Contoh: Tomat Merah Lokal"
-                       class="min-h-[48px] w-full rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 py-3 text-[16px] leading-[24px] text-[#1C241E] placeholder:text-[#5C6860]/70 focus:border-[#1F5E3B] focus:outline-none focus:ring-2 focus:ring-[#1F5E3B]/20">
+                       class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[16px] leading-[24px] text-ink placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
 
                 <div class="flex flex-wrap gap-2 pt-0.5" aria-label="Pilihan cepat nama bahan">
                     @foreach ($quickChips as $chip)
                         <button type="button"
                                 data-quick-name="{{ $chip['name'] }}"
                                 data-quick-cats="{{ implode(',', $chip['cats']) }}"
-                                class="min-h-[40px] rounded-full border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 py-2 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#1C241E] transition hover:border-[#1F5E3B] hover:bg-[#EAF3ED] hover:text-[#1F5E3B] cursor-pointer">
+                                class="min-h-[40px] rounded-full border border-border-organic bg-surface px-3.5 py-2 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-ink transition hover:border-primary hover:bg-soft-sage hover:text-primary cursor-pointer">
                             {{ $chip['label'] }}
                         </button>
                     @endforeach
@@ -304,36 +304,36 @@
             </section>
 
             <section class="flex flex-col gap-2.5">
-                <div class="flex items-center justify-between gap-2 rounded-[12px] bg-[#EAF3ED] px-3 py-2.5">
+                <div class="flex items-center justify-between gap-2 rounded-[12px] bg-soft-sage px-3 py-2.5">
                     <div class="flex items-center gap-1.5 min-w-0">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[#1F5E3B]" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-primary" aria-hidden="true">
                             <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/>
                             <path d="M7 7h.01"/>
                         </svg>
-                        <p id="selected-categories-summary" class="truncate text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#1F5E3B]">
+                        <p id="selected-categories-summary" class="truncate text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-primary">
                             Kategori dipilih: Tomat &amp; Cabai
                         </p>
                     </div>
-                    <span class="shrink-0 text-[12px] leading-[16px] font-semibold text-[#1F5E3B]">Min. 1</span>
+                    <span class="shrink-0 text-[12px] leading-[16px] font-semibold text-primary">Min. 1</span>
                 </div>
 
                 <div>
-                    <p class="mb-2 text-[14px] leading-[18px] font-semibold text-[#1C241E]">
-                        Kategori Bahan Baku <span class="text-[#5C6860] font-normal">(bisa pilih lebih dari satu)</span> <span class="text-[#B42318]">*</span>
+                    <p class="mb-2 text-[14px] leading-[18px] font-semibold text-ink">
+                        Kategori Bahan Baku <span class="text-muted font-normal">(bisa pilih lebih dari satu)</span> <span class="text-danger-text">*</span>
                     </p>
                     <div class="flex flex-wrap gap-2" id="category-checkbox-group">
                         @foreach ($categoryList as $cat)
                             @php
                                 $checked = in_array((int) $cat->id, $selectedCategoryIds, true);
                             @endphp
-                            <label class="category-pill inline-flex min-h-[44px] items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-semibold transition cursor-pointer select-none {{ $checked ? 'border-[#1F5E3B] bg-[#1F5E3B] text-[#FFFFFF]' : 'border-[#E8E6DF] bg-[#FFFFFF] text-[#1C241E] hover:border-[#1F5E3B]/50' }}">
+                            <label class="category-pill inline-flex min-h-[44px] items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-semibold transition cursor-pointer select-none {{ $checked ? 'border-primary bg-primary text-surface' : 'border-border-organic bg-surface text-ink hover:border-primary/50' }}">
                                 <input type="checkbox"
                                        name="category_ids[]"
                                        value="{{ $cat->id }}"
                                        data-category-name="{{ $cat->name }}"
                                        @checked($checked)
                                        class="sr-only category-checkbox">
-                                <span class="category-check-dot flex size-4 items-center justify-center rounded-full border {{ $checked ? 'border-[#FFFFFF] bg-[#FFFFFF] text-[#1F5E3B]' : 'border-[#5C6860]/40 bg-transparent text-transparent' }}">
+                                <span class="category-check-dot flex size-4 items-center justify-center rounded-full border {{ $checked ? 'border-surface bg-surface text-primary' : 'border-muted/40 bg-transparent text-transparent' }}">
                                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <polyline points="20 6 9 17 4 12"/>
                                     </svg>
@@ -342,21 +342,21 @@
                             </label>
                         @endforeach
                     </div>
-                    <p id="category-error-msg" class="mt-1.5 hidden text-[12px] font-semibold text-[#B42318]">
+                    <p id="category-error-msg" class="mt-1.5 hidden text-[12px] font-semibold text-danger-text">
                         Pilih minimal 1 kategori bahan baku.
                     </p>
                 </div>
             </section>
 
             <section class="flex flex-col gap-2">
-                <p class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
-                    Berat / Satuan Baku <span class="text-[#B42318]">*</span>
+                <p class="text-[14px] leading-[18px] font-semibold text-ink">
+                    Berat / Satuan Baku <span class="text-danger-text">*</span>
                 </p>
 
                 <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Pilih berat atau satuan baku">
                     @foreach (['250 gr', '500 gr', '1 kg'] as $unitOption)
                         @php $isUnitActive = $selectedUnit === $unitOption; @endphp
-                        <label class="unit-pill inline-flex min-h-[48px] items-center justify-center rounded-full border px-5 py-3 text-[14px] leading-[18px] font-semibold transition cursor-pointer select-none {{ $isUnitActive ? 'border-[#1F5E3B] bg-[#1F5E3B] text-[#FFFFFF]' : 'border-[#E8E6DF] bg-[#FFFFFF] text-[#1C241E] hover:border-[#1F5E3B]/50' }}">
+                        <label class="unit-pill inline-flex min-h-[48px] items-center justify-center rounded-full border px-5 py-3 text-[14px] leading-[18px] font-semibold transition cursor-pointer select-none {{ $isUnitActive ? 'border-primary bg-primary text-surface' : 'border-border-organic bg-surface text-ink hover:border-primary/50' }}">
                             <input type="radio"
                                    name="unit"
                                    value="{{ $unitOption }}"
@@ -368,27 +368,27 @@
                     @endforeach
                 </div>
 
-                <div class="flex items-center gap-2 rounded-[12px] border border-[#E8E6DF] bg-[#FAF9F5] px-3.5 py-2.5 text-[13px] leading-[18px] text-[#5C6860]">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[#1F5E3B]" aria-hidden="true">
+                <div class="flex items-center gap-2 rounded-[12px] border border-border-organic bg-canvas px-3.5 py-2.5 text-[13px] leading-[18px] text-muted">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-primary" aria-hidden="true">
                         <path d="M12 3v18"/>
                         <path d="m16 7-4-4-4 4"/>
                         <path d="m8 17 4 4 4-4"/>
                     </svg>
                     <span id="unit-weight-helper" class="tabular-nums">
-                        Label stok: <strong class="font-semibold text-[#1C241E]">kg</strong> · Bobot penyelamatan: <strong class="font-semibold text-[#1F5E3B]">1.0 kg</strong> per satuan
+                        Label stok: <strong class="font-semibold text-ink">kg</strong> · Bobot penyelamatan: <strong class="font-semibold text-primary">1.0 kg</strong> per satuan
                     </span>
                 </div>
             </section>
 
             <section class="flex flex-col gap-2">
-                <p class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
-                    Kondisi Bahan <span class="text-[#B42318]">*</span>
+                <p class="text-[14px] leading-[18px] font-semibold text-ink">
+                    Kondisi Bahan <span class="text-danger-text">*</span>
                 </p>
 
                 <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Pilih kondisi bahan">
                     @foreach ($conditionOptions as $cond)
                         @php $isCondActive = $selectedCondition === $cond; @endphp
-                        <label class="condition-pill inline-flex min-h-[48px] items-center justify-center rounded-full border px-4 py-3 text-[14px] leading-[18px] font-semibold transition cursor-pointer select-none {{ $isCondActive ? 'border-[#1F5E3B] bg-[#1F5E3B] text-[#FFFFFF]' : 'border-[#E8E6DF] bg-[#FFFFFF] text-[#1C241E] hover:border-[#1F5E3B]/50' }}">
+                        <label class="condition-pill inline-flex min-h-[48px] items-center justify-center rounded-full border px-4 py-3 text-[14px] leading-[18px] font-semibold transition cursor-pointer select-none {{ $isCondActive ? 'border-primary bg-primary text-surface' : 'border-border-organic bg-surface text-ink hover:border-primary/50' }}">
                             <input type="radio"
                                    name="condition_note"
                                    value="{{ $cond }}"
@@ -404,8 +404,8 @@
             <section class="flex flex-col gap-2">
                 <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
                     <div class="flex flex-col gap-1">
-                        <label for="input-original-price" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
-                            Harga Normal (Rp) <span class="text-[#B42318]">*</span>
+                        <label for="input-original-price" class="text-[14px] leading-[18px] font-semibold text-ink">
+                            Harga Normal (Rp) <span class="text-danger-text">*</span>
                         </label>
                         <input id="input-original-price"
                                name="original_price"
@@ -416,12 +416,12 @@
                                required
                                value="{{ $originalPriceVal }}"
                                placeholder="14000"
-                               class="min-h-[48px] w-full rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 py-3 text-[16px] leading-[24px] text-[#1C241E] tabular-nums focus:border-[#1F5E3B] focus:outline-none focus:ring-2 focus:ring-[#1F5E3B]/20">
+                               class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[16px] leading-[24px] text-ink tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
                     </div>
 
                     <div class="flex flex-col gap-1">
-                        <label for="input-discount-price" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
-                            Harga Miring (Rp) <span class="text-[#B42318]">*</span>
+                        <label for="input-discount-price" class="text-[14px] leading-[18px] font-semibold text-ink">
+                            Harga Miring (Rp) <span class="text-danger-text">*</span>
                         </label>
                         <input id="input-discount-price"
                                name="discount_price"
@@ -432,12 +432,12 @@
                                required
                                value="{{ $discountPriceVal }}"
                                placeholder="7500"
-                               class="min-h-[48px] w-full rounded-[12px] border border-[#1F5E3B] bg-[#FFFFFF] px-3.5 py-3 text-[16px] leading-[22px] font-semibold text-[#1F5E3B] tabular-nums focus:border-[#1F5E3B] focus:outline-none focus:ring-2 focus:ring-[#1F5E3B]/20">
+                               class="min-h-[48px] w-full rounded-[12px] border border-primary bg-surface px-3.5 py-3 text-[16px] leading-[22px] font-semibold text-primary tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
                     </div>
                 </div>
 
                 <div id="discount-helper-pill"
-                     class="flex items-center gap-1.5 rounded-[12px] bg-[#EAF3ED] px-3 py-2 text-[14px] leading-[18px] font-semibold text-[#1F5E3B] tabular-nums">
+                     class="flex items-center gap-1.5 rounded-[12px] bg-soft-sage px-3 py-2 text-[14px] leading-[18px] font-semibold text-primary tabular-nums">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
                         <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/>
                         <path d="M7 7h.01"/>
@@ -447,16 +447,16 @@
             </section>
 
             <section class="flex flex-col gap-1.5">
-                <label for="input-stock" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
-                    Jumlah Stok Tersedia <span class="text-[#B42318]">*</span>
+                <label for="input-stock" class="text-[14px] leading-[18px] font-semibold text-ink">
+                    Jumlah Stok Tersedia <span class="text-danger-text">*</span>
                 </label>
 
                 <div class="flex flex-wrap items-center gap-3">
-                    <div class="inline-flex items-center overflow-hidden rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF]">
+                    <div class="inline-flex items-center overflow-hidden rounded-[12px] border border-border-organic bg-surface">
                         <button type="button"
                                 id="stock-decrement"
                                 aria-label="Kurangi jumlah stok"
-                                class="flex size-12 items-center justify-center text-[18px] font-bold text-[#1C241E] transition hover:bg-[#FAF9F5] cursor-pointer">
+                                class="flex size-12 items-center justify-center text-[18px] font-bold text-ink transition hover:bg-canvas cursor-pointer">
                             −
                         </button>
                         <input id="input-stock"
@@ -466,30 +466,30 @@
                                max="999"
                                required
                                value="{{ $stockVal }}"
-                               class="h-12 w-16 border-x border-[#E8E6DF] bg-[#FFFFFF] text-center text-[16px] font-semibold text-[#1C241E] tabular-nums focus:outline-none">
+                               class="h-12 w-16 border-x border-border-organic bg-surface text-center text-[16px] font-semibold text-ink tabular-nums focus:outline-none">
                         <button type="button"
                                 id="stock-increment"
                                 aria-label="Tambah jumlah stok"
-                                class="flex size-12 items-center justify-center text-[18px] font-bold text-[#1C241E] transition hover:bg-[#FAF9F5] cursor-pointer">
+                                class="flex size-12 items-center justify-center text-[18px] font-bold text-ink transition hover:bg-canvas cursor-pointer">
                             +
                         </button>
                     </div>
 
                     <div class="flex flex-col">
-                        <span id="stock-unit-label" class="text-[16px] leading-[22px] font-semibold text-[#1C241E]">kg</span>
-                        <span id="stock-total-weight" class="text-[12px] leading-[16px] text-[#5C6860] tabular-nums">Potensi selamatkan 5.0 kg</span>
+                        <span id="stock-unit-label" class="text-[16px] leading-[22px] font-semibold text-ink">kg</span>
+                        <span id="stock-total-weight" class="text-[12px] leading-[16px] text-muted tabular-nums">Potensi selamatkan 5.0 kg</span>
                     </div>
                 </div>
             </section>
 
             <section class="flex flex-col gap-1.5">
-                <p class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
-                    Sesi Tersedia di Lapak (WITA) <span class="text-[#B42318]">*</span>
+                <p class="text-[14px] leading-[18px] font-semibold text-ink">
+                    Sesi Tersedia di Lapak (WITA) <span class="text-danger-text">*</span>
                 </p>
 
                 <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
                     <div class="flex flex-col gap-1">
-                        <label for="input-pickup-start" class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#5C6860]">
+                        <label for="input-pickup-start" class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-muted">
                             Jam Mulai
                         </label>
                         <input id="input-pickup-start"
@@ -497,11 +497,11 @@
                                type="time"
                                required
                                value="{{ $pickupStartVal }}"
-                               class="min-h-[48px] w-full rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 py-3 text-[14px] leading-[20px] font-medium text-[#1C241E] tabular-nums focus:border-[#1F5E3B] focus:outline-none focus:ring-2 focus:ring-[#1F5E3B]/20">
+                               class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[14px] leading-[20px] font-medium text-ink tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
                     </div>
 
                     <div class="flex flex-col gap-1">
-                        <label for="input-pickup-deadline" class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-[#5C6860]">
+                        <label for="input-pickup-deadline" class="text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-muted">
                             Jam Selesai
                         </label>
                         <input id="input-pickup-deadline"
@@ -509,25 +509,25 @@
                                type="time"
                                required
                                value="{{ $pickupDeadlineVal }}"
-                               class="min-h-[48px] w-full rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 py-3 text-[14px] leading-[20px] font-medium text-[#1C241E] tabular-nums focus:border-[#1F5E3B] focus:outline-none focus:ring-2 focus:ring-[#1F5E3B]/20">
+                               class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[14px] leading-[20px] font-medium text-ink tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
                     </div>
                 </div>
             </section>
 
             @if ($isEdit)
                 <section class="flex flex-col gap-2">
-                    <p class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
+                    <p class="text-[14px] leading-[18px] font-semibold text-ink">
                         Status Stok di Lapak
                     </p>
                     <div class="grid grid-cols-2 gap-2">
-                        <label class="status-pill flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] border px-3 py-3 text-[14px] font-semibold transition cursor-pointer {{ $statusVal === 'available' ? 'border-[#1F5E3B] bg-[#EAF3ED] text-[#1F5E3B]' : 'border-[#E8E6DF] bg-[#FFFFFF] text-[#5C6860]' }}">
+                        <label class="status-pill flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] border px-3 py-3 text-[14px] font-semibold transition cursor-pointer {{ $statusVal === 'available' ? 'border-primary bg-soft-sage text-primary' : 'border-border-organic bg-surface text-muted' }}">
                             <input type="radio" name="status" value="available" @checked($statusVal === 'available') class="sr-only status-radio">
-                            <span class="size-2 rounded-full bg-[#1F5E3B]"></span>
+                            <span class="size-2 rounded-full bg-primary"></span>
                             <span>Tersedia</span>
                         </label>
-                        <label class="status-pill flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] border px-3 py-3 text-[14px] font-semibold transition cursor-pointer {{ $statusVal === 'sold_out' ? 'border-[#D95D24] bg-[#FEF5E7] text-[#945B09]' : 'border-[#E8E6DF] bg-[#FFFFFF] text-[#5C6860]' }}">
+                        <label class="status-pill flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] border px-3 py-3 text-[14px] font-semibold transition cursor-pointer {{ $statusVal === 'sold_out' ? 'border-discount bg-warning-bg text-warning-text' : 'border-border-organic bg-surface text-muted' }}">
                             <input type="radio" name="status" value="sold_out" @checked($statusVal === 'sold_out') class="sr-only status-radio">
-                            <span class="size-2 rounded-full bg-[#D95D24]"></span>
+                            <span class="size-2 rounded-full bg-discount"></span>
                             <span>Habis Terjual</span>
                         </label>
                     </div>
@@ -537,7 +537,7 @@
             @endif
 
             <section class="flex flex-col gap-1.5">
-                <label for="input-description" class="text-[14px] leading-[18px] font-semibold text-[#1C241E]">
+                <label for="input-description" class="text-[14px] leading-[18px] font-semibold text-ink">
                     Deskripsi Singkat (Opsional)
                 </label>
                 <textarea id="input-description"
@@ -545,25 +545,25 @@
                           rows="3"
                           maxlength="500"
                           placeholder="Kulit kurang mulus tapi daging padat &amp; segar. Cocok untuk sambal/tumis."
-                          class="w-full rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-3.5 py-3 text-[14px] leading-[20px] text-[#1C241E] placeholder:text-[#5C6860]/70 focus:border-[#1F5E3B] focus:outline-none focus:ring-2 focus:ring-[#1F5E3B]/20">{{ $descriptionVal }}</textarea>
+                          class="w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[14px] leading-[20px] text-ink placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">{{ $descriptionVal }}</textarea>
             </section>
 
-            <div class="hidden items-center justify-end gap-3 border-t border-[#E8E6DF] pt-4 lg:flex">
+            <div class="hidden items-center justify-end gap-3 border-t border-border-organic pt-4 lg:flex">
                 <a href="{{ $dashboardUrl }}"
-                   class="inline-flex min-h-[48px] items-center justify-center rounded-[12px] border border-[#E8E6DF] bg-[#FFFFFF] px-5 py-3 text-[14px] font-semibold text-[#1C241E] transition hover:bg-[#FAF9F5]">
+                   class="inline-flex min-h-[48px] items-center justify-center rounded-[12px] border border-border-organic bg-surface px-5 py-3 text-[14px] font-semibold text-ink transition hover:bg-canvas">
                     Batal
                 </a>
                 <button type="submit"
-                        class="inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-[#1F5E3B] px-6 py-3 text-[15px] font-semibold text-[#FFFFFF] transition hover:bg-[#16442B] cursor-pointer">
+                        class="inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-primary px-6 py-3 text-[15px] font-semibold text-surface transition hover:bg-primary-hover cursor-pointer">
                     {{ $isEdit ? 'Simpan Perubahan' : 'Tayangkan di Lapak' }}
                 </button>
             </div>
         </div>
 
-        <div class="fixed inset-x-0 bottom-0 z-30 border-t border-[#E8E6DF] bg-[#FFFFFF] px-4 py-3 shadow-[0_-4px_8px_rgba(28,36,30,0.06)] lg:hidden">
+        <div class="fixed inset-x-0 bottom-0 z-30 border-t border-border-organic bg-surface px-4 py-3 shadow-[0_-4px_8px_rgba(28,36,30,0.06)] lg:hidden">
             <div class="mx-auto max-w-[768px]">
                 <button type="submit"
-                        class="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[#1F5E3B] px-4 py-3.5 text-[15px] leading-[20px] font-semibold text-[#FFFFFF] transition hover:bg-[#16442B] cursor-pointer">
+                        class="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-primary px-4 py-3.5 text-[15px] leading-[20px] font-semibold text-surface transition hover:bg-primary-hover cursor-pointer">
                     {{ $isEdit ? 'Simpan Perubahan' : 'Tayangkan di Lapak' }}
                 </button>
             </div>
@@ -677,15 +677,15 @@
                 const dot = label?.querySelector('.category-check-dot');
                 if (cb.checked) {
                     selectedNames.push(cb.dataset.categoryName);
-                    label?.classList.add('border-[#1F5E3B]', 'bg-[#1F5E3B]', 'text-[#FFFFFF]');
-                    label?.classList.remove('border-[#E8E6DF]', 'bg-[#FFFFFF]', 'text-[#1C241E]');
-                    dot?.classList.add('border-[#FFFFFF]', 'bg-[#FFFFFF]', 'text-[#1F5E3B]');
-                    dot?.classList.remove('border-[#5C6860]/40', 'bg-transparent', 'text-transparent');
+                    label?.classList.add('border-primary', 'bg-primary', 'text-surface');
+                    label?.classList.remove('border-border-organic', 'bg-surface', 'text-ink');
+                    dot?.classList.add('border-surface', 'bg-surface', 'text-primary');
+                    dot?.classList.remove('border-muted/40', 'bg-transparent', 'text-transparent');
                 } else {
-                    label?.classList.remove('border-[#1F5E3B]', 'bg-[#1F5E3B]', 'text-[#FFFFFF]');
-                    label?.classList.add('border-[#E8E6DF]', 'bg-[#FFFFFF]', 'text-[#1C241E]');
-                    dot?.classList.remove('border-[#FFFFFF]', 'bg-[#FFFFFF]', 'text-[#1F5E3B]');
-                    dot?.classList.add('border-[#5C6860]/40', 'bg-transparent', 'text-transparent');
+                    label?.classList.remove('border-primary', 'bg-primary', 'text-surface');
+                    label?.classList.add('border-border-organic', 'bg-surface', 'text-ink');
+                    dot?.classList.remove('border-surface', 'bg-surface', 'text-primary');
+                    dot?.classList.add('border-muted/40', 'bg-transparent', 'text-transparent');
                 }
             });
 
@@ -735,16 +735,16 @@
             unitRadios.forEach((r) => {
                 const pill = r.closest('.unit-pill');
                 if (r.checked) {
-                    pill?.classList.add('border-[#1F5E3B]', 'bg-[#1F5E3B]', 'text-[#FFFFFF]');
-                    pill?.classList.remove('border-[#E8E6DF]', 'bg-[#FFFFFF]', 'text-[#1C241E]');
+                    pill?.classList.add('border-primary', 'bg-primary', 'text-surface');
+                    pill?.classList.remove('border-border-organic', 'bg-surface', 'text-ink');
                 } else {
-                    pill?.classList.remove('border-[#1F5E3B]', 'bg-[#1F5E3B]', 'text-[#FFFFFF]');
-                    pill?.classList.add('border-[#E8E6DF]', 'bg-[#FFFFFF]', 'text-[#1C241E]');
+                    pill?.classList.remove('border-primary', 'bg-primary', 'text-surface');
+                    pill?.classList.add('border-border-organic', 'bg-surface', 'text-ink');
                 }
             });
 
             if (unitHelperEl) {
-                unitHelperEl.innerHTML = `Label stok: <strong class="font-semibold text-[#1C241E]">${meta.label}</strong> · Bobot penyelamatan: <strong class="font-semibold text-[#1F5E3B]">${meta.weight.toFixed(meta.weight === 0.25 ? 2 : 1)} kg</strong> per ${meta.label}`;
+                unitHelperEl.innerHTML = `Label stok: <strong class="font-semibold text-ink">${meta.label}</strong> · Bobot penyelamatan: <strong class="font-semibold text-primary">${meta.weight.toFixed(meta.weight === 0.25 ? 2 : 1)} kg</strong> per ${meta.label}`;
             }
             if (stockUnitLabelEl) {
                 stockUnitLabelEl.textContent = meta.label;
@@ -763,11 +763,11 @@
             conditionRadios.forEach((r) => {
                 const pill = r.closest('.condition-pill');
                 if (r.checked) {
-                    pill?.classList.add('border-[#1F5E3B]', 'bg-[#1F5E3B]', 'text-[#FFFFFF]');
-                    pill?.classList.remove('border-[#E8E6DF]', 'bg-[#FFFFFF]', 'text-[#1C241E]');
+                    pill?.classList.add('border-primary', 'bg-primary', 'text-surface');
+                    pill?.classList.remove('border-border-organic', 'bg-surface', 'text-ink');
                 } else {
-                    pill?.classList.remove('border-[#1F5E3B]', 'bg-[#1F5E3B]', 'text-[#FFFFFF]');
-                    pill?.classList.add('border-[#E8E6DF]', 'bg-[#FFFFFF]', 'text-[#1C241E]');
+                    pill?.classList.remove('border-primary', 'bg-primary', 'text-surface');
+                    pill?.classList.add('border-border-organic', 'bg-surface', 'text-ink');
                 }
             });
         };
@@ -779,13 +779,13 @@
             statusRadios.forEach((r) => {
                 const pill = r.closest('.status-pill');
                 if (!pill) return;
-                pill.classList.remove('border-[#1F5E3B]', 'bg-[#EAF3ED]', 'text-[#1F5E3B]', 'border-[#D95D24]', 'bg-[#FEF5E7]', 'text-[#945B09]', 'border-[#E8E6DF]', 'bg-[#FFFFFF]', 'text-[#5C6860]');
+                pill.classList.remove('border-primary', 'bg-soft-sage', 'text-primary', 'border-discount', 'bg-warning-bg', 'text-warning-text', 'border-border-organic', 'bg-surface', 'text-muted');
                 if (r.checked && r.value === 'available') {
-                    pill.classList.add('border-[#1F5E3B]', 'bg-[#EAF3ED]', 'text-[#1F5E3B]');
+                    pill.classList.add('border-primary', 'bg-soft-sage', 'text-primary');
                 } else if (r.checked && r.value === 'sold_out') {
-                    pill.classList.add('border-[#D95D24]', 'bg-[#FEF5E7]', 'text-[#945B09]');
+                    pill.classList.add('border-discount', 'bg-warning-bg', 'text-warning-text');
                 } else {
-                    pill.classList.add('border-[#E8E6DF]', 'bg-[#FFFFFF]', 'text-[#5C6860]');
+                    pill.classList.add('border-border-organic', 'bg-surface', 'text-muted');
                 }
             });
         };
@@ -818,16 +818,16 @@
             const orig = parseFloat(origInput.value || '0');
             const disc = parseFloat(discInput.value || '0');
 
-            discPill.classList.remove('bg-[#EAF3ED]', 'text-[#1F5E3B]', 'bg-[#FEF5E7]', 'text-[#945B09]', 'bg-[#FEECEB]', 'text-[#B42318]');
+            discPill.classList.remove('bg-soft-sage', 'text-primary', 'bg-warning-bg', 'text-warning-text', 'bg-danger-bg', 'text-danger-text');
 
             if (orig <= 0 || disc <= 0) {
-                discPill.classList.add('bg-[#EAF3ED]', 'text-[#1F5E3B]');
+                discPill.classList.add('bg-soft-sage', 'text-primary');
                 discText.textContent = 'Masukkan harga normal dan harga miring untuk menghitung diskon otomatis.';
                 return;
             }
 
             if (disc >= orig) {
-                discPill.classList.add('bg-[#FEECEB]', 'text-[#B42318]');
+                discPill.classList.add('bg-danger-bg', 'text-danger-text');
                 discText.textContent = 'Harga miring harus lebih rendah daripada harga normal.';
                 return;
             }
@@ -836,10 +836,10 @@
             const pct = Math.round((savings / orig) * 100);
 
             if (pct < 15) {
-                discPill.classList.add('bg-[#FEF5E7]', 'text-[#945B09]');
+                discPill.classList.add('bg-warning-bg', 'text-warning-text');
                 discText.textContent = `Diskon ${pct}% (Hemat Rp ${formatIdr(savings)}) — Pertimbangkan potongan ≥ 20% agar cepat terjual.`;
             } else {
-                discPill.classList.add('bg-[#EAF3ED]', 'text-[#1F5E3B]');
+                discPill.classList.add('bg-soft-sage', 'text-primary');
                 discText.textContent = `Diskon ${pct}% — Menarik untuk pembeli (Hemat Rp ${formatIdr(savings)})`;
             }
         };

@@ -28,26 +28,36 @@
     </style>
     @stack('styles')
 </head>
-<body class="min-h-screen bg-[#FAF9F5] text-[#1C241E] font-sans antialiased">
+<body class="min-h-screen bg-canvas text-ink font-sans antialiased">
     @yield('content')
 
-    @if (session('success') || session('error'))
+    @php
+        $toastSuccess = session('success');
+        $toastError = session('error');
+        $validationFallbackError = (! $toastError && isset($errors) && $errors->any())
+            ? $errors->first()
+            : null;
+    @endphp
+
+    @if ($toastSuccess || $toastError || $validationFallbackError)
         <div id="pl-toast-container"
-             class="pointer-events-none fixed inset-x-[16px] top-[74px] z-[70] flex flex-col gap-[8px] sm:right-[16px] sm:left-auto sm:w-full sm:max-w-[380px] lg:top-[88px] lg:right-[24px] lg:max-w-[420px]">
-            @if (session('success'))
+             class="pointer-events-none fixed inset-x-[16px] top-[74px] z-[70] flex flex-col gap-[8px] sm:right-[16px] sm:left-auto sm:w-full sm:max-w-[380px] lg:top-auto lg:right-[24px] lg:bottom-[24px] lg:max-w-[420px]">
+            @if ($toastSuccess)
                 <div data-pl-toast
                      role="status"
-                     class="pointer-events-auto flex items-center justify-between gap-[12px] rounded-[14px] border border-[#1F5E3B]/25 bg-[#EAF3ED] px-[14px] py-[10px] text-[13px] font-semibold text-[#1F5E3B] shadow-lg transition duration-300">
-                    <span>{{ session('success') }}</span>
-                    <button type="button" data-pl-toast-close aria-label="Tutup notifikasi" class="cursor-pointer rounded-[8px] px-[6px] py-[2px] text-[18px] leading-none text-[#1F5E3B]/70 hover:bg-[#1F5E3B]/10 hover:text-[#1F5E3B]">×</button>
+                     aria-live="polite"
+                     class="pointer-events-auto flex items-center justify-between gap-[12px] rounded-[14px] border border-primary/25 bg-soft-sage px-[14px] py-[10px] text-[13px] font-semibold text-primary shadow-lg transition duration-300">
+                    <span>{{ $toastSuccess }}</span>
+                    <button type="button" data-pl-toast-close aria-label="Tutup notifikasi" class="cursor-pointer rounded-[8px] px-[6px] py-[2px] text-[18px] leading-none text-primary/70 hover:bg-primary/10 hover:text-primary">×</button>
                 </div>
             @endif
-            @if (session('error'))
+            @if ($toastError || $validationFallbackError)
                 <div data-pl-toast
                      role="alert"
-                     class="pointer-events-auto flex items-center justify-between gap-[12px] rounded-[14px] border border-[#B42318]/25 bg-[#FEECEB] px-[14px] py-[10px] text-[13px] font-semibold text-[#B42318] shadow-lg transition duration-300">
-                    <span>{{ session('error') }}</span>
-                    <button type="button" data-pl-toast-close aria-label="Tutup notifikasi" class="cursor-pointer rounded-[8px] px-[6px] py-[2px] text-[18px] leading-none text-[#B42318]/70 hover:bg-[#B42318]/10 hover:text-[#B42318]">×</button>
+                     aria-live="assertive"
+                     class="pointer-events-auto flex items-center justify-between gap-[12px] rounded-[14px] border border-danger-text/25 bg-danger-bg px-[14px] py-[10px] text-[13px] font-semibold text-danger-text shadow-lg transition duration-300">
+                    <span>{{ $toastError ?? $validationFallbackError }}</span>
+                    <button type="button" data-pl-toast-close aria-label="Tutup notifikasi" class="cursor-pointer rounded-[8px] px-[6px] py-[2px] text-[18px] leading-none text-danger-text/70 hover:bg-danger-text/10 hover:text-danger-text">×</button>
                 </div>
             @endif
         </div>
