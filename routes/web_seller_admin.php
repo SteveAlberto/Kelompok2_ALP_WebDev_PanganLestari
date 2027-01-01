@@ -28,13 +28,17 @@ Route::middleware(['auth', EnsureUserRole::class . ':seller'])->group(function (
         ->whereNumber('id')
         ->name('seller.products.destroy');
 
-    Route::get('/lapak/verifikasi', [SellerWebController::class, 'verify'])->name('seller.verify');
+    Route::get('/lapak/verifikasi', [SellerWebController::class, 'verify'])
+        ->middleware('throttle:api-seller-verify')
+        ->name('seller.verify');
     Route::patch('/lapak/verifikasi/{order_code}', [SellerWebController::class, 'confirmVerify'])
+        ->middleware('throttle:api-seller-verify')
         ->name('seller.verify.confirm');
 
     Route::get('/lapak/riwayat', [SellerWebController::class, 'history'])->name('seller.orders.history');
 
     Route::get('/lapak/akun', [SellerWebController::class, 'account'])->name('seller.account');
+    Route::patch('/lapak/akun-pengguna', [SellerWebController::class, 'updateUserAccount'])->name('seller.user.update');
     Route::patch('/lapak/profil', [SellerWebController::class, 'updateProfile'])->name('seller.profile.update');
     Route::patch('/lapak/status', [SellerWebController::class, 'updateStatus'])->name('seller.status.update');
 });

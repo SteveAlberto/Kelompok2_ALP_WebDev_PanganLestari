@@ -124,15 +124,20 @@ class StoreService
         return $store->fresh();
     }
 
+    public function countPendingPickups(Store $store): int
+    {
+        return Order::where('store_id', $store->id)
+            ->where('status', 'ready_pickup')
+            ->where('pickup_expires_at', '>', Carbon::now('Asia/Makassar'))
+            ->count();
+    }
+
     public function getDashboardSummary(Store $store): array
     {
         $now = Carbon::now('Asia/Makassar');
         $weekStart = $now->copy()->startOfWeek();
 
-        $pendingPickups = Order::where('store_id', $store->id)
-            ->where('status', 'ready_pickup')
-            ->where('pickup_expires_at', '>', $now)
-            ->count();
+        $pendingPickups = $this->countPendingPickups($store);
 
         $activeProducts = Product::where('store_id', $store->id)
             ->where('status', 'available')

@@ -34,6 +34,11 @@
             }
         }
     }
+
+    $viewerRole = auth()->check() ? auth()->user()->roleName() : 'guest';
+    $isPreviewRole = in_array($viewerRole, ['seller', 'admin'], true);
+    $hasActiveCatalogFilter = ($searchQuery !== '' || $activeDistrict !== '' || $activeCategory !== '' || $activeStoreId !== '' || $availableNow);
+    $neutralPhotoPlaceholder = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='16' fill='%23EAF3ED'/%3E%3Cpath d='M60 34c-14 0-24 10-24 24 0 16 14 28 24 28s24-12 24-28c0-14-10-24-24-24zm0 8c6 0 11 4 13 10-6 2-13 6-18 13-3-3-5-7-5-11 0-7 4-12 10-12z' fill='%231F5E3B' opacity='0.55'/%3E%3C/svg%3E";
 @endphp
 
 <x-buyer.desktop-navbar
@@ -106,9 +111,21 @@
             </p>
         </div>
         <span class="hidden shrink-0 rounded-full border border-border-organic bg-surface px-[12px] py-[5px] text-[12px] leading-[16px] font-semibold text-ink tabular-nums lg:inline-flex">
-            {{ $activeStoreCount ?? 3 }} Lapak Aktif Hari Ini
+            {{ $activeStoreCount ?? 0 }} {{ $hasActiveCatalogFilter ? 'Lapak Ditemukan' : 'Lapak Aktif Hari Ini' }}
         </span>
     </aside>
+
+    @if ($isPreviewRole)
+        <div role="status" class="flex flex-wrap items-center justify-between gap-[8px] rounded-[12px] border border-[#F3D9B1] bg-warning-bg px-[14px] py-[10px] text-[13px] leading-[18px] text-warning-text">
+            <span>
+                <strong class="font-semibold">Mode Pratinjau Katalog ({{ $viewerRole === 'seller' ? 'Penjual' : 'Admin' }})</strong> — Pemesanan bahan baku hanya tersedia untuk akun Pembeli.
+            </span>
+            <a href="{{ $viewerRole === 'seller' ? route('seller.dashboard') : route('admin.reports') }}"
+               class="font-semibold text-primary underline underline-offset-2 hover:text-primary-hover">
+                Kembali ke {{ $viewerRole === 'seller' ? 'Dasbor Lapak' : 'Panel Admin' }}
+            </a>
+        </div>
+    @endif
 
     @if ($activeStoreId)
         <div class="flex items-center gap-[8px]">
@@ -211,8 +228,10 @@
                         $pphoto = asset('images/demo/wortel.png');
                     } elseif (str_contains($pnameLower, 'buncis') || str_contains($pnameLower, 'bayam')) {
                         $pphoto = asset('images/demo/buncis.png');
-                    } else {
+                    } elseif (str_contains($pnameLower, 'tomat') || str_contains($pnameLower, 'cabai')) {
                         $pphoto = asset('images/demo/tomat-1.png');
+                    } else {
+                        $pphoto = $neutralPhotoPlaceholder;
                     }
                     $isAvailable = $pstock > 0 && data_get($product, 'status', 'available') === 'available';
                     $pweight = (float) data_get($product, 'weight_kg_per_unit', 0.5);
@@ -222,6 +241,19 @@
                     $storeAddress = data_get($store, 'address');
                     $storeDistrict = data_get($store, 'district');
                     $storeRating = number_format((float) data_get($store, 'average_rating', 0), 1);
+                    $isStoreOpen = (bool) data_get($store, 'is_open', true);
+                    $isScheduledTomorrow = (bool) data_get($product, 'is_scheduled_tomorrow', false);
+                    $isBeforeStart = (bool) data_get($product, 'is_before_start', false);
+                    $isSessionClosed = (bool) data_get($product, 'is_session_closed', false);
+                    $canOrderNow = $isAvailable && $isStoreOpen && ! $isScheduledTomorrow && ! $isBeforeStart && ! $isSessionClosed;
+
+                    $unavailableLabel = ! $isStoreOpen
+                        ? 'Lapak Tutup'
+                        : ($isScheduledTomorrow
+                            ? 'Tersedia Besok'
+                            : ($isBeforeStart
+                                ? 'Buka ' . $pstart
+                                : ($isSessionClosed ? 'Sesi Berakhir' : 'Stok Habis')));
 
                     $cartPayload = [
                         'product_id' => (int) $pid,
@@ -260,10 +292,19 @@
                                    class="text-[16px] leading-[22px] font-semibold text-ink hover:text-primary">
                                     {{ $pname }} · {{ $punit }}
                                 </a>
-                                <div>
+                                <div class="flex flex-wrap items-center gap-[6px]">
                                     <span class="inline-flex rounded-full bg-warning-bg px-[8px] py-[4px] text-[12px] leading-[16px] font-semibold text-warning-text">
                                         {{ $pcondition }}
                                     </span>
+                                    @if (! $isStoreOpen)
+                                        <span class="inline-flex rounded-full bg-danger-bg px-[8px] py-[4px] text-[12px] leading-[16px] font-semibold text-danger-text">
+                                            Lapak Tutup
+                                        </span>
+                                    @elseif ($isScheduledTomorrow)
+                                        <span class="inline-flex rounded-full bg-soft-sage px-[8px] py-[4px] text-[12px] leading-[16px] font-semibold text-primary">
+                                            Tersedia Besok
+                                        </span>
+                                    @endif
                                 </div>
                                 <div class="flex items-baseline gap-[8px] pt-[2px]">
                                     <span class="text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-primary tabular-nums">
@@ -292,7 +333,12 @@
                                 </p>
                             </div>
 
-                            @if ($isAvailable)
+                            @if ($isPreviewRole)
+                                <a href="{{ route('products.show', $pid) }}"
+                                   class="flex min-h-[44px] shrink-0 items-center justify-center rounded-[12px] border border-border-organic bg-canvas px-[14px] text-[13px] leading-[18px] font-semibold text-ink transition hover:border-primary/40">
+                                    Lihat
+                                </a>
+                            @elseif ($canOrderNow)
                                 <div class="shrink-0"
                                      data-cart-control
                                      data-variant="mobile"
@@ -307,7 +353,7 @@
                                 <button type="button"
                                         disabled
                                         class="flex min-h-[44px] shrink-0 cursor-not-allowed items-center justify-center rounded-[12px] border border-border-organic bg-canvas px-[14px] text-[13px] leading-[18px] font-semibold text-muted">
-                                    Stok Habis
+                                    {{ $unavailableLabel }}
                                 </button>
                             @endif
                         </div>
@@ -330,10 +376,19 @@
                                 {{ $pname }} · {{ $punit }}
                             </a>
 
-                            <div>
+                            <div class="flex flex-wrap items-center gap-[6px]">
                                 <span class="inline-flex rounded-full bg-warning-bg px-[10px] py-[4px] text-[12px] leading-[16px] font-semibold text-warning-text">
                                     {{ $pcondition }}
                                 </span>
+                                @if (! $isStoreOpen)
+                                    <span class="inline-flex rounded-full bg-danger-bg px-[10px] py-[4px] text-[12px] leading-[16px] font-semibold text-danger-text">
+                                        Lapak Tutup
+                                    </span>
+                                @elseif ($isScheduledTomorrow)
+                                    <span class="inline-flex rounded-full bg-soft-sage px-[10px] py-[4px] text-[12px] leading-[16px] font-semibold text-primary">
+                                        Tersedia Besok
+                                    </span>
+                                @endif
                             </div>
 
                             <div class="flex items-baseline gap-[8px]">
@@ -360,7 +415,14 @@
                                 </p>
                             </div>
 
-                            @if ($isAvailable)
+                            @if ($isPreviewRole)
+                                <div class="mt-[8px]">
+                                    <a href="{{ route('products.show', $pid) }}"
+                                       class="flex min-h-[44px] w-full items-center justify-center rounded-[12px] border border-border-organic bg-canvas px-[16px] text-[14px] leading-[18px] font-semibold text-ink transition hover:border-primary/40">
+                                        Lihat Detail
+                                    </a>
+                                </div>
+                            @elseif ($canOrderNow)
                                 <div class="mt-[8px]"
                                      data-cart-control
                                      data-variant="desktop"
@@ -376,7 +438,7 @@
                                     <button type="button"
                                             disabled
                                             class="flex min-h-[44px] w-full cursor-not-allowed items-center justify-center rounded-[12px] border border-border-organic bg-canvas px-[16px] text-[14px] leading-[18px] font-semibold text-muted">
-                                        Stok Habis
+                                        {{ $unavailableLabel }}
                                     </button>
                                 </div>
                             @endif

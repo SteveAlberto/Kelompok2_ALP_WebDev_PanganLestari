@@ -19,20 +19,23 @@
     $pstart = str_replace(':', '.', $pstartRaw);
     $pdeadline = str_replace(':', '.', $pdeadlineRaw);
     $pweight = (float) data_get($product, 'weight_kg_per_unit', 0.5);
+    $neutralPhotoPlaceholder = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='16' fill='%23EAF3ED'/%3E%3Cpath d='M60 34c-14 0-24 10-24 24 0 16 14 28 24 28s24-12 24-28c0-14-10-24-24-24zm0 8c6 0 11 4 13 10-6 2-13 6-18 13-3-3-5-7-5-11 0-7 4-12 10-12z' fill='%231F5E3B' opacity='0.55'/%3E%3C/svg%3E";
     $photoUrls = array_values(array_filter(data_get($product, 'photo_urls', [data_get($product, 'photo_url')])));
     if (empty($photoUrls)) {
         $pnameLower = mb_strtolower((string) $pname);
         if (str_contains($pnameLower, 'tomat')) {
             $photoUrls = [asset('images/demo/tomat-1.png'), asset('images/demo/tomat-2.png')];
+        } elseif (str_contains($pnameLower, 'cabai')) {
+            $photoUrls = [asset('images/demo/tomat-1.png')];
         } elseif (str_contains($pnameLower, 'wortel') || str_contains($pnameLower, 'bawang') || str_contains($pnameLower, 'paket')) {
             $photoUrls = [asset('images/demo/wortel.png')];
         } elseif (str_contains($pnameLower, 'buncis') || str_contains($pnameLower, 'bayam')) {
             $photoUrls = [asset('images/demo/buncis.png')];
         } else {
-            $photoUrls = [asset('images/demo/tomat-1.png')];
+            $photoUrls = [$neutralPhotoPlaceholder];
         }
     }
-    $primaryPhoto = $photoUrls[0] ?? '';
+    $primaryPhoto = $photoUrls[0] ?? $neutralPhotoPlaceholder;
     $isAvailable = $pstock > 0 && data_get($product, 'status', 'available') === 'available';
     $pcategories = data_get($product, 'categories', []);
     $store = data_get($product, 'store', []);
@@ -44,6 +47,23 @@
     $storeMapsUrl = data_get($store, 'maps_url');
     $storeRating = number_format((float) data_get($store, 'average_rating', 0), 1);
     $storeRatingCount = (int) data_get($store, 'rating_count', 0);
+    $isStoreOpen = (bool) data_get($store, 'is_open', true);
+    $isScheduledTomorrow = (bool) data_get($product, 'is_scheduled_tomorrow', false);
+    $isBeforeStart = (bool) data_get($product, 'is_before_start', false);
+    $isSessionClosed = (bool) data_get($product, 'is_session_closed', false);
+    $viewerRole = auth()->check() ? auth()->user()->roleName() : 'guest';
+    $isPreviewRole = in_array($viewerRole, ['seller', 'admin'], true);
+    $canOrderNow = ! $isPreviewRole && $isAvailable && $isStoreOpen && ! $isScheduledTomorrow && ! $isBeforeStart && ! $isSessionClosed;
+
+    $disabledCtaLabel = $isPreviewRole
+        ? 'Mode Pratinjau (Khusus Pembeli)'
+        : (! $isStoreOpen
+            ? 'Lapak Sedang Tutup'
+            : ($isScheduledTomorrow
+                ? 'Tersedia Besok Pukul ' . $pstart . ' WITA'
+                : ($isBeforeStart
+                    ? 'Sesi Buka Pukul ' . $pstart . ' WITA'
+                    : ($isSessionClosed ? 'Sesi Hari Ini Berakhir' : 'Stok Habis'))));
 
     $detailCartPayload = [
         'product_id' => (int) $pid,
@@ -74,13 +94,13 @@
            class="-ml-[8px] flex size-[48px] shrink-0 items-center justify-center rounded-[12px] transition hover:bg-border-organic/50">
             <img src="{{ asset('images/icons/arrow-left.svg') }}" alt="" class="h-[24px] w-[24px]">
         </a>
-        <h1 class="text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-ink">
+        <p class="text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-ink">
             Detail Bahan
-        </h1>
+        </p>
     </div>
 </header>
 
-<main class="mx-auto w-full max-w-[768px] px-[16px] pt-[16px] pb-[150px] lg:max-w-[1040px] lg:px-[24px] lg:pt-[24px] lg:pb-[104px]">
+<main class="mx-auto w-full max-w-[768px] px-[16px] pt-[16px] pb-[224px] lg:max-w-[1040px] lg:px-[24px] lg:pt-[24px] lg:pb-[104px]">
     <nav aria-label="Breadcrumb" class="mb-[16px] hidden items-center gap-[8px] text-[13px] font-medium text-muted lg:flex">
         <a href="{{ route('catalog.index') }}" class="hover:text-primary">Katalog Belanja</a>
         <span>/</span>
@@ -175,9 +195,20 @@
             <article class="flex flex-col gap-[12px] rounded-[16px] border border-border-organic bg-surface p-[17px] shadow-[0_2px_4px_rgba(28,36,30,0.04)]">
                 <div class="flex items-start justify-between gap-[12px]">
                     <div class="flex min-w-0 flex-col gap-[6px]">
-                        <h2 class="text-[16px] leading-[22px] font-semibold text-ink">
-                            {{ $storeName }}
-                        </h2>
+                        <div class="flex flex-wrap items-center gap-[8px]">
+                            <h2 class="text-[16px] leading-[22px] font-semibold text-ink">
+                                {{ $storeName }}
+                            </h2>
+                            @if (! $isStoreOpen)
+                                <span class="inline-flex rounded-full bg-danger-bg px-[8px] py-[2px] text-[11px] leading-[16px] font-semibold text-danger-text">
+                                    Lapak Tutup
+                                </span>
+                            @elseif ($isScheduledTomorrow)
+                                <span class="inline-flex rounded-full bg-soft-sage px-[8px] py-[2px] text-[11px] leading-[16px] font-semibold text-primary">
+                                    Tersedia Besok
+                                </span>
+                            @endif
+                        </div>
                         <a href="{{ url('/toko/' . $storeId . '/ulasan') }}"
                            class="inline-flex w-fit items-center gap-[4px] rounded-full border border-[#E2E6E3] bg-[#F5F7F5] px-[12px] py-[4px] text-[12px] leading-[16px] font-semibold transition hover:border-primary/40">
                             <span class="text-star">★</span>
@@ -243,7 +274,7 @@
                     </div>
                 </div>
 
-                @if ($isAvailable)
+                @if ($canOrderNow)
                     <button type="button"
                             data-detail-add
                             data-product='@json($detailCartPayload)'
@@ -254,7 +285,7 @@
                     <button type="button"
                             disabled
                             class="flex min-h-[48px] w-full cursor-not-allowed items-center justify-center rounded-[12px] border border-border-organic bg-canvas px-[16px] text-[15px] leading-[20px] font-semibold text-muted">
-                        Stok Habis
+                        {{ $disabledCtaLabel }}
                     </button>
                 @endif
             </section>
@@ -262,7 +293,7 @@
     </div>
 </main>
 
-<x-buyer.cart-modal :catalog-url="route('catalog.index')" />
+<x-buyer.cart-modal :catalog-url="route('catalog.index')" mobile-bar-bottom="bottom-[144px]" />
 
 <footer class="fixed inset-x-0 bottom-0 z-30 border-t border-border-organic bg-surface px-[16px] pt-[12px] pb-[14px] shadow-[0_-4px_8px_rgba(28,36,30,0.06)] lg:hidden">
     <div class="mx-auto flex max-w-[768px] flex-col gap-[8px]">
@@ -293,7 +324,7 @@
             </div>
         </div>
 
-        @if ($isAvailable)
+        @if ($canOrderNow)
             <button type="button"
                     data-detail-add
                     data-product='@json($detailCartPayload)'
@@ -304,7 +335,7 @@
             <button type="button"
                     disabled
                     class="flex min-h-[48px] w-full cursor-not-allowed items-center justify-center rounded-[12px] border border-border-organic bg-canvas px-[16px] text-[15px] leading-[20px] font-semibold text-muted">
-                Stok Habis
+                {{ $disabledCtaLabel }}
             </button>
         @endif
     </div>

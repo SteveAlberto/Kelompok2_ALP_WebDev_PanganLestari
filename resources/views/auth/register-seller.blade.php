@@ -146,6 +146,9 @@
                             </div>
                         </div>
                     </div>
+                    <p id="pickup-hours-error" class="hidden text-[12px] font-medium text-danger-text">
+                        Jam tutup harus lebih akhir daripada jam buka lapak.
+                    </p>
                     @error('pickup_hours')
                         <p class="text-[12px] font-medium text-danger-text">{{ $message }}</p>
                     @enderror
@@ -194,12 +197,22 @@
         const openInput = document.getElementById('open_time');
         const closeInput = document.getElementById('close_time');
         const hiddenInput = document.getElementById('pickup-hours-input');
+        const hoursError = document.getElementById('pickup-hours-error');
+        const sellerForm = hiddenInput ? hiddenInput.closest('form') : null;
+
+        function validateHours() {
+            if (!openInput || !closeInput) return true;
+            const valid = (closeInput.value || '') > (openInput.value || '');
+            hoursError?.classList.toggle('hidden', valid);
+            return valid;
+        }
 
         function syncPickupHours() {
             if (!openInput || !closeInput || !hiddenInput) return;
             const openVal = openInput.value || '08:00';
             const closeVal = closeInput.value || '19:00';
             hiddenInput.value = `${openVal}-${closeVal} WITA`;
+            validateHours();
         }
 
         if (openInput && closeInput) {
@@ -207,6 +220,14 @@
             closeInput.addEventListener('change', syncPickupHours);
             syncPickupHours();
         }
+
+        sellerForm?.addEventListener('submit', (e) => {
+            syncPickupHours();
+            if (!validateHours()) {
+                e.preventDefault();
+                closeInput?.focus();
+            }
+        });
     })();
 </script>
 @endpush

@@ -106,9 +106,9 @@
                     <path d="M19 12H5"/>
                 </svg>
             </a>
-            <h1 class="text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-ink">
+            <p class="text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-ink">
                 {{ $isEdit ? 'Edit Stok Bahan Baku' : 'Tambah Stok Bahan Baku' }}
-            </h1>
+            </p>
         </div>
     </header>
 
@@ -173,11 +173,11 @@
                         <path d="M19 3v4"/>
                         <path d="M17 5h4"/>
                     </svg>
-                    <span class="text-[15px] leading-[20px] font-semibold text-primary">
-                        + Tambah Foto (Maks. 2 foto)
+                    <span id="photo-trigger-title" class="text-[15px] leading-[20px] font-semibold text-primary">
+                        {{ $existingPhoto1 ? ($existingPhoto2 ? 'Ganti Foto Tambahan (2/2 terisi)' : '+ Tambah Foto Kedua (1/2 terisi)') : '+ Pilih Foto Utama (Maks. 2 foto)' }}
                     </span>
-                    <span class="text-[12px] leading-[16px] text-muted">
-                        Ketuk untuk memilih Foto Utama atau Foto Tambahan
+                    <span id="photo-trigger-subtitle" class="text-[12px] leading-[16px] text-muted">
+                        {{ $existingPhoto1 ? 'Ketuk untuk memilih Foto 2, atau gunakan tombol "Ganti Foto" pada slot di bawah' : 'Ketuk untuk memilih Foto 1 (Utama)' }}
                     </span>
                 </button>
                 <p class="text-[14px] leading-[20px] text-muted">
@@ -411,8 +411,8 @@
                                name="original_price"
                                type="number"
                                inputmode="numeric"
-                               min="500"
-                               step="500"
+                               min="100"
+                               step="1"
                                required
                                value="{{ $originalPriceVal }}"
                                placeholder="14000"
@@ -427,8 +427,8 @@
                                name="discount_price"
                                type="number"
                                inputmode="numeric"
-                               min="500"
-                               step="500"
+                               min="100"
+                               step="1"
                                required
                                value="{{ $discountPriceVal }}"
                                placeholder="7500"
@@ -462,7 +462,7 @@
                         <input id="input-stock"
                                name="stock"
                                type="number"
-                               min="0"
+                               min="{{ $isEdit ? 0 : 1 }}"
                                max="999"
                                required
                                value="{{ $stockVal }}"
@@ -515,18 +515,27 @@
             </section>
 
             @if ($isEdit)
+                @php
+                    $wasExpired = $statusVal === 'expired';
+                    $effectiveStatusVal = $wasExpired ? ((int) $stockVal > 0 ? 'available' : 'sold_out') : $statusVal;
+                @endphp
                 <section class="flex flex-col gap-2">
                     <p class="text-[14px] leading-[18px] font-semibold text-ink">
                         Status Stok di Lapak
                     </p>
+                    @if ($wasExpired)
+                        <div class="rounded-[12px] border border-[#F3D9B1] bg-warning-bg px-3.5 py-2.5 text-[13px] leading-[18px] text-warning-text">
+                            Stok ini sebelumnya berstatus <strong class="font-semibold">Kedaluwarsa</strong> karena melewati jam pengambilan. Perbarui jam sesi dan simpan sebagai <strong class="font-semibold">Tersedia</strong> untuk menayangkan kembali.
+                        </div>
+                    @endif
                     <div class="grid grid-cols-2 gap-2">
-                        <label class="status-pill flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] border px-3 py-3 text-[14px] font-semibold transition cursor-pointer {{ $statusVal === 'available' ? 'border-primary bg-soft-sage text-primary' : 'border-border-organic bg-surface text-muted' }}">
-                            <input type="radio" name="status" value="available" @checked($statusVal === 'available') class="sr-only status-radio">
+                        <label class="status-pill flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] border px-3 py-3 text-[14px] font-semibold transition cursor-pointer {{ $effectiveStatusVal === 'available' ? 'border-primary bg-soft-sage text-primary' : 'border-border-organic bg-surface text-muted' }}">
+                            <input type="radio" name="status" value="available" @checked($effectiveStatusVal === 'available') class="sr-only status-radio">
                             <span class="size-2 rounded-full bg-primary"></span>
                             <span>Tersedia</span>
                         </label>
-                        <label class="status-pill flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] border px-3 py-3 text-[14px] font-semibold transition cursor-pointer {{ $statusVal === 'sold_out' ? 'border-discount bg-warning-bg text-warning-text' : 'border-border-organic bg-surface text-muted' }}">
-                            <input type="radio" name="status" value="sold_out" @checked($statusVal === 'sold_out') class="sr-only status-radio">
+                        <label class="status-pill flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] border px-3 py-3 text-[14px] font-semibold transition cursor-pointer {{ $effectiveStatusVal === 'sold_out' ? 'border-discount bg-warning-bg text-warning-text' : 'border-border-organic bg-surface text-muted' }}">
+                            <input type="radio" name="status" value="sold_out" @checked($effectiveStatusVal === 'sold_out') class="sr-only status-radio">
                             <span class="size-2 rounded-full bg-discount"></span>
                             <span>Habis Terjual</span>
                         </label>
@@ -543,7 +552,7 @@
                 <textarea id="input-description"
                           name="description"
                           rows="3"
-                          maxlength="500"
+                          maxlength="1000"
                           placeholder="Kulit kurang mulus tapi daging padat &amp; segar. Cocok untuk sambal/tumis."
                           class="w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[14px] leading-[20px] text-ink placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">{{ $descriptionVal }}</textarea>
             </section>
@@ -597,6 +606,26 @@
             photoErrorEl.classList.add('hidden');
         };
 
+        const triggerTitle = document.getElementById('photo-trigger-title');
+        const triggerSubtitle = document.getElementById('photo-trigger-subtitle');
+
+        const syncPhotoTriggerLabel = () => {
+            const has1 = (photo1Input?.files && photo1Input.files.length > 0) ||
+                !document.getElementById('preview-img-1')?.classList.contains('hidden');
+            const has2 = (photo2Input?.files && photo2Input.files.length > 0) ||
+                (!document.getElementById('preview-img-2')?.classList.contains('hidden') && !(removePhoto2Checkbox?.checked));
+            if (triggerTitle) {
+                triggerTitle.textContent = !has1
+                    ? '+ Pilih Foto Utama (Maks. 2 foto)'
+                    : (has2 ? 'Ganti Foto Tambahan (2/2 terisi)' : '+ Tambah Foto Kedua (1/2 terisi)');
+            }
+            if (triggerSubtitle) {
+                triggerSubtitle.textContent = !has1
+                    ? 'Ketuk untuk memilih Foto 1 (Utama)'
+                    : 'Ketuk untuk memilih Foto 2, atau gunakan tombol "Ganti Foto" pada slot di bawah';
+            }
+        };
+
         const bindPhotoPreview = (inputEl, imgId, placeholderId, metaId, isSecond = false) => {
             if (!inputEl) return;
             inputEl.addEventListener('change', () => {
@@ -637,6 +666,7 @@
                         photo2RemovedBadge?.classList.add('hidden');
                         photo2RemovedBadge?.classList.remove('flex');
                     }
+                    syncPhotoTriggerLabel();
                 };
                 reader.readAsDataURL(file);
             });
@@ -644,6 +674,7 @@
 
         bindPhotoPreview(photo1Input, 'preview-img-1', 'preview-placeholder-1', 'photo-meta-1', false);
         bindPhotoPreview(photo2Input, 'preview-img-2', 'preview-placeholder-2', 'photo-meta-2', true);
+        syncPhotoTriggerLabel();
 
         photoTrigger?.addEventListener('click', () => {
             const hasPhoto1 = (photo1Input?.files && photo1Input.files.length > 0) ||
@@ -791,10 +822,11 @@
         };
         statusRadios.forEach((r) => r.addEventListener('change', syncStatusUI));
 
+        const minStockVal = @json($isEdit ? 0 : 1);
         document.getElementById('stock-decrement')?.addEventListener('click', () => {
             if (!stockInput) return;
-            const current = parseInt(stockInput.value || '0', 10);
-            stockInput.value = String(Math.max(0, current - 1));
+            const current = parseInt(stockInput.value || String(minStockVal), 10);
+            stockInput.value = String(Math.max(minStockVal, current - 1));
             syncUnitAndStock();
         });
         document.getElementById('stock-increment')?.addEventListener('click', () => {

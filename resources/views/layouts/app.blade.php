@@ -12,20 +12,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <style>
-        select.appearance-none {
-            -webkit-appearance: none !important;
-            -moz-appearance: none !important;
-            appearance: none !important;
-            background-image: none !important;
-        }
-        select.appearance-none::-ms-expand {
-            display: none !important;
-        }
-        select.appearance-none::picker-icon {
-            display: none !important;
-        }
-    </style>
     @stack('styles')
 </head>
 <body class="min-h-screen bg-canvas text-ink font-sans antialiased">

@@ -57,10 +57,10 @@
         if (str_contains($lower, 'buncis') || str_contains($lower, 'bayam') || str_contains($lower, 'sayur')) {
             return asset('images/demo/buncis.png');
         }
-        if (str_contains($lower, 'tomat')) {
+        if (str_contains($lower, 'tomat') || str_contains($lower, 'cabai')) {
             return asset('images/demo/tomat-1.png');
         }
-        return asset('images/demo/tomat-2.png');
+        return $fallbackSvg;
     };
 @endphp
 
@@ -95,7 +95,10 @@
         <section aria-label="Daftar stok lapak" class="flex flex-col gap-3">
             @forelse ($productItems as $product)
                 @php
-                    $isSoldOut = ($product->status ?? 'available') === 'sold_out' || (int) ($product->stock ?? 0) <= 0;
+                    $isExpired = ($product->status ?? 'available') === 'expired';
+                    $isSoldOut = ! $isExpired && (($product->status ?? 'available') === 'sold_out' || (int) ($product->stock ?? 0) <= 0);
+                    $isInactive = $isExpired || $isSoldOut;
+                    $soldToday = (int) ($product->sold_today ?? 0);
                     $unitText = $product->unit ?? '1 kg';
                     $stockUnitLabel = $unitLabelFor($unitText);
                     $editUrl = \Illuminate\Support\Facades\Route::has('seller.products.edit')
@@ -112,22 +115,26 @@
                     $photoUrl = $resolveProductPhoto($product->photo_url ?? null, (string) ($product->name ?? ''));
                 @endphp
 
-                <article class="flex flex-col gap-3 rounded-[16px] border border-border-organic bg-surface p-3 {{ $isSoldOut ? '' : 'shadow-[0_2px_4px_rgba(28,36,30,0.04)]' }}">
+                <article class="flex flex-col gap-3 rounded-[16px] border border-border-organic bg-surface p-3 {{ $isInactive ? '' : 'shadow-[0_2px_4px_rgba(28,36,30,0.04)]' }}">
                     <div class="flex items-start gap-3">
                         <div class="relative size-20 shrink-0 overflow-hidden rounded-[12px] bg-canvas">
                             <img src="{{ $photoUrl }}"
                                  alt="{{ $product->name }}"
                                  loading="lazy"
                                  onerror="this.onerror=null;this.src='{{ $fallbackSvg }}';"
-                                 class="size-full object-cover {{ $isSoldOut ? 'grayscale opacity-75' : '' }}">
+                                 class="size-full object-cover {{ $isInactive ? 'grayscale opacity-75' : '' }}">
                         </div>
 
                         <div class="flex min-w-0 flex-1 flex-col gap-1">
                             <div class="flex items-start justify-between gap-2">
-                                <h2 class="text-[16px] leading-[22px] font-semibold {{ $isSoldOut ? 'text-muted' : 'text-ink' }}">
+                                <h2 class="text-[16px] leading-[22px] font-semibold {{ $isInactive ? 'text-muted' : 'text-ink' }}">
                                     {{ $product->name }} · {{ $unitText }}
                                 </h2>
-                                @if ($isSoldOut)
+                                @if ($isExpired)
+                                    <span class="shrink-0 rounded-full bg-warning-bg px-2.5 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-warning-text">
+                                        Kedaluwarsa
+                                    </span>
+                                @elseif ($isSoldOut)
                                     <span class="shrink-0 rounded-full border border-border-organic bg-canvas px-2.5 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-muted">
                                         Habis Terjual
                                     </span>
@@ -135,7 +142,7 @@
                             </div>
 
                             <p class="flex items-baseline gap-2 tabular-nums">
-                                <span class="{{ $isSoldOut ? 'text-[16px] leading-[22px] font-semibold text-muted' : 'text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-discount' }}">
+                                <span class="{{ $isInactive ? 'text-[16px] leading-[22px] font-semibold text-muted' : 'text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-primary' }}">
                                     Rp {{ number_format((int) ($product->discount_price ?? 0), 0, ',', '.') }}
                                 </span>
                                 @if (!empty($product->original_price) && (int) $product->original_price > (int) ($product->discount_price ?? 0))
@@ -145,7 +152,7 @@
                                 @endif
                             </p>
 
-                            @if (!$isSoldOut && !empty($product->condition_note))
+                            @if (!$isInactive && !empty($product->condition_note))
                                 <div class="pt-0.5">
                                     <span class="inline-flex items-center rounded-full bg-warning-bg px-2.5 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-warning-text">
                                         {{ $product->condition_note }}
@@ -154,8 +161,10 @@
                             @endif
 
                             <p class="text-[14px] leading-[20px] text-muted tabular-nums">
-                                @if ($isSoldOut)
-                                    Terjual {{ (int) ($product->sold_today ?? 6) }} {{ $stockUnitLabel }} hari ini
+                                @if ($isExpired)
+                                    Sesi {{ $pickupStart }}–{{ $pickupDeadline }} berakhir · Sisa {{ (int) ($product->stock ?? 0) }} {{ $stockUnitLabel }}
+                                @elseif ($isSoldOut)
+                                    {{ $soldToday > 0 ? "Terjual {$soldToday} {$stockUnitLabel} hari ini" : 'Stok habis · Belum terjual hari ini' }}
                                 @else
                                     Sisa {{ (int) ($product->stock ?? 0) }} {{ $stockUnitLabel }} · Tersedia {{ $pickupStart }}–{{ $pickupDeadline }}
                                 @endif
@@ -163,11 +172,11 @@
                         </div>
                     </div>
 
-                    @if ($isSoldOut)
+                    @if ($isExpired || $isSoldOut)
                         <div class="flex items-center gap-2 border-t border-border-organic pt-2.5">
                             <a href="{{ $editUrl }}"
                                class="flex min-h-[48px] flex-1 items-center justify-center rounded-[12px] border border-primary bg-surface px-3 py-3 text-[14px] leading-[18px] font-semibold text-primary transition hover:bg-soft-sage">
-                                Isi Stok Lagi
+                                {{ $isExpired ? 'Aktifkan Ulang' : 'Isi Stok Lagi' }}
                             </a>
                             <button type="button"
                                     data-delete-trigger
@@ -278,7 +287,7 @@
                     <line x1="12" x2="12.01" y1="16" y2="16"/>
                 </svg>
                 <div>
-                    <p class="font-semibold">Produk tidak dapat dihapus (PRODUCT_HAS_ACTIVE_ORDERS)</p>
+                    <p class="font-semibold">Produk belum bisa dihapus</p>
                     <p class="mt-0.5 text-danger-text/90">Produk masih memiliki pesanan aktif yang menunggu diambil pembeli. Selesaikan verifikasi pengambilan terlebih dahulu atau tandai stok habis.</p>
                 </div>
             </div>
@@ -357,7 +366,10 @@
                     <tbody class="divide-y divide-border-organic">
                         @forelse ($productItems as $product)
                             @php
-                                $isSoldOut = ($product->status ?? 'available') === 'sold_out' || (int) ($product->stock ?? 0) <= 0;
+                                $isExpired = ($product->status ?? 'available') === 'expired';
+                                $isSoldOut = ! $isExpired && (($product->status ?? 'available') === 'sold_out' || (int) ($product->stock ?? 0) <= 0);
+                                $isInactive = $isExpired || $isSoldOut;
+                                $soldToday = (int) ($product->sold_today ?? 0);
                                 $unitText = $product->unit ?? '1 kg';
                                 $stockUnitLabel = $unitLabelFor($unitText);
                                 $editUrl = \Illuminate\Support\Facades\Route::has('seller.products.edit')
@@ -381,10 +393,10 @@
                                                  alt="{{ $product->name }}"
                                                  loading="lazy"
                                                  onerror="this.onerror=null;this.src='{{ $fallbackSvg }}';"
-                                                 class="size-full object-cover {{ $isSoldOut ? 'grayscale opacity-75' : '' }}">
+                                                 class="size-full object-cover {{ $isInactive ? 'grayscale opacity-75' : '' }}">
                                         </div>
                                         <div class="min-w-0">
-                                            <p class="text-[16px] leading-[22px] font-semibold {{ $isSoldOut ? 'text-muted' : 'text-ink' }}">
+                                            <p class="text-[16px] leading-[22px] font-semibold {{ $isInactive ? 'text-muted' : 'text-ink' }}">
                                                 {{ $product->name }} · {{ $unitText }}
                                             </p>
                                             @if (!empty($product->category_names))
@@ -396,7 +408,11 @@
                                     </div>
                                 </td>
                                 <td class="px-4 py-3.5">
-                                    @if ($isSoldOut)
+                                    @if ($isExpired)
+                                        <span class="inline-flex items-center rounded-full bg-warning-bg px-3 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-warning-text">
+                                            Kedaluwarsa
+                                        </span>
+                                    @elseif ($isSoldOut)
                                         <span class="inline-flex items-center rounded-full border border-border-organic bg-canvas px-3 py-1 text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-muted">
                                             Habis Terjual
                                         </span>
@@ -407,7 +423,7 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3.5 tabular-nums whitespace-nowrap">
-                                    <p class="text-[16px] leading-[22px] font-semibold {{ $isSoldOut ? 'text-muted' : 'text-primary' }}">
+                                    <p class="text-[16px] leading-[22px] font-semibold {{ $isInactive ? 'text-muted' : 'text-primary' }}">
                                         Rp {{ number_format((int) ($product->discount_price ?? 0), 0, ',', '.') }}
                                     </p>
                                     @if (!empty($product->original_price) && (int) $product->original_price > (int) ($product->discount_price ?? 0))
@@ -416,19 +432,21 @@
                                         </p>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3.5 text-[14px] leading-[20px] tabular-nums {{ $isSoldOut ? 'text-muted' : 'text-ink' }}">
-                                    @if ($isSoldOut)
-                                        Terjual {{ (int) ($product->sold_today ?? 6) }} {{ $stockUnitLabel }} hari ini
+                                <td class="px-4 py-3.5 text-[14px] leading-[20px] tabular-nums {{ $isInactive ? 'text-muted' : 'text-ink' }}">
+                                    @if ($isExpired)
+                                        Sesi {{ $pickupStart }}–{{ $pickupDeadline }} berakhir · Sisa {{ (int) ($product->stock ?? 0) }} {{ $stockUnitLabel }}
+                                    @elseif ($isSoldOut)
+                                        {{ $soldToday > 0 ? "Terjual {$soldToday} {$stockUnitLabel} hari ini" : 'Stok habis · Belum terjual hari ini' }}
                                     @else
                                         Sisa {{ (int) ($product->stock ?? 0) }} {{ $stockUnitLabel }} · Tersedia {{ $pickupStart }}–{{ $pickupDeadline }}
                                     @endif
                                 </td>
                                 <td class="px-4 py-3.5">
                                     <div class="flex items-center justify-end gap-2">
-                                        @if ($isSoldOut)
+                                        @if ($isExpired || $isSoldOut)
                                             <a href="{{ $editUrl }}"
                                                class="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-primary bg-surface px-4 py-2.5 text-[14px] leading-[18px] font-semibold text-primary transition hover:bg-soft-sage">
-                                                Isi Stok Lagi
+                                                {{ $isExpired ? 'Aktifkan Ulang' : 'Isi Stok Lagi' }}
                                             </a>
                                         @else
                                             <a href="{{ $editUrl }}"

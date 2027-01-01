@@ -32,8 +32,8 @@ class ProductService
             ->where(function ($q) use ($todayDate, $nowTime) {
                 $q->where('products.pickup_deadline', '>=', $nowTime)
                     ->orWhere(function ($tomorrow) use ($todayDate) {
-                        $tomorrow->whereDate('products.updated_at', $todayDate)
-                            ->whereRaw('TIME(products.updated_at) >= products.pickup_deadline');
+                        $tomorrow->whereDate('products.created_at', $todayDate)
+                            ->whereRaw('TIME(products.created_at) >= products.pickup_deadline');
                     });
             });
 
@@ -100,6 +100,7 @@ class ProductService
     public function countActiveCatalogStores(array $filters): int
     {
         return (int) $this->buildCatalogQuery($filters)
+            ->where('stores.is_open', true)
             ->reorder()
             ->distinct('products.store_id')
             ->count('products.store_id');
@@ -118,6 +119,8 @@ class ProductService
 
     public function listSellerProducts(Store $store)
     {
+        $todayStart = Carbon::now('Asia/Makassar')->startOfDay();
+
         return Product::with(['categories', 'store'])
             ->withCount([
                 'orderItems as active_orders_count' => fn ($q) => $q->whereHas(
@@ -125,6 +128,13 @@ class ProductService
                     fn ($oq) => $oq->where('status', 'ready_pickup')
                 ),
             ])
+            ->withSum([
+                'orderItems as sold_today' => fn ($q) => $q->whereHas(
+                    'order',
+                    fn ($oq) => $oq->where('status', 'completed')
+                        ->where('verified_at', '>=', $todayStart)
+                ),
+            ], 'quantity')
             ->where('store_id', $store->id)
             ->orderByDesc('created_at')
             ->orderByDesc('id')
@@ -330,8 +340,8 @@ class ProductService
         return Product::where('status', 'available')
             ->where('pickup_deadline', '<', $nowTime)
             ->whereNot(function ($q) use ($todayDate) {
-                $q->whereDate('updated_at', $todayDate)
-                    ->whereRaw('TIME(updated_at) >= pickup_deadline');
+                $q->whereDate('created_at', $todayDate)
+                    ->whereRaw('TIME(created_at) >= pickup_deadline');
             })
             ->update(['status' => 'expired']);
     }

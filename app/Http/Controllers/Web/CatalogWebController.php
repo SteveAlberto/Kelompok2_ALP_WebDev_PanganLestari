@@ -102,6 +102,22 @@ class CatalogWebController extends Controller
         $photo2 = $this->mediaStorage->url($product->photo_2_path);
         $store = $product->store;
 
+        $now = Carbon::now('Asia/Makassar');
+        $nowTime = $now->format('H:i:s');
+        $todayDate = $now->toDateString();
+        $createdAt = $product->created_at?->copy()->timezone('Asia/Makassar');
+
+        $pickupStartFull = (string) $product->pickup_start;
+        $pickupDeadlineFull = (string) $product->pickup_deadline;
+
+        $isScheduledTomorrow = $createdAt !== null
+            && $createdAt->toDateString() === $todayDate
+            && $createdAt->format('H:i:s') >= $pickupDeadlineFull
+            && $nowTime >= $pickupDeadlineFull;
+
+        $isBeforeStart = ! $isScheduledTomorrow && $nowTime < $pickupStartFull;
+        $isSessionClosed = ! $isScheduledTomorrow && $nowTime >= $pickupDeadlineFull;
+
         return [
             'id' => $product->id,
             'name' => $product->name,
@@ -114,8 +130,11 @@ class CatalogWebController extends Controller
             'discount_percent' => (int) $product->discount_percent,
             'condition_note' => $product->condition_note,
             'description' => $product->description,
-            'pickup_start' => substr((string) $product->pickup_start, 0, 5),
-            'pickup_deadline' => substr((string) $product->pickup_deadline, 0, 5),
+            'pickup_start' => substr($pickupStartFull, 0, 5),
+            'pickup_deadline' => substr($pickupDeadlineFull, 0, 5),
+            'is_scheduled_tomorrow' => $isScheduledTomorrow,
+            'is_before_start' => $isBeforeStart,
+            'is_session_closed' => $isSessionClosed,
             'status' => $product->status,
             'photo_url' => $photo1,
             'photo_urls' => array_values(array_filter([$photo1, $photo2])),

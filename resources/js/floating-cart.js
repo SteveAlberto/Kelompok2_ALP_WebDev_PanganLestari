@@ -169,7 +169,7 @@ function initFloatingCart() {
         }
 
         try {
-            const url = `/api/v1/products?store_id=${encodeURIComponent(cart.store_id)}&per_page=50`;
+            const url = `/api/v1/products?store_id=${encodeURIComponent(cart.store_id)}&limit=50`;
             const res = await fetch(url, {
                 headers: { Accept: 'application/json' },
                 credentials: 'same-origin',

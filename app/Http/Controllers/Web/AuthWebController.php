@@ -23,8 +23,12 @@ class AuthWebController extends Controller
         private readonly AuthService $authService,
     ) {}
 
-    public function showLogin(): View
+    public function showLogin(Request $request): View
     {
+        if ($request->query('redirect') === 'checkout') {
+            $request->session()->put('url.intended', route('catalog.index', ['open_cart' => 1]));
+        }
+
         return view('auth.login');
     }
 
@@ -51,7 +55,7 @@ class AuthWebController extends Controller
         return match ($user->roleName()) {
             'seller' => redirect()->route('seller.dashboard')->with('success', 'Selamat datang kembali di lapak Anda.'),
             'admin' => redirect()->route('admin.reports')->with('success', 'Berhasil masuk ke panel moderasi admin.'),
-            default => redirect()->route('catalog.index')->with('success', 'Berhasil masuk.'),
+            default => redirect()->intended(route('catalog.index'))->with('success', 'Berhasil masuk.'),
         };
     }
 
@@ -148,6 +152,14 @@ class AuthWebController extends Controller
             'pickup_hours' => ['required', 'string', 'max:60'],
             'maps_url' => ['nullable', 'url', 'max:500'],
         ]);
+
+        if (preg_match('/^(\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2})/', (string) $step2['pickup_hours'], $timeMatches)) {
+            if ($timeMatches[2] <= $timeMatches[1]) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['pickup_hours' => ['Jam tutup harus lebih akhir daripada jam buka lapak.']]);
+            }
+        }
 
         $registrationData = [
             'name' => $step1['name'],

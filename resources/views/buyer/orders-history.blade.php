@@ -111,7 +111,8 @@
                     $itemName = data_get($firstItem, 'product_name', 'Bahan Segar');
                     $itemUnit = data_get($firstItem, 'unit', '500 gr');
                     $itemQty = (int) data_get($firstItem, 'quantity', 1);
-                    $fallbackPhoto = function ($name, $photo) {
+                    $neutralPhotoPlaceholder = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='16' fill='%23EAF3ED'/%3E%3Cpath d='M60 34c-14 0-24 10-24 24 0 16 14 28 24 28s24-12 24-28c0-14-10-24-24-24zm0 8c6 0 11 4 13 10-6 2-13 6-18 13-3-3-5-7-5-11 0-7 4-12 10-12z' fill='%231F5E3B' opacity='0.55'/%3E%3C/svg%3E";
+                    $fallbackPhoto = function ($name, $photo) use ($neutralPhotoPlaceholder) {
                         if (! empty($photo)) {
                             return $photo;
                         }
@@ -122,7 +123,10 @@
                         if (str_contains($lower, 'buncis') || str_contains($lower, 'bayam')) {
                             return asset('images/demo/buncis.png');
                         }
-                        return asset('images/demo/tomat-1.png');
+                        if (str_contains($lower, 'tomat') || str_contains($lower, 'cabai')) {
+                            return asset('images/demo/tomat-1.png');
+                        }
+                        return $neutralPhotoPlaceholder;
                     };
                     $itemPhoto = $fallbackPhoto($itemName, data_get($firstItem, 'photo_url'));
                     $cancelledBy = data_get($order, 'cancelled_by');
@@ -263,6 +267,12 @@
                 </article>
             @endforeach
         </section>
+
+        @if (isset($historyPaginator) && method_exists($historyPaginator, 'hasPages') && $historyPaginator->hasPages())
+            <div class="mt-[16px]">
+                {{ $historyPaginator->appends(request()->query())->links() }}
+            </div>
+        @endif
     @endif
 </main>
 

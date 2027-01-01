@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\UpdateProfileRequest;
 use App\Http\Requests\Order\VerifyOrderRequest;
 use App\Http\Requests\Product\StoreProductRequest;
 use App\Http\Requests\Product\UpdateProductRequest;
@@ -13,6 +14,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Store;
+use App\Services\AuthService;
 use App\Services\DomainException;
 use App\Services\MediaStorageService;
 use App\Services\OrderService;
@@ -32,6 +34,7 @@ class SellerWebController extends Controller
         private readonly ProductService $productService,
         private readonly OrderService $orderService,
         private readonly MediaStorageService $mediaStorage,
+        private readonly AuthService $authService,
     ) {}
 
     public function dashboard(Request $request): View
@@ -62,7 +65,7 @@ class SellerWebController extends Controller
     public function createProduct(Request $request): View
     {
         $store = $this->requireSellerStore($request);
-        $pendingCount = Order::where('store_id', $store->id)->where('status', 'ready_pickup')->count();
+        $pendingCount = $this->storeService->countPendingPickups($store);
 
         return view('seller.product-form', [
             'store' => $this->formatStore($store),
@@ -102,7 +105,7 @@ class SellerWebController extends Controller
             abort(404);
         }
 
-        $pendingCount = Order::where('store_id', $store->id)->where('status', 'ready_pickup')->count();
+        $pendingCount = $this->storeService->countPendingPickups($store);
 
         return view('seller.product-form', [
             'store' => $this->formatStore($store),
@@ -310,19 +313,32 @@ class SellerWebController extends Controller
                 'active_products' => $kpiSummary['active_products'],
             ],
             'orders' => $orders,
+            'ordersPaginator' => $result['orders'],
         ]);
     }
 
     public function account(Request $request): View
     {
         $store = $this->requireSellerStore($request);
-        $pendingCount = Order::where('store_id', $store->id)->where('status', 'ready_pickup')->count();
+        $pendingCount = $this->storeService->countPendingPickups($store);
 
         return view('seller.account', [
             'store' => $this->formatStore($store),
+            'sellerUser' => $request->user(),
             'pendingCount' => $pendingCount,
             'districts' => StoreService::MAKASSAR_DISTRICTS,
         ]);
+    }
+
+    public function updateUserAccount(UpdateProfileRequest $request): RedirectResponse
+    {
+        try {
+            $this->authService->updateProfile($request->user(), $request->validated());
+        } catch (ValidationException $e) {
+            return back()->withInput($request->except('password'))->withErrors($e->errors());
+        }
+
+        return back()->with('success', 'Data akun & kata sandi penjual berhasil diperbarui.');
     }
 
     public function updateProfile(UpdateStoreRequest $request): RedirectResponse
@@ -399,6 +415,7 @@ class SellerWebController extends Controller
             'pickup_start' => substr((string) $product->pickup_start, 0, 5),
             'pickup_deadline' => substr((string) $product->pickup_deadline, 0, 5),
             'status' => $product->status,
+            'sold_today' => (int) ($product->sold_today ?? 0),
             'has_active_orders' => (int) ($product->active_orders_count ?? 0) > 0,
             'photo_url' => $this->mediaStorage->url($product->photo_path),
             'photo_2_url' => $this->mediaStorage->url($product->photo_2_path),

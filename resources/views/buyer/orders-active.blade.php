@@ -76,7 +76,7 @@
                     $storeName = data_get($store, 'store_name');
                     $storeAddress = data_get($store, 'address');
                     $storeMapsUrl = data_get($store, 'maps_url');
-                    $storePhone = preg_replace('/\D+/', '', (string) data_get($store, 'phone', '6281234567890'));
+                    $storePhone = preg_replace('/\D+/', '', (string) data_get($store, 'phone', ''));
                     $waMessage = urlencode("Halo {$storeName}, saya sudah pesan di PanganLestari dengan kode {$orderCode}.");
                     $items = data_get($order, 'items', []);
                     $itemSummary = collect($items)->map(function ($it) {
@@ -107,7 +107,8 @@
                                   data-session-deadline="{{ $sessionIso }}"
                                   data-is-extended="{{ $isExtended ? '1' : '0' }}"
                                   data-deadline-label="{{ $deadlineLabel }}"
-                                  data-extend-btn="extend-btn-{{ $orderId }}">
+                                  data-extend-btn="extend-btn-{{ $orderId }}"
+                                  data-cancel-btn="cancel-btn-{{ $orderId }}">
                                 Sisa {{ $remainingMinutes }} mnt · Batas {{ $deadlineLabel }} WITA
                             </span>
                         </span>
@@ -175,33 +176,47 @@
 
                     <div class="flex flex-col gap-[8px] pt-[4px]">
                         <div class="grid grid-cols-2 gap-[8px]">
-                            <a href="{{ $storeMapsUrl ?: '#' }}"
-                               target="_blank"
-                               rel="noopener noreferrer"
-                               class="flex min-h-[48px] items-center justify-center gap-[6px] rounded-[12px] border border-border-organic bg-surface px-[12px] text-[14px] leading-[18px] font-semibold text-ink transition hover:border-primary/40">
-                                <img src="{{ asset('images/icons/map-fold.svg') }}" alt="" class="h-[18px] w-[18px] shrink-0">
-                                <span>Buka Maps</span>
-                            </a>
+                            @if (! empty($storeMapsUrl))
+                                <a href="{{ $storeMapsUrl }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="flex min-h-[48px] items-center justify-center gap-[6px] rounded-[12px] border border-border-organic bg-surface px-[12px] text-[14px] leading-[18px] font-semibold text-ink transition hover:border-primary/40">
+                                    <img src="{{ asset('images/icons/map-fold.svg') }}" alt="" class="h-[18px] w-[18px] shrink-0">
+                                    <span>Buka Maps</span>
+                                </a>
+                            @else
+                                <span aria-disabled="true"
+                                      class="flex min-h-[48px] cursor-not-allowed items-center justify-center gap-[6px] rounded-[12px] border border-border-organic bg-canvas px-[12px] text-[13px] leading-[18px] font-semibold text-muted">
+                                    <img src="{{ asset('images/icons/map-fold.svg') }}" alt="" class="h-[18px] w-[18px] shrink-0 opacity-50">
+                                    <span>Peta Belum Ada</span>
+                                </span>
+                            @endif
 
-                            <a href="https://wa.me/{{ $storePhone }}?text={{ $waMessage }}"
-                               target="_blank"
-                               rel="noopener noreferrer"
-                               class="flex min-h-[48px] items-center justify-center gap-[6px] rounded-[12px] border border-primary bg-surface px-[12px] text-[14px] leading-[18px] font-semibold text-primary transition hover:bg-soft-sage">
-                                <img src="{{ asset('images/icons/chat-wa.svg') }}" alt="" class="h-[18px] w-[18px] shrink-0">
-                                <span>Chat WA Penjual</span>
-                            </a>
+                            @if (! empty($storePhone))
+                                <a href="https://wa.me/{{ $storePhone }}?text={{ $waMessage }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="flex min-h-[48px] items-center justify-center gap-[6px] rounded-[12px] border border-primary bg-surface px-[12px] text-[14px] leading-[18px] font-semibold text-primary transition hover:bg-soft-sage">
+                                    <img src="{{ asset('images/icons/chat-wa.svg') }}" alt="" class="h-[18px] w-[18px] shrink-0">
+                                    <span>Chat WA Penjual</span>
+                                </a>
+                            @else
+                                <span aria-disabled="true"
+                                      class="flex min-h-[48px] cursor-not-allowed items-center justify-center gap-[6px] rounded-[12px] border border-border-organic bg-canvas px-[12px] text-[13px] leading-[18px] font-semibold text-muted">
+                                    <img src="{{ asset('images/icons/chat-wa.svg') }}" alt="" class="h-[18px] w-[18px] shrink-0 opacity-50">
+                                    <span>WA Belum Ada</span>
+                                </span>
+                            @endif
                         </div>
 
-                        <form method="POST"
-                              action="{{ route('orders.cancel', $orderId) }}"
-                              onsubmit="return confirm('Batalkan pesanan {{ $orderCode }}? Stok akan langsung dikembalikan ke lapak.')">
-                            @csrf
-                            @method('PATCH')
-                            <button type="submit"
-                                    class="flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-[12px] text-[14px] leading-[18px] font-semibold text-danger-text transition hover:bg-danger-bg">
-                                Batalkan Pesanan
-                            </button>
-                        </form>
+                        <button type="button"
+                                id="cancel-btn-{{ $orderId }}"
+                                data-open-cancel-modal
+                                data-cancel-url="{{ route('orders.cancel', $orderId) }}"
+                                data-order-code="{{ $orderCode }}"
+                                class="flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-[12px] text-[14px] leading-[18px] font-semibold text-danger-text transition hover:bg-danger-bg disabled:cursor-not-allowed disabled:opacity-50">
+                            Batalkan Pesanan
+                        </button>
                     </div>
                 </article>
             @endforeach
@@ -249,6 +264,36 @@
 
 <x-buyer.cart-modal :catalog-url="route('catalog.index')" />
 
+<div id="pl-cancel-order-modal"
+     role="alertdialog"
+     aria-modal="true"
+     aria-labelledby="pl-cancel-order-title"
+     class="fixed inset-0 z-[60] hidden items-center justify-center bg-ink/55 p-[16px] backdrop-blur-[1.5px]">
+    <div class="w-full max-w-[400px] rounded-[20px] border border-border-organic bg-surface p-[20px] shadow-2xl">
+        <h3 id="pl-cancel-order-title" class="text-[18px] leading-[24px] font-bold text-ink">
+            Batalkan pesanan?
+        </h3>
+        <p id="pl-cancel-order-desc" class="mt-[8px] text-[14px] leading-[20px] text-muted">
+            Stok bahan baku akan langsung dikembalikan ke lapak penjual.
+        </p>
+        <div class="mt-[16px] grid grid-cols-2 gap-[8px]">
+            <button type="button"
+                    id="pl-cancel-order-close"
+                    class="flex min-h-[44px] cursor-pointer items-center justify-center rounded-[12px] border border-border-organic bg-surface px-[14px] text-[14px] font-semibold text-ink transition hover:bg-canvas">
+                Kembali
+            </button>
+            <form id="pl-cancel-order-form" method="POST" action="#">
+                @csrf
+                @method('PATCH')
+                <button type="submit"
+                        class="flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-danger-text px-[14px] text-[14px] font-semibold text-white transition hover:opacity-90">
+                    Ya, Batalkan
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
 <x-buyer.mobile-bottom-nav
     active-nav="orders"
     :active-order-count="$activeCount"
@@ -258,6 +303,48 @@
 @push('scripts')
 <script>
     (function () {
+        const cancelModal = document.getElementById('pl-cancel-order-modal');
+        const cancelForm = document.getElementById('pl-cancel-order-form');
+        const cancelDesc = document.getElementById('pl-cancel-order-desc');
+        const cancelClose = document.getElementById('pl-cancel-order-close');
+        let lastCancelTrigger = null;
+
+        function closeCancelModal() {
+            if (!cancelModal) return;
+            cancelModal.classList.add('hidden');
+            cancelModal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+            if (lastCancelTrigger && typeof lastCancelTrigger.focus === 'function') {
+                lastCancelTrigger.focus();
+            }
+        }
+
+        document.querySelectorAll('[data-open-cancel-modal]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (!cancelModal || !cancelForm) return;
+                lastCancelTrigger = btn;
+                cancelForm.action = btn.dataset.cancelUrl || '#';
+                const code = btn.dataset.orderCode || '';
+                if (cancelDesc) {
+                    cancelDesc.textContent = `Batalkan pesanan ${code}? Stok bahan baku akan langsung dikembalikan ke lapak penjual.`;
+                }
+                cancelModal.classList.remove('hidden');
+                cancelModal.classList.add('flex');
+                document.body.classList.add('overflow-hidden');
+                cancelClose?.focus();
+            });
+        });
+
+        cancelClose?.addEventListener('click', closeCancelModal);
+        cancelModal?.addEventListener('click', (e) => {
+            if (e.target === cancelModal) closeCancelModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && cancelModal && !cancelModal.classList.contains('hidden')) {
+                closeCancelModal();
+            }
+        });
+
         document.querySelectorAll('[data-copy-code]').forEach((btn) => {
             btn.addEventListener('click', async () => {
                 const code = btn.dataset.copyCode || '';
@@ -284,6 +371,7 @@
 
         const timers = document.querySelectorAll('[data-countdown-target]');
         if (!timers.length) return;
+        let reloadScheduled = false;
 
         function tick() {
             const now = Date.now();
@@ -294,12 +382,20 @@
                 const deadlineLabel = el.dataset.deadlineLabel || '';
                 const diffSec = Math.floor((targetMs - now) / 1000);
                 const extendBtn = document.getElementById(el.dataset.extendBtn || '');
+                const cancelBtn = document.getElementById(el.dataset.cancelBtn || '');
 
                 if (diffSec <= 0) {
-                    el.textContent = 'Waktu habis · Menunggu pembaruan';
+                    el.textContent = 'Waktu habis · Memperbarui status...';
                     if (extendBtn) {
                         extendBtn.disabled = true;
                         extendBtn.classList.add('cursor-not-allowed', 'opacity-60');
+                    }
+                    if (cancelBtn) {
+                        cancelBtn.disabled = true;
+                    }
+                    if (!reloadScheduled) {
+                        reloadScheduled = true;
+                        setTimeout(() => window.location.reload(), 2000);
                     }
                     return;
                 }

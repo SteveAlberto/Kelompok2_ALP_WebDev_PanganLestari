@@ -87,20 +87,26 @@
         </form>
 
         <nav aria-label="Navigasi utama desktop" class="flex shrink-0 items-center gap-[20px]">
+            @php
+                $navRole = auth()->check() ? auth()->user()->roleName() : 'guest';
+                $showBuyerOrdersNav = ! in_array($navRole, ['seller', 'admin'], true);
+            @endphp
             <a href="{{ route('catalog.index') }}"
                class="inline-flex min-h-[40px] items-center border-b-2 text-[14px] leading-[18px] font-semibold transition {{ $navActive === 'catalog' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-ink' }}">
                 Belanja
             </a>
 
-            <a href="{{ route('orders.index') }}"
-               class="inline-flex min-h-[40px] items-center gap-[6px] border-b-2 text-[14px] leading-[18px] font-semibold transition {{ $navActive === 'orders' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-ink' }}">
-                <span>Pesanan Saya</span>
-                @if ($orderBadge > 0)
-                    <span class="inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-discount px-[6px] text-[12px] leading-[16px] font-semibold text-white tabular-nums">
-                        {{ $orderBadge }}
-                    </span>
-                @endif
-            </a>
+            @if ($showBuyerOrdersNav)
+                <a href="{{ route('orders.index') }}"
+                   class="inline-flex min-h-[40px] items-center gap-[6px] border-b-2 text-[14px] leading-[18px] font-semibold transition {{ $navActive === 'orders' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-ink' }}">
+                    <span>Pesanan Saya</span>
+                    @if ($orderBadge > 0)
+                        <span class="inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-discount px-[6px] text-[12px] leading-[16px] font-semibold text-white tabular-nums">
+                            {{ $orderBadge }}
+                        </span>
+                    @endif
+                </a>
+            @endif
 
             @auth
                 @php

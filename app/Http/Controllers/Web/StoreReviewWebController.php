@@ -74,6 +74,7 @@ class StoreReviewWebController extends Controller
             'summaryChips' => $summaryChips,
             'reviews' => $reviews,
             'ratings' => $reviews,
+            'ratingsPaginator' => $result['ratings'],
         ]);
     }
 }

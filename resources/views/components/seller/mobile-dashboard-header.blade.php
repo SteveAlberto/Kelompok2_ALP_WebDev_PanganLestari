@@ -52,9 +52,9 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 text-primary" aria-hidden="true">
                     <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2l1 4a3 3 0 0 1-1.5 2.6V19a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1v-6.4A3 3 0 0 1 3 10l1-4Zm6 9v3h4v-3h-4Z"/>
                 </svg>
-                <h1 class="truncate text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-ink">
+                <p class="truncate text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-ink">
                     {{ $storeName }}
-                </h1>
+                </p>
             </div>
 
             <p class="w-full truncate text-[14px] leading-[20px] text-muted">

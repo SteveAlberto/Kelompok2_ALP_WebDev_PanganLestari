@@ -1,5 +1,6 @@
 @props([
     'catalogUrl' => route('catalog.index'),
+    'mobileBarBottom' => 'bottom-[80px]',
 ])
 
 <div id="pl-cart-root"
@@ -8,7 +9,7 @@
      data-catalog-url="{{ $catalogUrl }}">
 
     <div id="pl-floating-cart-bar"
-         class="fixed inset-x-0 bottom-[80px] z-40 hidden px-[16px] lg:right-auto lg:bottom-[24px] lg:left-1/2 lg:w-full lg:max-w-[460px] lg:-translate-x-1/2 lg:px-0">
+         class="fixed inset-x-0 {{ $mobileBarBottom }} z-40 hidden px-[16px] lg:right-auto lg:bottom-[24px] lg:left-1/2 lg:w-full lg:max-w-[460px] lg:-translate-x-1/2 lg:px-0">
         <button type="button"
                 id="pl-floating-cart-trigger"
                 class="flex min-h-[56px] w-full cursor-pointer items-center justify-between gap-[12px] rounded-[16px] bg-primary px-[14px] py-[10px] text-left text-white shadow-[0_8px_12px_rgba(31,94,59,0.28)] transition hover:bg-primary-hover">
@@ -100,15 +101,30 @@
                     <span class="text-[14px] leading-[20px] text-muted">Total Bayar di Lapak</span>
                     <span id="pl-modal-total" class="text-[20px] leading-[26px] font-bold text-primary tabular-nums">Rp 0</span>
                 </div>
-                <form id="pl-checkout-form" method="POST" action="{{ route('orders.store') }}">
-                    @csrf
-                    <div id="pl-checkout-hidden-inputs"></div>
-                    <button type="submit"
-                            id="pl-checkout-submit"
-                            class="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-primary px-[16px] text-[15px] leading-[20px] font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
-                        Pesan &amp; Dapat Kode PL-XXXX
-                    </button>
-                </form>
+                @auth
+                    @if (auth()->user()->hasRole('buyer'))
+                        <form id="pl-checkout-form" method="POST" action="{{ route('orders.store') }}">
+                            @csrf
+                            <div id="pl-checkout-hidden-inputs"></div>
+                            <button type="submit"
+                                    id="pl-checkout-submit"
+                                    class="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-primary px-[16px] text-[15px] leading-[20px] font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+                                Pesan &amp; Dapat Kode PL-XXXX
+                            </button>
+                        </form>
+                    @else
+                        <button type="button"
+                                disabled
+                                class="flex min-h-[48px] w-full cursor-not-allowed items-center justify-center rounded-[12px] border border-border-organic bg-canvas px-[16px] text-[14px] leading-[20px] font-semibold text-muted">
+                            Pemesanan hanya tersedia untuk akun Pembeli
+                        </button>
+                    @endif
+                @else
+                    <a href="{{ route('login', ['redirect' => 'checkout']) }}"
+                       class="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-primary px-[16px] text-[15px] leading-[20px] font-semibold text-white transition hover:bg-primary-hover">
+                        Masuk untuk Pesan &amp; Dapat Kode
+                    </a>
+                @endauth
             </footer>
         </div>
     </div>

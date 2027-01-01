@@ -127,8 +127,17 @@
                                 data-toggle-password="password"
                                 aria-label="Tampilkan kata sandi"
                                 aria-pressed="false"
-                                class="absolute top-0 right-0 flex size-[48px] items-center justify-center rounded-r-[12px] opacity-80 transition hover:opacity-100 focus:outline-none">
-                            <img src="{{ asset('images/icons/eye.svg') }}" alt="" class="h-[20px] w-[20px]">
+                                class="absolute top-0 right-0 flex size-[48px] cursor-pointer items-center justify-center rounded-r-[12px] text-muted transition hover:text-ink focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none">
+                            <svg data-icon-show width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            <svg data-icon-hide width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden" aria-hidden="true">
+                                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+                                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+                                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+                                <line x1="2" x2="22" y1="2" y2="22"/>
+                            </svg>
                         </button>
                     </div>
                     @error('password')
@@ -146,7 +155,12 @@
             </div>
 
             <p class="text-center text-[12px] leading-[16px] font-semibold tracking-[0.1px] text-muted">
-                Dengan mendaftar, kamu menyetujui Syarat &amp; Ketentuan PanganLestari.
+                Dengan mendaftar, kamu menyetujui
+                <button type="button"
+                        id="open-terms-modal"
+                        class="cursor-pointer font-semibold text-primary underline underline-offset-2 hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none">
+                    Syarat &amp; Ketentuan PanganLestari
+                </button>.
             </p>
 
             <div class="flex w-full items-center justify-center gap-[4px] text-[14px] leading-[20px]">
@@ -159,6 +173,38 @@
         </form>
     </section>
 </main>
+
+<div id="terms-modal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="terms-modal-title"
+     class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/55 p-[16px] backdrop-blur-[1.5px]">
+    <div class="w-full max-w-[440px] rounded-[20px] border border-border-organic bg-surface p-[20px] shadow-2xl">
+        <div class="flex items-center justify-between gap-[12px]">
+            <h2 id="terms-modal-title" class="text-[18px] leading-[24px] font-bold text-ink">
+                Syarat &amp; Ketentuan PanganLestari
+            </h2>
+            <button type="button"
+                    id="close-terms-modal"
+                    aria-label="Tutup syarat dan ketentuan"
+                    class="flex size-[36px] cursor-pointer items-center justify-center rounded-full text-muted transition hover:bg-canvas hover:text-ink">
+                ×
+            </button>
+        </div>
+        <ul class="mt-[12px] list-disc space-y-[8px] pl-[20px] text-[14px] leading-[20px] text-muted">
+            <li>Stok dikunci selama <strong class="font-semibold text-ink">60 menit</strong> setelah pesanan dibuat (maks. batas jam sesi lapak).</li>
+            <li>Perpanjangan <strong class="font-semibold text-ink">+45 menit</strong> dapat dipakai 1 kali saat sisa waktu ≤ 15 menit.</li>
+            <li>Pembayaran dilakukan langsung di lapak saat pengambilan (<strong class="font-semibold text-ink">Tunai / QRIS</strong>).</li>
+            <li>Setiap akun memiliki <strong class="font-semibold text-ink">1 peran permanen</strong> (Pembeli atau Mitra Penjual) dan nomor WhatsApp aktif untuk koordinasi pengambilan.</li>
+            <li>Penjual wajib memastikan bahan baku layak konsumsi dan sesuai deskripsi kondisi yang dicantumkan.</li>
+        </ul>
+        <button type="button"
+                id="accept-terms-modal"
+                class="mt-[16px] flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-primary px-[16px] text-[14px] font-semibold text-white transition hover:bg-primary-hover">
+            Saya Mengerti
+        </button>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -203,9 +249,34 @@
                 target.type = isPassword ? 'text' : 'password';
                 btn.setAttribute('aria-pressed', isPassword ? 'true' : 'false');
                 btn.setAttribute('aria-label', isPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
-                btn.classList.toggle('opacity-100', isPassword);
-                btn.classList.toggle('opacity-80', !isPassword);
+                btn.querySelector('[data-icon-show]')?.classList.toggle('hidden', isPassword);
+                btn.querySelector('[data-icon-hide]')?.classList.toggle('hidden', !isPassword);
             });
+        });
+
+        const termsModal = document.getElementById('terms-modal');
+        const openTermsBtn = document.getElementById('open-terms-modal');
+        const closeTermsBtn = document.getElementById('close-terms-modal');
+        const acceptTermsBtn = document.getElementById('accept-terms-modal');
+        const closeTerms = () => {
+            if (!termsModal) return;
+            termsModal.classList.add('hidden');
+            termsModal.classList.remove('flex');
+        };
+        openTermsBtn?.addEventListener('click', () => {
+            if (!termsModal) return;
+            termsModal.classList.remove('hidden');
+            termsModal.classList.add('flex');
+        });
+        closeTermsBtn?.addEventListener('click', closeTerms);
+        acceptTermsBtn?.addEventListener('click', closeTerms);
+        termsModal?.addEventListener('click', (e) => {
+            if (e.target === termsModal) closeTerms();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && termsModal && !termsModal.classList.contains('hidden')) {
+                closeTerms();
+            }
         });
     })();
 </script>

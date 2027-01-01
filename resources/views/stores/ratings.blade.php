@@ -189,6 +189,12 @@
                         Belum ada ulasan dengan filter bintang ini.
                     </div>
                 </section>
+
+                @if (isset($ratingsPaginator) && method_exists($ratingsPaginator, 'hasPages') && $ratingsPaginator->hasPages())
+                    <div class="pt-2">
+                        {{ $ratingsPaginator->appends(request()->query())->links() }}
+                    </div>
+                @endif
             </div>
         </div>
     </main>

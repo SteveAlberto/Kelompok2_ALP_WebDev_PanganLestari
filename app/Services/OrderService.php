@@ -550,10 +550,10 @@ class OrderService
             $product->stock = (int) $product->stock + (int) $item->quantity;
 
             if ($product->status === 'sold_out' && $product->stock > 0) {
-                $updatedAt = $product->updated_at?->copy()->timezone('Asia/Makassar');
-                $scheduledForTomorrow = $updatedAt !== null
-                    && $updatedAt->toDateString() === $todayDate
-                    && $updatedAt->format('H:i:s') >= (string) $product->pickup_deadline;
+                $createdAt = $product->created_at?->copy()->timezone('Asia/Makassar');
+                $scheduledForTomorrow = $createdAt !== null
+                    && $createdAt->toDateString() === $todayDate
+                    && $createdAt->format('H:i:s') >= (string) $product->pickup_deadline;
 
                 $isOverdue = ! $scheduledForTomorrow && ((string) $product->pickup_deadline < $nowTime);
                 $product->status = $isOverdue ? 'expired' : 'available';

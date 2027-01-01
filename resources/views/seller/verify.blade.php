@@ -42,9 +42,9 @@
     :pending-count="$pendingCount ?? $pendingList->count()"
 >
     <header class="sticky top-0 z-20 flex min-h-[64px] items-center border-b border-border-organic bg-canvas/95 px-4 py-2 backdrop-blur-sm lg:hidden">
-        <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-ink">
+        <p class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-ink">
             Verifikasi Pengambilan
-        </h1>
+        </p>
     </header>
 
     <header class="mb-6 hidden flex-col gap-1 lg:flex">

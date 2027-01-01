@@ -151,6 +151,22 @@
                     @enderror
                 </div>
 
+                <div class="flex flex-col gap-[4px]">
+                    <label for="account_password" class="text-[14px] leading-[18px] font-semibold text-ink">
+                        Kata Sandi Baru (Opsional)
+                    </label>
+                    <input type="password"
+                           id="account_password"
+                           name="password"
+                           minlength="8"
+                           autocomplete="new-password"
+                           placeholder="Kosongkan jika tidak ingin mengganti kata sandi"
+                           class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-canvas px-[13px] text-[14px] text-ink placeholder:text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 focus:outline-none">
+                    @error('password')
+                        <p class="text-[12px] font-medium text-danger-text">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 <div class="flex flex-wrap items-center justify-between gap-[10px] pt-[4px]">
                     @if (! empty($userProfile['district']))
                         <a href="{{ route('catalog.index', ['district' => $userProfile['district']]) }}"

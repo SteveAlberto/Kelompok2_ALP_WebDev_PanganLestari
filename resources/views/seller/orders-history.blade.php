@@ -126,26 +126,32 @@
         </section>
 
         <section aria-label="Cari dan saring transaksi" class="flex flex-col gap-2">
-            <div class="flex min-h-[48px] items-center gap-2 rounded-[12px] border border-border-organic bg-surface px-3.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+            <form method="GET" action="{{ $historyUrl }}" class="flex min-h-[48px] items-center gap-2 rounded-[12px] border border-border-organic bg-surface px-3.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+                <input type="hidden" name="period" value="{{ $period }}">
+                @if ($statusFilter !== 'all')
+                    <input type="hidden" name="status" value="{{ $statusFilter }}">
+                @endif
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-muted" aria-hidden="true">
                     <circle cx="11" cy="11" r="8"/>
                     <path d="m21 21-4.3-4.3"/>
                 </svg>
                 <input type="search"
-                       data-history-search
+                       name="q"
                        value="{{ $searchQuery }}"
                        placeholder="Cari kode PL-... atau nama pembeli..."
                        aria-label="Cari kode PL atau nama pembeli"
                        class="h-11 w-full bg-transparent text-[14px] text-ink placeholder:text-muted focus:outline-none">
-            </div>
+                <button type="submit" class="shrink-0 rounded-[8px] bg-soft-sage px-3 py-1.5 text-[12px] font-semibold text-primary hover:bg-primary hover:text-surface transition cursor-pointer">
+                    Cari
+                </button>
+            </form>
 
-            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter status transaksi">
+            <div class="flex flex-wrap items-center gap-2" role="navigation" aria-label="Filter status transaksi">
                 @foreach (['all' => 'Semua', 'completed' => 'Lunas', 'expired' => 'Kedaluwarsa', 'cancelled' => 'Dibatalkan'] as $stKey => $stLabel)
-                    <button type="button"
-                            data-history-status-btn="{{ $stKey }}"
-                            class="history-status-btn inline-flex min-h-[40px] items-center justify-center rounded-full px-3.5 py-2 text-[12px] leading-[16px] font-semibold tracking-[0.1px] transition cursor-pointer {{ $statusFilter === $stKey ? 'bg-primary text-surface' : 'border border-border-organic bg-surface text-ink hover:border-primary/50' }}">
+                    <a href="{{ $historyUrl . '?' . http_build_query(array_filter(['period' => $period, 'status' => $stKey !== 'all' ? $stKey : null, 'q' => $searchQuery ?: null])) }}"
+                       class="inline-flex min-h-[40px] items-center justify-center rounded-full px-3.5 py-2 text-[12px] leading-[16px] font-semibold tracking-[0.1px] transition {{ $statusFilter === $stKey ? 'bg-primary text-surface' : 'border border-border-organic bg-surface text-ink hover:border-primary/50' }}">
                         {{ $stLabel }}
-                    </button>
+                    </a>
                 @endforeach
             </div>
         </section>
@@ -206,13 +212,15 @@
                 </div>
             @empty
                 <div class="rounded-[16px] border border-border-organic bg-surface p-6 text-center text-[14px] text-muted">
-                    Belum ada riwayat transaksi pada periode {{ strtolower($currentPeriodLabel) }}.
+                    Belum ada riwayat transaksi yang cocok pada periode {{ strtolower($currentPeriodLabel) }}.
                 </div>
             @endforelse
 
-            <div id="mobile-history-empty" class="hidden rounded-[16px] border border-border-organic bg-surface p-6 text-center text-[14px] text-muted">
-                Tidak ada transaksi yang cocok dengan pencarian atau filter status.
-            </div>
+            @if (isset($ordersPaginator) && method_exists($ordersPaginator, 'hasPages') && $ordersPaginator->hasPages())
+                <div class="pt-1">
+                    {{ $ordersPaginator->appends(request()->query())->links() }}
+                </div>
+            @endif
         </section>
     </div>
 
@@ -282,26 +290,32 @@
 
         <section aria-label="Tabel riwayat penjualan" class="overflow-hidden rounded-[16px] border border-border-organic bg-surface shadow-[0_2px_8px_rgba(28,36,30,0.04)]">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border-organic px-4 py-4">
-                <div class="flex min-h-[48px] w-full max-w-[384px] items-center gap-2 rounded-[12px] border border-border-organic bg-canvas px-3.5 focus-within:border-primary focus-within:bg-surface focus-within:ring-2 focus-within:ring-primary/20">
+                <form method="GET" action="{{ $historyUrl }}" class="flex min-h-[48px] w-full max-w-[384px] items-center gap-2 rounded-[12px] border border-border-organic bg-canvas px-3.5 focus-within:border-primary focus-within:bg-surface focus-within:ring-2 focus-within:ring-primary/20">
+                    <input type="hidden" name="period" value="{{ $period }}">
+                    @if ($statusFilter !== 'all')
+                        <input type="hidden" name="status" value="{{ $statusFilter }}">
+                    @endif
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-muted" aria-hidden="true">
                         <circle cx="11" cy="11" r="8"/>
                         <path d="m21 21-4.3-4.3"/>
                     </svg>
                     <input type="search"
-                           data-history-search
+                           name="q"
                            value="{{ $searchQuery }}"
                            placeholder="Cari kode PL-... atau pembeli..."
                            aria-label="Cari kode PL atau pembeli"
                            class="h-11 w-full bg-transparent text-[14px] text-ink placeholder:text-muted focus:outline-none">
-                </div>
+                    <button type="submit" class="shrink-0 rounded-[8px] bg-soft-sage px-3 py-1.5 text-[12px] font-semibold text-primary hover:bg-primary hover:text-surface transition cursor-pointer">
+                        Cari
+                    </button>
+                </form>
 
-                <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter status tabel">
+                <div class="flex flex-wrap items-center gap-2" role="navigation" aria-label="Filter status tabel">
                     @foreach (['all' => 'Semua', 'completed' => 'Lunas', 'expired' => 'Kedaluwarsa', 'cancelled' => 'Dibatalkan'] as $stKey => $stLabel)
-                        <button type="button"
-                                data-history-status-btn="{{ $stKey }}"
-                                class="history-status-btn inline-flex min-h-[40px] items-center justify-center rounded-full px-3.5 py-2 text-[12px] leading-[16px] font-semibold tracking-[0.1px] transition cursor-pointer {{ $statusFilter === $stKey ? 'bg-primary text-surface' : 'border border-border-organic bg-canvas text-ink hover:border-primary/50' }}">
+                        <a href="{{ $historyUrl . '?' . http_build_query(array_filter(['period' => $period, 'status' => $stKey !== 'all' ? $stKey : null, 'q' => $searchQuery ?: null])) }}"
+                           class="inline-flex min-h-[40px] items-center justify-center rounded-full px-3.5 py-2 text-[12px] leading-[16px] font-semibold tracking-[0.1px] transition {{ $statusFilter === $stKey ? 'bg-primary text-surface' : 'border border-border-organic bg-canvas text-ink hover:border-primary/50' }}">
                             {{ $stLabel }}
-                        </button>
+                        </a>
                     @endforeach
                 </div>
             </div>
@@ -362,99 +376,20 @@
                         @empty
                             <tr>
                                 <td colspan="6" class="px-6 py-10 text-center text-[14px] text-muted">
-                                    Belum ada riwayat transaksi pada periode {{ strtolower($currentPeriodLabel) }}.
+                                    Belum ada riwayat transaksi yang cocok pada periode {{ strtolower($currentPeriodLabel) }}.
                                 </td>
                             </tr>
                         @endforelse
-                        <tr id="desktop-history-empty" class="hidden">
-                            <td colspan="6" class="px-6 py-10 text-center text-[14px] text-muted">
-                                Tidak ada transaksi yang cocok dengan pencarian atau filter status.
-                            </td>
-                        </tr>
                     </tbody>
                 </table>
             </div>
+
+            @if (isset($ordersPaginator) && method_exists($ordersPaginator, 'hasPages') && $ordersPaginator->hasPages())
+                <div class="border-t border-border-organic px-4 py-3">
+                    {{ $ordersPaginator->appends(request()->query())->links() }}
+                </div>
+            @endif
         </section>
     </div>
 </x-seller.shell>
 @endsection
-
-@push('scripts')
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const searchInputs = Array.from(document.querySelectorAll('[data-history-search]'));
-        const statusBtns = Array.from(document.querySelectorAll('[data-history-status-btn]'));
-        const items = Array.from(document.querySelectorAll('.history-item'));
-        const mobileGroups = Array.from(document.querySelectorAll('.history-date-group'));
-        const mobileEmpty = document.getElementById('mobile-history-empty');
-        const desktopEmpty = document.getElementById('desktop-history-empty');
-
-        let activeStatus = @json($statusFilter);
-        let query = @json(strtolower($searchQuery));
-
-        const applyFilters = () => {
-            let visibleMobile = 0;
-            let visibleDesktop = 0;
-
-            items.forEach((el) => {
-                const st = el.dataset.status || 'completed';
-                const txt = el.dataset.search || '';
-                const matchStatus = activeStatus === 'all' || st === activeStatus;
-                const matchQuery = !query || txt.includes(query);
-                const show = matchStatus && matchQuery;
-
-                el.classList.toggle('hidden', !show);
-                if (show) {
-                    if (el.tagName === 'TR') visibleDesktop++;
-                    else visibleMobile++;
-                }
-            });
-
-            mobileGroups.forEach((group) => {
-                const hasVisible = group.querySelectorAll('.history-item:not(.hidden)').length > 0;
-                group.classList.toggle('hidden', !hasVisible);
-            });
-
-            if (mobileEmpty) {
-                mobileEmpty.classList.toggle('hidden', visibleMobile > 0 || items.length === 0);
-            }
-            if (desktopEmpty) {
-                desktopEmpty.classList.toggle('hidden', visibleDesktop > 0 || items.length === 0);
-            }
-
-            statusBtns.forEach((btn) => {
-                const isSelected = btn.dataset.historyStatusBtn === activeStatus;
-                btn.classList.toggle('bg-primary', isSelected);
-                btn.classList.toggle('text-surface', isSelected);
-                btn.classList.toggle('border', !isSelected);
-                btn.classList.toggle('border-border-organic', !isSelected);
-                btn.classList.toggle('text-ink', !isSelected);
-                if (!isSelected) {
-                    btn.classList.add('bg-surface');
-                } else {
-                    btn.classList.remove('bg-surface', 'bg-canvas');
-                }
-            });
-        };
-
-        searchInputs.forEach((input) => {
-            input.addEventListener('input', () => {
-                query = input.value.trim().toLowerCase();
-                searchInputs.forEach((other) => {
-                    if (other !== input) other.value = input.value;
-                });
-                applyFilters();
-            });
-        });
-
-        statusBtns.forEach((btn) => {
-            btn.addEventListener('click', () => {
-                activeStatus = btn.dataset.historyStatusBtn || 'all';
-                applyFilters();
-            });
-        });
-
-        applyFilters();
-    });
-</script>
-@endpush

@@ -41,3 +41,7 @@ select.appearance-none {
 select.appearance-none::-ms-expand {
     display: none;
 }
+
+select.appearance-none::picker-icon {
+    display: none;
+}

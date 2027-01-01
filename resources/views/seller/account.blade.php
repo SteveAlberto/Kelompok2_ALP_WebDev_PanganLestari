@@ -46,6 +46,10 @@
     $profileUrl = \Illuminate\Support\Facades\Route::has('seller.profile.update')
         ? route('seller.profile.update')
         : url('/lapak/profil');
+    $userAccountUrl = \Illuminate\Support\Facades\Route::has('seller.user.update')
+        ? route('seller.user.update')
+        : url('/lapak/akun-pengguna');
+    $sellerAccount = $sellerUser ?? auth()->user();
     $ratingsUrl = \Illuminate\Support\Facades\Route::has('stores.ratings')
         ? route('stores.ratings', ['store' => $storeSlug])
         : url('/lapak/' . $storeSlug . '/ulasan');
@@ -60,9 +64,9 @@
     :pending-count="$pendingCount ?? 2"
 >
     <header class="sticky top-0 z-20 flex min-h-[64px] items-center border-b border-border-organic bg-canvas/95 px-4 py-2 backdrop-blur-sm lg:hidden">
-        <h1 class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-ink">
+        <p class="text-[24px] leading-[32px] font-bold tracking-[-0.4px] text-ink">
             Akun &amp; Pengaturan Lapak
-        </h1>
+        </p>
     </header>
 
     <header class="mb-6 hidden flex-col gap-1 lg:flex">
@@ -204,7 +208,8 @@
             </form>
         </div>
 
-        <section id="form-pengaturan-lapak" aria-label="Form pengaturan profil lapak" class="rounded-[16px] border border-border-organic bg-surface p-4 shadow-[0_2px_8px_rgba(28,36,30,0.04)] lg:col-span-7 lg:p-6">
+        <div class="flex flex-col gap-4 lg:col-span-7">
+        <section id="form-pengaturan-lapak" aria-label="Form pengaturan profil lapak" class="rounded-[16px] border border-border-organic bg-surface p-4 shadow-[0_2px_8px_rgba(28,36,30,0.04)] lg:p-6">
             <h2 class="text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-ink">
                 Informasi &amp; Lokasi Lapak
             </h2>
@@ -246,9 +251,9 @@
                                 </option>
                             @endforeach
                         </select>
-                        <img src="{{ asset('images/icons/chevron-down.svg') }}"
-                             alt=""
-                             class="pointer-events-none absolute top-1/2 right-3 h-[20px] w-[20px] -translate-y-1/2">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6"/>
+                        </svg>
                     </div>
                 </div>
 
@@ -307,6 +312,69 @@
                 </div>
             </form>
         </section>
+
+        <section id="form-akun-penjual" aria-label="Pengaturan akun dan kata sandi penjual" class="rounded-[16px] border border-border-organic bg-surface p-4 shadow-[0_2px_8px_rgba(28,36,30,0.04)] lg:p-6">
+            <h2 class="text-[18px] leading-[24px] font-bold tracking-[-0.1px] text-ink">
+                Data Akun &amp; Kata Sandi
+            </h2>
+            <p class="mt-1 text-[14px] leading-[20px] text-muted">
+                Perbarui nama pemilik, nomor WhatsApp, atau ubah kata sandi akun penjual Anda.
+            </p>
+
+            <form method="POST" action="{{ $userAccountUrl }}" class="mt-4 flex flex-col gap-4">
+                @csrf
+                @method('PATCH')
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="flex flex-col gap-1.5">
+                        <label for="seller-user-name" class="text-[14px] leading-[18px] font-semibold text-ink">
+                            Nama Pemilik <span class="text-danger-text">*</span>
+                        </label>
+                        <input id="seller-user-name"
+                               name="name"
+                               type="text"
+                               required
+                               maxlength="120"
+                               value="{{ old('name', $sellerAccount?->name ?? '') }}"
+                               class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[15px] text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label for="seller-user-phone" class="text-[14px] leading-[18px] font-semibold text-ink">
+                            Nomor WhatsApp <span class="text-danger-text">*</span>
+                        </label>
+                        <input id="seller-user-phone"
+                               name="phone"
+                               type="tel"
+                               required
+                               inputmode="tel"
+                               value="{{ old('phone', $sellerAccount?->phone ?? ($storeObj->phone ?? '')) }}"
+                               class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[15px] text-ink tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label for="seller-user-password" class="text-[14px] leading-[18px] font-semibold text-ink">
+                        Kata Sandi Baru (Opsional)
+                    </label>
+                    <input id="seller-user-password"
+                           name="password"
+                           type="password"
+                           minlength="8"
+                           autocomplete="new-password"
+                           placeholder="Minimal 8 karakter · kosongkan jika tidak diubah"
+                           class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[15px] text-ink placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+                </div>
+
+                <div class="pt-1">
+                    <button type="submit"
+                            class="flex min-h-[48px] w-full items-center justify-center rounded-[12px] border border-primary bg-surface px-5 py-3 text-[15px] leading-[20px] font-semibold text-primary transition hover:bg-soft-sage cursor-pointer">
+                        Simpan Data Akun
+                    </button>
+                </div>
+            </form>
+        </section>
+        </div>
 
         <form method="POST" action="{{ $logoutUrl }}" class="lg:hidden">
             @csrf

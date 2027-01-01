@@ -39,7 +39,7 @@ class ProductController extends Controller
             'sort',
         ]);
 
-        $limit = (int) $request->query('limit', 15);
+        $limit = (int) ($request->query('limit') ?? $request->query('per_page', 15));
         $paginator = $this->productService->listCatalog($filters, $limit);
 
         return response()->json([

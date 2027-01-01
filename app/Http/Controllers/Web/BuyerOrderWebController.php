@@ -53,6 +53,7 @@ class BuyerOrderWebController extends Controller
 
             return view('buyer.orders-history', [
                 'historyOrders' => $historyOrders,
+                'historyPaginator' => $historyPaginator,
                 'activeOrderCount' => count($activeOrders),
                 'activeStatus' => $statusFilter,
                 'impact' => $impact,
