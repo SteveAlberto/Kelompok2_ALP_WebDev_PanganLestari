@@ -28,17 +28,16 @@
     }
     $ratingsBaseUrl = route('stores.ratings', ['store' => $storeObj->id]);
 
-    $fallbackBackUrl = \Illuminate\Support\Facades\Route::has('seller.dashboard')
-        ? route('seller.dashboard')
-        : url('/katalog');
+    $fallbackBackUrl = $backUrl ?? (\Illuminate\Support\Facades\Route::has('catalog.index')
+        ? route('catalog.index')
+        : url('/katalog'));
 @endphp
 
 <div class="min-h-screen bg-canvas pb-10 text-ink">
     <header class="sticky top-0 z-20 border-b border-border-organic bg-canvas/95 backdrop-blur-sm">
         <div class="mx-auto flex min-h-[64px] w-full max-w-[768px] items-center justify-between gap-3 px-4 py-2 lg:min-h-[76px] lg:max-w-[1024px] lg:px-6">
             <div class="flex items-center gap-2">
-                <a href="{{ url()->previous() !== url()->current() ? url()->previous() : $fallbackBackUrl }}"
-                   onclick="if (window.history.length > 1) { event.preventDefault(); window.history.back(); }"
+                <a href="{{ $fallbackBackUrl }}"
                    aria-label="Kembali ke halaman sebelumnya"
                    class="-ml-2 flex size-12 items-center justify-center rounded-[12px] text-ink transition hover:bg-border-organic/50">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

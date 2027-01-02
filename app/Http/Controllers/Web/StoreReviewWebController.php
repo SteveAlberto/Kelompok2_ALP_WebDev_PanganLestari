@@ -88,6 +88,26 @@ class StoreReviewWebController extends Controller
             'rating_count' => (int) $storeModel->rating_count,
         ];
 
+        $backSessionKey = "ratings_back_url_{$storeModel->id}";
+        $referer = $request->headers->get('referer');
+        if (is_string($referer) && $referer !== '') {
+            $parsed = parse_url($referer);
+            $sameHost = ! isset($parsed['host']) || strcasecmp($parsed['host'], $request->getHost()) === 0;
+            $refPath = $parsed['path'] ?? '';
+            $isSameRatingsPage = preg_match('#^/(toko|lapak)/' . $storeModel->id . '/ulasan/?$#', $refPath) === 1;
+            if ($sameHost && ! $isSameRatingsPage && $refPath !== '') {
+                $safeBack = $refPath . (isset($parsed['query']) ? '?' . $parsed['query'] : '');
+                Session::put($backSessionKey, $safeBack);
+            }
+        }
+
+        $defaultBackUrl = match ($request->user()?->roleName()) {
+            'seller' => route('seller.dashboard'),
+            'admin' => route('admin.reports'),
+            default => route('catalog.index'),
+        };
+        $backUrl = Session::get($backSessionKey, $defaultBackUrl);
+
         return view('stores.ratings', [
             'store' => $storeObj,
             'summary' => $summary,
@@ -97,6 +117,7 @@ class StoreReviewWebController extends Controller
             'ratings' => $reviews,
             'ratingsPaginator' => $result['ratings'],
             'activeRatingFilter' => $ratingFilter,
+            'backUrl' => $backUrl,
         ]);
     }
 }
