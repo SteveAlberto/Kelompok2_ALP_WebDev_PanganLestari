@@ -14,6 +14,7 @@ use App\Support\WeightFormatter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Session;
 use Illuminate\View\View;
 
 class CatalogWebController extends Controller
@@ -51,7 +52,7 @@ class CatalogWebController extends Controller
         $paginator = $this->productService->listCatalog($filters, 12);
 
         if ($paginator->currentPage() > $paginator->lastPage() && $paginator->total() > 0) {
-            $request->session()->reflash();
+            Session::reflash();
 
             return redirect()->route('catalog.index', array_merge(
                 $request->query(),

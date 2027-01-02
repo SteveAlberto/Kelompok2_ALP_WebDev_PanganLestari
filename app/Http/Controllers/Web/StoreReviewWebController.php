@@ -8,6 +8,7 @@ use App\Models\StoreRating;
 use App\Services\StoreReviewService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Session;
 use Illuminate\View\View;
 
 class StoreReviewWebController extends Controller
@@ -42,7 +43,7 @@ class StoreReviewWebController extends Controller
         );
 
         if ($result['ratings']->currentPage() > $result['ratings']->lastPage() && $result['ratings']->total() > 0) {
-            $request->session()->reflash();
+            Session::reflash();
 
             return redirect()->route('stores.ratings', array_merge(
                 $request->query(),

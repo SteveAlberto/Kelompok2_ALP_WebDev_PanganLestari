@@ -19,6 +19,7 @@ use App\Services\StoreService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -50,7 +51,7 @@ class BuyerOrderWebController extends Controller
             $historyPaginator = $this->orderService->listBuyerOrders($buyer, $historyQueryStatus, 50, 'page');
 
             if ($historyPaginator->currentPage() > $historyPaginator->lastPage() && $historyPaginator->total() > 0) {
-                $request->session()->reflash();
+                Session::reflash();
 
                 return redirect()->route('orders.index', array_merge(
                     $request->query(),
@@ -70,7 +71,7 @@ class BuyerOrderWebController extends Controller
         }
 
         if ($activePaginator->currentPage() > $activePaginator->lastPage() && $activePaginator->total() > 0) {
-            $request->session()->reflash();
+            Session::reflash();
 
             return redirect()->route('orders.index', array_merge(
                 $request->query(),

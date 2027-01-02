@@ -23,6 +23,7 @@ use App\Services\StoreService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -48,7 +49,7 @@ class SellerWebController extends Controller
         $productsPaginator = $this->productService->listSellerProducts($store, 20);
 
         if ($productsPaginator->currentPage() > $productsPaginator->lastPage() && $productsPaginator->total() > 0) {
-            $request->session()->reflash();
+            Session::reflash();
 
             return redirect()->route('seller.dashboard', array_merge(
                 $request->query(),
@@ -284,7 +285,7 @@ class SellerWebController extends Controller
         ], 50);
 
         if ($result['orders']->currentPage() > $result['orders']->lastPage() && $result['orders']->total() > 0) {
-            $request->session()->reflash();
+            Session::reflash();
             $targetRoute = $request->routeIs('seller.dashboard') ? 'seller.dashboard' : 'seller.orders.history';
 
             return redirect()->route($targetRoute, array_merge(

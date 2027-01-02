@@ -12,6 +12,7 @@ use App\Services\StoreReviewService;
 use App\Services\StoreService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -44,7 +45,7 @@ class AdminReportWebController extends Controller
         $reportsPaginator = $data['reports'];
 
         if ($reportsPaginator->currentPage() > $reportsPaginator->lastPage() && $reportsPaginator->total() > 0) {
-            $request->session()->reflash();
+            Session::reflash();
 
             return redirect()->route('admin.reports', array_merge(
                 $request->query(),
