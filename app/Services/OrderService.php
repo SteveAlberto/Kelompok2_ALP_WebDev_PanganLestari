@@ -111,11 +111,16 @@ class OrderService
 
             $todayStart = Carbon::now('Asia/Makassar')->startOfDay();
             $todayAbandoned = Order::where('buyer_id', $buyer->id)
-                ->where('updated_at', '>=', $todayStart)
-                ->where(function ($q) {
-                    $q->where(function ($sub) {
-                        $sub->where('status', 'cancelled')->where('cancelled_by', 'buyer');
-                    })->orWhere('status', 'expired');
+                ->whereHas('store', fn ($sq) => $sq->where('is_open', true))
+                ->where(function ($q) use ($todayStart) {
+                    $q->where(function ($sub) use ($todayStart) {
+                        $sub->where('status', 'cancelled')
+                            ->where('cancelled_by', 'buyer')
+                            ->where('updated_at', '>=', $todayStart);
+                    })->orWhere(function ($sub) use ($todayStart) {
+                        $sub->where('status', 'expired')
+                            ->where('pickup_expires_at', '>=', $todayStart);
+                    });
                 })
                 ->count();
 

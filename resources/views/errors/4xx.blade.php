@@ -24,6 +24,12 @@
             'cta_url' => url('/katalog'),
             'cta_label' => 'Kembali ke Katalog',
         ],
+        413 => [
+            'title' => 'Ukuran data terlalu besar',
+            'description' => 'Berkas atau data yang kamu kirim melebihi batas ukuran server. Perkecil ukuran foto lalu coba lagi.',
+            'cta_url' => url()->previous() ?: url('/katalog'),
+            'cta_label' => 'Kembali',
+        ],
         429 => [
             'title' => 'Terlalu banyak permintaan',
             'description' => 'Kamu melakukan terlalu banyak percobaan dalam waktu singkat. Tunggu sebentar lalu coba lagi.',

@@ -254,7 +254,7 @@
                     </section>
 
                     <div class="rounded-[16px] border border-primary/15 bg-soft-sage p-[16px] text-[13px] leading-[19px] text-primary">
-                        Kamu dapat memiliki hingga <strong class="font-semibold">5 pesanan aktif</strong> sekaligus. Pesanan yang melewati batas waktu akan dibatalkan otomatis dan stok kembali ke lapak.
+                        Kamu dapat memiliki hingga <strong class="font-semibold">5 pesanan aktif</strong> sekaligus. Pesanan yang melewati batas waktu akan dibatalkan otomatis dan stok kembali ke lapak. Batas pembatalan maupun pesanan kedaluwarsa adalah <strong class="font-semibold">maks. 5 kali per hari</strong> (tidak menghitung pesanan pada lapak yang ditutup penjual).
                     </div>
                 </aside>
             @endif
@@ -274,7 +274,7 @@
             Batalkan pesanan?
         </h3>
         <p id="pl-cancel-order-desc" class="mt-[8px] text-[14px] leading-[20px] text-muted">
-            Stok bahan baku akan langsung dikembalikan ke lapak penjual.
+            Stok bahan baku akan langsung dikembalikan ke lapak penjual. Pembatalan dan pesanan kedaluwarsa dibatasi maks. 5 kali per hari (kecuali lapak sedang ditutup penjual).
         </p>
         <div class="mt-[16px] grid grid-cols-2 gap-[8px]">
             <button type="button"

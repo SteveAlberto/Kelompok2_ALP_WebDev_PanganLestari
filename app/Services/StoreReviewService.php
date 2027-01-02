@@ -59,6 +59,8 @@ class StoreReviewService
                     );
                 }
 
+                Store::where('id', $order->store_id)->lockForUpdate()->first();
+
                 if (StoreRating::where('order_id', $order->id)->exists()) {
                     throw new DomainException(
                         'ALREADY_RATED',
@@ -87,7 +89,7 @@ class StoreReviewService
                 ]);
 
                 return $rating->load(['buyer', 'order.items']);
-            });
+            }, 3);
         } catch (UniqueConstraintViolationException) {
             throw new DomainException(
                 'ALREADY_RATED',

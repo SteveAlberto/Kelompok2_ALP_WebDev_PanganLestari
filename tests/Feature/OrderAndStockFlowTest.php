@@ -14,9 +14,12 @@ use App\Services\OrderService;
 use App\Services\ProductService;
 use App\Services\StoreReviewService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 use Tests\TestCase;
 
 class OrderAndStockFlowTest extends TestCase
@@ -762,5 +765,112 @@ class OrderAndStockFlowTest extends TestCase
             ->get('/pesanan')
             ->assertOk()
             ->assertSee('serverNowMs');
+    }
+
+    public function test_v7_audit_fixes_rating_lock_yesterday_expired_closed_store_and_api_errors(): void
+    {
+        $orderService = app(OrderService::class);
+        $reviewService = app(StoreReviewService::class);
+
+        $yesterday = Carbon::yesterday('Asia/Makassar')->setTime(15, 0, 0);
+        for ($i = 1; $i <= 5; $i++) {
+            Order::create([
+                'buyer_id' => $this->buyer->id,
+                'store_id' => $this->store->id,
+                'order_code' => "PL-Y00{$i}",
+                'total_price' => 7500,
+                'status' => 'expired',
+                'session_deadline_at' => $yesterday,
+                'pickup_expires_at' => $yesterday,
+                'is_extended' => false,
+            ]);
+        }
+
+        $product = $this->createActiveProduct(['stock' => 20]);
+        $todayOrder = $orderService->createOrder($this->buyer, [
+            'store_id' => $this->store->id,
+            'items' => [['product_id' => $product->id, 'quantity' => 1]],
+        ]);
+        $this->assertSame('ready_pickup', $todayOrder->status);
+
+        $closedSeller = User::factory()->seller()->create(['password' => Hash::make('password123')]);
+        $closedStore = Store::create([
+            'user_id' => $closedSeller->id,
+            'store_name' => 'Lapak Tutup',
+            'address' => 'Jl. Pettarani',
+            'district' => 'Panakkukang',
+            'pickup_hours' => '08:00-23:55 WITA',
+            'is_open' => true,
+            'average_rating' => 0,
+            'rating_count' => 0,
+        ]);
+        $closedProduct = $this->createActiveProduct([
+            'store_id' => $closedStore->id,
+            'name' => 'Bayam Segar',
+            'stock' => 20,
+        ]);
+        $buyer2 = User::factory()->create(['password' => Hash::make('password123')]);
+        for ($i = 0; $i < 5; $i++) {
+            $o = $orderService->createOrder($buyer2, [
+                'store_id' => $closedStore->id,
+                'items' => [['product_id' => $closedProduct->id, 'quantity' => 1]],
+            ]);
+            $orderService->cancelOrder($buyer2, $o->id);
+        }
+        $closedStore->update(['is_open' => false]);
+
+        $orderAfterClosedStore = $orderService->createOrder($buyer2, [
+            'store_id' => $this->store->id,
+            'items' => [['product_id' => $product->id, 'quantity' => 1]],
+        ]);
+        $this->assertSame('ready_pickup', $orderAfterClosedStore->status);
+
+        $this->actingAs($buyer2, 'web')
+            ->get('/pesanan')
+            ->assertOk()
+            ->assertSee('maks. 5 kali per hari');
+
+        $scores = [5, 4, 3];
+        foreach ($scores as $idx => $score) {
+            $rater = User::factory()->create(['password' => Hash::make('password123')]);
+            $doneOrder = Order::create([
+                'buyer_id' => $rater->id,
+                'store_id' => $this->store->id,
+                'order_code' => 'PL-RT0' . ($idx + 1),
+                'total_price' => 7500,
+                'status' => 'completed',
+                'session_deadline_at' => Carbon::now('Asia/Makassar'),
+                'pickup_expires_at' => Carbon::now('Asia/Makassar'),
+                'is_extended' => false,
+                'verified_at' => Carbon::now('Asia/Makassar'),
+            ]);
+            $reviewService->submitRating($rater, $doneOrder->id, ['rating' => $score]);
+        }
+        $this->store->refresh();
+        $this->assertSame(3, (int) $this->store->rating_count);
+        $this->assertSame(4.0, (float) $this->store->average_rating);
+
+        Route::post('/api/v1/_test/too-large', function () {
+            throw new PostTooLargeException('The POST data is too large.');
+        });
+        Route::get('/api/v1/_test/server-error', function () {
+            throw new RuntimeException('Simulated failure');
+        });
+
+        $this->postJson('/api/v1/_test/too-large')
+            ->assertStatus(413)
+            ->assertJson([
+                'status' => 'error',
+                'error_code' => 'PAYLOAD_TOO_LARGE',
+                'message' => 'Ukuran data atau berkas yang dikirim terlalu besar.',
+            ]);
+
+        $this->getJson('/api/v1/_test/server-error')
+            ->assertStatus(500)
+            ->assertJson([
+                'status' => 'error',
+                'error_code' => 'SERVER_ERROR',
+                'message' => 'Terjadi gangguan pada server. Silakan coba lagi nanti.',
+            ]);
     }
 }
