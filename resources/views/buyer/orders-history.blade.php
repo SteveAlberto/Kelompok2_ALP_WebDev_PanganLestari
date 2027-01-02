@@ -215,6 +215,7 @@
                                     data-open-report-modal
                                     data-order-id="{{ $orderId }}"
                                     data-order-code="{{ $orderCode }}"
+                                    data-order-status="{{ $status }}"
                                     data-store-name="{{ $storeName }}"
                                     data-item-summary="{{ $itemName }} ({{ $itemUnit }}) × {{ $itemQty }}"
                                     class="inline-flex min-h-[36px] cursor-pointer items-center gap-[4px] rounded-[8px] px-[8px] text-[12px] leading-[16px] font-semibold text-muted transition hover:bg-danger-bg hover:text-danger-text">
@@ -329,6 +330,7 @@
                     detail: {
                         orderId: btn.dataset.orderId,
                         orderCode: btn.dataset.orderCode,
+                        orderStatus: btn.dataset.orderStatus || 'completed',
                         storeName: btn.dataset.storeName,
                         itemSummary: btn.dataset.itemSummary,
                     },

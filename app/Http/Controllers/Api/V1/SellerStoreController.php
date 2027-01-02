@@ -29,14 +29,22 @@ class SellerStoreController extends Controller
 
         $store->loadMissing('user');
         $summary = $this->storeService->getDashboardSummary($store);
-        $products = $this->productService->listSellerProducts($store);
+        $rawLimit = $request->query('limit') ?? $request->query('per_page', 20);
+        $limit = is_scalar($rawLimit) ? min(max((int) $rawLimit, 1), 50) : 20;
+        $products = $this->productService->listSellerProducts($store, $limit);
 
         return response()->json([
             'status' => 'success',
             'message' => 'Ringkasan dasbor lapak.',
-            'data' => ProductResource::collection($products),
+            'data' => ProductResource::collection($products->items()),
             'store' => new StoreResource($store),
             'summary' => $summary,
+            'meta' => [
+                'current_page' => $products->currentPage(),
+                'last_page' => $products->lastPage(),
+                'per_page' => $products->perPage(),
+                'total' => $products->total(),
+            ],
         ]);
     }
 

@@ -4,7 +4,12 @@
 
 @section('content')
 @php
-    $pickupHoursOld = old('pickup_hours', '08:00-19:00 WITA');
+    $oldStr = static function (string $key, string $default = ''): string {
+        $val = old($key);
+        return is_scalar($val) ? (string) $val : $default;
+    };
+    $pickupHoursOld = $oldStr('pickup_hours', '08:00-19:00 WITA');
+    $selectedDistrictOld = $oldStr('district');
     $openTimeDefault = '08:00';
     $closeTimeDefault = '19:00';
     if (preg_match('/^(\d{2}:\d{2})-(\d{2}:\d{2})\s*WITA$/', $pickupHoursOld, $matches)) {
@@ -62,7 +67,7 @@
                     <input type="text"
                            id="store_name"
                            name="store_name"
-                           value="{{ old('store_name') }}"
+                           value="{{ $oldStr('store_name') }}"
                            required
                            placeholder="Lapak Daeng Rani"
                            class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-canvas px-[13px] py-[12px] text-[14px] leading-[20px] text-ink placeholder:text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 focus:outline-none">
@@ -80,9 +85,9 @@
                                 name="district"
                                 required
                                 class="min-h-[48px] w-full appearance-none rounded-[12px] border border-border-organic bg-canvas py-[12px] pr-[40px] pl-[13px] text-[14px] leading-[20px] text-ink focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 focus:outline-none">
-                            <option value="" disabled {{ old('district') ? '' : 'selected' }}>Pilih kecamatan di Makassar</option>
+                            <option value="" disabled {{ $selectedDistrictOld !== '' ? '' : 'selected' }}>Pilih kecamatan di Makassar</option>
                             @foreach ($districtList as $district)
-                                <option value="{{ $district }}" {{ old('district') === $district ? 'selected' : '' }}>
+                                <option value="{{ $district }}" {{ $selectedDistrictOld === $district ? 'selected' : '' }}>
                                     {{ $district }}
                                 </option>
                             @endforeach
@@ -103,7 +108,7 @@
                     <input type="text"
                            id="address"
                            name="address"
-                           value="{{ old('address') }}"
+                           value="{{ $oldStr('address') }}"
                            required
                            placeholder="Pasar Terong Blok B No. 12, Makassar"
                            class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-canvas px-[13px] py-[12px] text-[14px] leading-[20px] text-ink placeholder:text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 focus:outline-none">
@@ -165,7 +170,7 @@
                         <input type="url"
                                id="maps_url"
                                name="maps_url"
-                               value="{{ old('maps_url') }}"
+                               value="{{ $oldStr('maps_url') }}"
                                placeholder="Tempel tautan Google Maps di sini"
                                class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-canvas py-[12px] pr-[13px] pl-[45px] text-[14px] leading-[20px] text-ink placeholder:text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 focus:outline-none">
                     </div>

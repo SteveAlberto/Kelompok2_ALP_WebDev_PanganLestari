@@ -37,7 +37,7 @@ class SellerWebController extends Controller
         private readonly AuthService $authService,
     ) {}
 
-    public function dashboard(Request $request): View
+    public function dashboard(Request $request): View|RedirectResponse
     {
         if ($request->query('tab') === 'riwayat') {
             return $this->history($request);
@@ -46,6 +46,16 @@ class SellerWebController extends Controller
         $store = $this->requireSellerStore($request);
         $summary = $this->storeService->getDashboardSummary($store);
         $productsPaginator = $this->productService->listSellerProducts($store, 20);
+
+        if ($productsPaginator->currentPage() > $productsPaginator->lastPage() && $productsPaginator->total() > 0) {
+            $request->session()->reflash();
+
+            return redirect()->route('seller.dashboard', array_merge(
+                $request->query(),
+                ['page' => $productsPaginator->lastPage()]
+            ));
+        }
+
         $products = collect($productsPaginator->items())
             ->map(fn (Product $p) => $this->formatProduct($p))
             ->all();

@@ -4,7 +4,11 @@
 
 @section('content')
 @php
-    $selectedRole = old('role', request('role') === 'seller' ? 'seller' : 'buyer');
+    $oldStr = static function (string $key, string $default = ''): string {
+        $val = old($key);
+        return is_scalar($val) ? (string) $val : $default;
+    };
+    $selectedRole = $oldStr('role', request('role') === 'seller' ? 'seller' : 'buyer');
     if (! in_array($selectedRole, ['buyer', 'seller'], true)) {
         $selectedRole = 'buyer';
     }
@@ -79,7 +83,7 @@
                     <input type="text"
                            id="name"
                            name="name"
-                           value="{{ old('name') }}"
+                           value="{{ $oldStr('name') }}"
                            required
                            autocomplete="name"
                            placeholder="Contoh: Daeng Rani"
@@ -96,7 +100,7 @@
                     <input type="tel"
                            id="phone"
                            name="phone"
-                           value="{{ old('phone') }}"
+                           value="{{ $oldStr('phone') }}"
                            required
                            autocomplete="tel"
                            inputmode="tel"

@@ -32,7 +32,7 @@ class AdminReportWebController extends Controller
         private readonly StoreService $storeService,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $activeStatus = is_scalar($request->query('status')) ? (string) $request->query('status') : 'pending';
         if (! in_array($activeStatus, ['pending', 'resolved', 'dismissed'], true)) {
@@ -42,6 +42,15 @@ class AdminReportWebController extends Controller
 
         $data = $this->reviewService->listAdminReports($activeStatus, $searchQuery, 20);
         $reportsPaginator = $data['reports'];
+
+        if ($reportsPaginator->currentPage() > $reportsPaginator->lastPage() && $reportsPaginator->total() > 0) {
+            $request->session()->reflash();
+
+            return redirect()->route('admin.reports', array_merge(
+                $request->query(),
+                ['page' => $reportsPaginator->lastPage()]
+            ));
+        }
 
         $reports = collect($reportsPaginator->items())->map(function (StoreReport $r) {
             $order = $r->order;

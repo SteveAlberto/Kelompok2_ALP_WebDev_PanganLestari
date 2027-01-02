@@ -109,6 +109,21 @@ class OrderService
                 );
             }
 
+            $todayStart = Carbon::now('Asia/Makassar')->startOfDay();
+            $todayCancels = Order::where('buyer_id', $buyer->id)
+                ->where('status', 'cancelled')
+                ->where('cancelled_by', 'buyer')
+                ->where('updated_at', '>=', $todayStart)
+                ->count();
+
+            if ($todayCancels >= self::MAX_DAILY_CANCELLATIONS) {
+                throw new DomainException(
+                    'DAILY_CANCEL_LIMIT_REACHED',
+                    'Batas pembatalan pesanan hari ini (maks. 5 kali) telah tercapai. Silakan pesan kembali besok.',
+                    429
+                );
+            }
+
             $store = Store::where('id', $storeId)->lockForUpdate()->first();
             if (! $store) {
                 throw new DomainException('STORE_NOT_FOUND', 'Lapak tidak ditemukan.', 404);
@@ -425,21 +440,6 @@ class OrderService
                     'ORDER_NOT_ACTIVE',
                     'Hanya pesanan aktif yang dapat dibatalkan.',
                     400
-                );
-            }
-
-            $todayStart = Carbon::now('Asia/Makassar')->startOfDay();
-            $todayCancels = Order::where('buyer_id', $buyer->id)
-                ->where('status', 'cancelled')
-                ->where('cancelled_by', 'buyer')
-                ->where('updated_at', '>=', $todayStart)
-                ->count();
-
-            if ($todayCancels >= self::MAX_DAILY_CANCELLATIONS) {
-                throw new DomainException(
-                    'DAILY_CANCEL_LIMIT_REACHED',
-                    'Batas pembatalan pesanan hari ini (maks. 5 kali) telah tercapai.',
-                    429
                 );
             }
 

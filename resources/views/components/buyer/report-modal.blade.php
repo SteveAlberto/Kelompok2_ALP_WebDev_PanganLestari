@@ -43,19 +43,20 @@
                         Pilih Alasan Laporan
                     </legend>
                     @foreach ([
-                        'bahan_busuk' => 'Bahan sudah busuk / tidak layak olah',
-                        'foto_tidak_sesuai' => 'Foto tidak sesuai kondisi asli',
-                        'harga_tidak_sesuai' => 'Harga berbeda saat bayar di lapak',
-                        'lapak_tutup' => 'Lapak tutup atau penjual tidak ada',
-                        'lainnya' => 'Alasan lainnya',
-                    ] as $reasonKey => $reasonLabel)
-                        <label class="flex min-h-[48px] cursor-pointer items-center gap-[10px] rounded-[12px] border border-border-organic bg-surface px-[13px] py-[10px] text-[14px] leading-[18px] font-semibold text-ink transition has-[:checked]:border-danger-text has-[:checked]:bg-danger-bg has-[:checked]:text-danger-text">
+                        'bahan_busuk' => ['label' => 'Bahan sudah busuk / tidak layak olah', 'completed_only' => true],
+                        'foto_tidak_sesuai' => ['label' => 'Foto tidak sesuai kondisi asli', 'completed_only' => true],
+                        'harga_tidak_sesuai' => ['label' => 'Harga berbeda saat bayar di lapak', 'completed_only' => false],
+                        'lapak_tutup' => ['label' => 'Lapak tutup atau penjual tidak ada', 'completed_only' => false],
+                        'lainnya' => ['label' => 'Alasan lainnya', 'completed_only' => false],
+                    ] as $reasonKey => $reasonMeta)
+                        <label @if ($reasonMeta['completed_only']) data-completed-only="1" @endif
+                               class="flex min-h-[48px] cursor-pointer items-center gap-[10px] rounded-[12px] border border-border-organic bg-surface px-[13px] py-[10px] text-[14px] leading-[18px] font-semibold text-ink transition has-[:checked]:border-danger-text has-[:checked]:bg-danger-bg has-[:checked]:text-danger-text">
                             <input type="radio"
                                    name="reason"
                                    value="{{ $reasonKey }}"
                                    {{ $reasonKey === 'bahan_busuk' ? 'checked' : '' }}
                                    class="size-[16px] accent-danger-text">
-                            <span>{{ $reasonLabel }}</span>
+                            <span>{{ $reasonMeta['label'] }}</span>
                         </label>
                     @endforeach
                 </fieldset>
@@ -189,11 +190,22 @@
 
         window.addEventListener('pl:open-report', (e) => {
             const detail = e.detail || {};
+            const isCompleted = (detail.orderStatus || 'completed') === 'completed';
             form.action = `/pesanan/${encodeURIComponent(detail.orderId || '')}/report`;
             storeEl.textContent = `${detail.storeName || ''} · ${detail.orderCode || ''}`;
             itemEl.textContent = detail.itemSummary || '';
-            const firstRadio = modal.querySelector('input[name="reason"][value="bahan_busuk"]');
-            if (firstRadio) firstRadio.checked = true;
+
+            modal.querySelectorAll('[data-completed-only="1"]').forEach((labelEl) => {
+                labelEl.classList.toggle('hidden', !isCompleted);
+                const inputEl = labelEl.querySelector('input[type="radio"]');
+                if (inputEl) {
+                    inputEl.disabled = !isCompleted;
+                }
+            });
+
+            const defaultReason = isCompleted ? 'bahan_busuk' : 'lapak_tutup';
+            const defaultRadio = modal.querySelector(`input[name="reason"][value="${defaultReason}"]`);
+            if (defaultRadio) defaultRadio.checked = true;
             descEl.value = '';
             clearPhoto();
             syncReasonRequirement();

@@ -35,9 +35,23 @@
             $existingCategoryIds = collect($productObj->categories)->map(fn ($c) => (int) (is_array($c) ? $c['id'] : $c->id))->all();
         }
     }
-    $selectedCategoryIds = collect(old('category_ids', $isEdit ? $existingCategoryIds : [$defaultCatId]))->map(fn ($v) => (int) $v)->all();
+    $oldStr = static function (string $key, string $default = ''): string {
+        $val = old($key);
+        return is_scalar($val) ? (string) $val : $default;
+    };
+    $oldInt = static function (string $key, int $default = 0): int {
+        $val = old($key);
+        return is_scalar($val) && is_numeric($val) ? (int) $val : $default;
+    };
 
-    $selectedUnit = old('unit', $productObj->unit ?? '1 kg');
+    $rawCategoryOld = old('category_ids', $isEdit ? $existingCategoryIds : [$defaultCatId]);
+    $selectedCategoryIds = collect(is_array($rawCategoryOld) ? $rawCategoryOld : [$rawCategoryOld])
+        ->filter(fn ($v) => is_scalar($v) && is_numeric($v))
+        ->map(fn ($v) => (int) $v)
+        ->values()
+        ->all();
+
+    $selectedUnit = $oldStr('unit', (string) ($productObj->unit ?? '1 kg'));
     if (!in_array($selectedUnit, ['250 gr', '500 gr', '1 kg'], true)) {
         $selectedUnit = '1 kg';
     }
@@ -48,24 +62,24 @@
         'Mulai sedikit layu',
         'Stok berlebih',
     ];
-    $selectedCondition = old('condition_note', $productObj->condition_note ?? 'Bentuk kurang mulus');
+    $selectedCondition = $oldStr('condition_note', (string) ($productObj->condition_note ?? 'Bentuk kurang mulus'));
     if ($selectedCondition !== '' && !in_array($selectedCondition, $conditionOptions, true)) {
         array_unshift($conditionOptions, $selectedCondition);
     }
 
-    $productNameVal = old('name', $productObj->name ?? '');
-    $originalPriceVal = old('original_price', $productObj->original_price ?? '');
-    $discountPriceVal = old('discount_price', $productObj->discount_price ?? '');
+    $productNameVal = $oldStr('name', (string) ($productObj->name ?? ''));
+    $originalPriceVal = $oldStr('original_price', (string) ($productObj->original_price ?? ''));
+    $discountPriceVal = $oldStr('discount_price', (string) ($productObj->discount_price ?? ''));
     $stockVal = ($isEdit && isset($errors) && $errors->has('stock'))
         ? (int) ($productObj->stock ?? 0)
-        : (int) old('stock', $productObj->stock ?? 5);
+        : $oldInt('stock', (int) ($productObj->stock ?? 5));
     $expectedStockVal = ($isEdit && isset($errors) && $errors->has('stock'))
         ? (int) ($productObj->stock ?? 0)
-        : (int) old('expected_stock', $productObj->stock ?? 0);
-    $pickupStartVal = old('pickup_start', substr((string) ($productObj->pickup_start ?? '08:00'), 0, 5));
-    $pickupDeadlineVal = old('pickup_deadline', substr((string) ($productObj->pickup_deadline ?? '11:00'), 0, 5));
-    $descriptionVal = old('description', $productObj->description ?? '');
-    $statusVal = old('status', $productObj->status ?? 'available');
+        : $oldInt('expected_stock', (int) ($productObj->stock ?? 0));
+    $pickupStartVal = $oldStr('pickup_start', substr((string) ($productObj->pickup_start ?? '08:00'), 0, 5));
+    $pickupDeadlineVal = $oldStr('pickup_deadline', substr((string) ($productObj->pickup_deadline ?? '11:00'), 0, 5));
+    $descriptionVal = $oldStr('description', (string) ($productObj->description ?? ''));
+    $statusVal = $oldStr('status', (string) ($productObj->status ?? 'available'));
 
     $existingPhoto1 = $productObj->photo_url ?? null;
     $existingPhoto2 = $productObj->photo_2_url ?? null;
@@ -274,7 +288,7 @@
                                            id="remove-photo-2-checkbox"
                                            name="remove_photo_2"
                                            value="1"
-                                           @checked(old('remove_photo_2'))
+                                           @checked(is_scalar(old('remove_photo_2')) && (bool) old('remove_photo_2'))
                                            class="size-3.5 accent-danger-text">
                                     <span>Hapus Foto 2</span>
                                 </label>

@@ -5,10 +5,14 @@
     "results": "hasil",
     "Pagination Navigation": "Navigasi Halaman",
     "Go to page :page": "Ke halaman :page",
+    "The given data was invalid.": "Data yang diberikan tidak valid.",
+    "(and :count more error)": "(dan :count kesalahan lainnya)",
+    "(and :count more errors)": "(dan :count kesalahan lainnya)",
     "Not Found": "Halaman Tidak Ditemukan",
     "Page Expired": "Sesi Halaman Berakhir",
     "Server Error": "Terjadi Gangguan pada Server",
     "Forbidden": "Akses Ditolak",
     "Too Many Requests": "Terlalu Banyak Permintaan",
-    "Unauthorized": "Belum Masuk Akun"
+    "Unauthorized": "Belum Masuk Akun",
+    "Method Not Allowed": "Metode Permintaan Tidak Diizinkan"
 }

@@ -16,6 +16,10 @@
     $activeCount = (int) ($activeOrderCount ?? 0);
     $words = preg_split('/\s+/', trim((string) ($userProfile['name'] ?? 'P')));
     $initials = strtoupper(substr($words[0] ?? 'P', 0, 1) . substr($words[1] ?? '', 0, 1));
+    $oldStr = static function (string $key, string $default = ''): string {
+        $val = old($key);
+        return is_scalar($val) ? (string) $val : $default;
+    };
 @endphp
 
 <x-buyer.desktop-navbar
@@ -100,7 +104,7 @@
                         <input type="text"
                                id="account_name"
                                name="name"
-                               value="{{ old('name', $userProfile['name']) }}"
+                               value="{{ $oldStr('name', (string) ($userProfile['name'] ?? '')) }}"
                                required
                                class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-canvas px-[13px] text-[14px] text-ink focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 focus:outline-none">
                         @error('name')
@@ -115,7 +119,7 @@
                         <input type="tel"
                                id="account_phone"
                                name="phone"
-                               value="{{ old('phone', $userProfile['phone']) }}"
+                               value="{{ $oldStr('phone', (string) ($userProfile['phone'] ?? '')) }}"
                                required
                                inputmode="tel"
                                class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-canvas px-[13px] text-[14px] text-ink tabular-nums focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 focus:outline-none">
@@ -131,7 +135,7 @@
                         <span>Lokasi Utama (Kecamatan Makassar)</span>
                     </label>
                     <div class="relative">
-                        @php $selectedDistrict = old('district', $userProfile['district']); @endphp
+                        @php $selectedDistrict = $oldStr('district', (string) ($userProfile['district'] ?? '')); @endphp
                         <select id="account_district"
                                 name="district"
                                 class="min-h-[48px] w-full appearance-none rounded-[12px] border border-border-organic bg-canvas py-[12px] pr-[40px] pl-[13px] text-[14px] text-ink focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 focus:outline-none">

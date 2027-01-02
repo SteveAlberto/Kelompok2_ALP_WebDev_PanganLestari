@@ -470,6 +470,10 @@ class OrderAndStockFlowTest extends TestCase
         $this->assertSame('ORDER_TOTAL_EXCEEDED', $totalErr);
 
         $cancelProduct = $this->createActiveProduct(['stock' => 20]);
+        $extraActiveOrder = $orderService->createOrder($this->buyer, [
+            'store_id' => $this->store->id,
+            'items' => [['product_id' => $cancelProduct->id, 'quantity' => 1]],
+        ]);
         $lastOrder = null;
         for ($i = 0; $i < 5; $i++) {
             $order = $orderService->createOrder($this->buyer, [
@@ -480,13 +484,15 @@ class OrderAndStockFlowTest extends TestCase
             $lastOrder = $order;
         }
 
-        $sixthOrder = $orderService->createOrder($this->buyer, [
-            'store_id' => $this->store->id,
-            'items' => [['product_id' => $cancelProduct->id, 'quantity' => 1]],
-        ]);
+        $orderService->cancelOrder($this->buyer, $extraActiveOrder->id);
+        $this->assertSame('cancelled', $extraActiveOrder->fresh()->status);
+
         $cancelCapErr = null;
         try {
-            $orderService->cancelOrder($this->buyer, $sixthOrder->id);
+            $orderService->createOrder($this->buyer, [
+                'store_id' => $this->store->id,
+                'items' => [['product_id' => $cancelProduct->id, 'quantity' => 1]],
+            ]);
         } catch (DomainException $e) {
             $cancelCapErr = $e->errorCode();
         }
@@ -513,5 +519,94 @@ class OrderAndStockFlowTest extends TestCase
         $this->actingAs($this->buyer, 'web')
             ->post('/keluar')
             ->assertSessionHas('clear_cart', true);
+    }
+
+    public function test_v5_audit_fixes_trusted_proxy_forms_pagination_and_4xx(): void
+    {
+        $this->assertNull(config('trustedproxy.proxies'));
+
+        for ($i = 1; $i <= 10; $i++) {
+            $this->withServerVariables(['HTTP_X_FORWARDED_FOR' => "198.51.100.{$i}"])
+                ->postJson('/api/v1/auth/login', [
+                    'phone' => $this->buyer->phone,
+                    'password' => 'wrongpassword',
+                ])
+                ->assertStatus(401);
+        }
+
+        $this->withServerVariables(['HTTP_X_FORWARDED_FOR' => '198.51.100.99'])
+            ->postJson('/api/v1/auth/login', [
+                'phone' => $this->buyer->phone,
+                'password' => 'wrongpassword',
+            ])
+            ->assertStatus(429)
+            ->assertJson(['error_code' => 'TOO_MANY_REQUESTS']);
+
+        $this->followingRedirects()
+            ->from('/masuk')
+            ->post('/masuk', ['phone' => ['081234567890'], 'password' => ['wrong']])
+            ->assertOk();
+
+        $this->followingRedirects()
+            ->from('/daftar')
+            ->post('/daftar', ['name' => ['Test'], 'phone' => ['0812'], 'role' => ['buyer'], 'password' => ['short']])
+            ->assertOk();
+
+        $this->actingAs($this->buyer, 'web')
+            ->followingRedirects()
+            ->from('/akun')
+            ->patch('/akun/profil', ['name' => ['Test'], 'phone' => ['0812'], 'district' => ['Panakkukang']])
+            ->assertOk();
+
+        $this->actingAs($this->seller, 'web')
+            ->followingRedirects()
+            ->from('/lapak/produk/tambah')
+            ->post('/lapak/produk', [
+                'name' => ['Tomat'],
+                'unit' => ['1 kg'],
+                'stock' => ['5'],
+                'original_price' => ['10000'],
+                'discount_price' => ['5000'],
+                'category_ids' => [['1']],
+            ])
+            ->assertOk();
+
+        $products = [];
+        for ($i = 1; $i <= 21; $i++) {
+            $products[] = $this->createActiveProduct(['name' => "Bahan Uji {$i}"]);
+        }
+
+        $this->actingAs($this->seller, 'web')
+            ->get('/lapak?page=2')
+            ->assertOk()
+            ->assertDontSee('dark:');
+
+        $pageTwoProduct = $products[0];
+        $this->actingAs($this->seller, 'web')
+            ->followingRedirects()
+            ->from('/lapak?page=2')
+            ->delete("/lapak/produk/{$pageTwoProduct->id}")
+            ->assertOk()
+            ->assertSee('Stok bahan baku berhasil dihapus dari lapak.')
+            ->assertDontSee('Belum ada stok bahan baku');
+
+        $sellerToken = $this->seller->createToken('seller-dash-meta')->plainTextToken;
+        $this->withToken($sellerToken)
+            ->getJson('/api/v1/seller/dashboard?per_page=10')
+            ->assertOk()
+            ->assertJsonPath('meta.current_page', 1)
+            ->assertJsonPath('meta.per_page', 10)
+            ->assertJsonPath('meta.total', 20)
+            ->assertJsonPath('meta.last_page', 2);
+
+        $this->postJson('/api/v1/auth/login', [])
+            ->assertStatus(422)
+            ->assertSee('(dan 1 kesalahan lainnya)')
+            ->assertDontSee('more error');
+
+        $this->get('/keluar')
+            ->assertStatus(405)
+            ->assertSee('Metode permintaan tidak diizinkan')
+            ->assertDontSee('Oops! An Error Occurred');
     }
 }

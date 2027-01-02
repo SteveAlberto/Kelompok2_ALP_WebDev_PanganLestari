@@ -3,6 +3,12 @@
 @section('title', 'Masuk — PanganLestari')
 
 @section('content')
+@php
+    $oldStr = static function (string $key, string $default = ''): string {
+        $val = old($key);
+        return is_scalar($val) ? (string) $val : $default;
+    };
+@endphp
 <main class="mx-auto flex min-h-screen w-full max-w-[448px] flex-col items-start justify-center gap-[16px] px-[16px] py-[39px]">
     <header class="flex w-full flex-col items-center gap-[8px]">
         <div class="flex items-center gap-[8px]">
@@ -40,7 +46,7 @@
                 <input type="tel"
                        id="phone"
                        name="phone"
-                       value="{{ old('phone') }}"
+                       value="{{ $oldStr('phone') }}"
                        required
                        autocomplete="tel"
                        inputmode="tel"
