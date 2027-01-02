@@ -50,6 +50,13 @@
         ? route('seller.user.update')
         : url('/lapak/akun-pengguna');
     $sellerAccount = $sellerUser ?? auth()->user();
+    $oldStr = static function (string $key, mixed $default = ''): string {
+        $val = old($key);
+        if ($val === null) {
+            return (string) ($default ?? '');
+        }
+        return is_scalar($val) ? (string) $val : (string) ($default ?? '');
+    };
     $ratingsUrl = \Illuminate\Support\Facades\Route::has('stores.ratings')
         ? route('stores.ratings', ['store' => $storeSlug])
         : url('/lapak/' . $storeSlug . '/ulasan');
@@ -236,7 +243,7 @@
                            type="text"
                            required
                            maxlength="120"
-                           value="{{ old('store_name', $storeObj->store_name ?? '') }}"
+                           value="{{ $oldStr('store_name', $storeObj->store_name ?? '') }}"
                            placeholder="Contoh: Lapak Daeng Rani"
                            class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[15px] text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
                 </div>
@@ -250,9 +257,9 @@
                                 name="district"
                                 required
                                 class="min-h-[48px] w-full cursor-pointer appearance-none rounded-[12px] border border-border-organic bg-surface py-3 pr-10 pl-3.5 text-[15px] text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
-                            <option value="" disabled @selected(!old('district', $storeObj->district ?? ''))>Pilih 1 dari 15 kecamatan Makassar</option>
+                            <option value="" disabled @selected(!$oldStr('district', $storeObj->district ?? ''))>Pilih 1 dari 15 kecamatan Makassar</option>
                             @foreach ($makassarDistricts as $kec)
-                                <option value="{{ $kec }}" @selected(old('district', $storeObj->district ?? '') === $kec)>
+                                <option value="{{ $kec }}" @selected($oldStr('district', $storeObj->district ?? '') === $kec)>
                                     {{ $kec }}
                                 </option>
                             @endforeach
@@ -273,7 +280,7 @@
                               required
                               maxlength="255"
                               placeholder="Contoh: Pasar Terong Blok B No. 14, Makassar"
-                              class="w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[14px] leading-[20px] text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">{{ old('address', $storeObj->address ?? '') }}</textarea>
+                              class="w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[14px] leading-[20px] text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">{{ $oldStr('address', $storeObj->address ?? '') }}</textarea>
                 </div>
 
                 <div class="flex flex-col gap-1.5">
@@ -285,7 +292,7 @@
                            type="text"
                            required
                            maxlength="60"
-                           value="{{ old('pickup_hours', $storeObj->pickup_hours ?? 'Setiap hari, 08.00–19.00 WITA') }}"
+                           value="{{ $oldStr('pickup_hours', $storeObj->pickup_hours ?? '08:00-19:00 WITA') }}"
                            placeholder="Setiap hari, 08.00–19.00 WITA"
                            class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[15px] text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
                 </div>
@@ -305,7 +312,7 @@
                     <input id="input-maps-url"
                            name="maps_url"
                            type="url"
-                           value="{{ old('maps_url', $storeObj->maps_url ?? '') }}"
+                           value="{{ $oldStr('maps_url', $storeObj->maps_url ?? '') }}"
                            placeholder="https://maps.google.com/?q=..."
                            class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[14px] text-ink placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
                 </div>
@@ -341,7 +348,7 @@
                                type="text"
                                required
                                maxlength="120"
-                               value="{{ old('name', $sellerAccount?->name ?? '') }}"
+                               value="{{ $oldStr('name', $sellerAccount?->name ?? '') }}"
                                class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[15px] text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
                     </div>
 
@@ -354,7 +361,7 @@
                                type="tel"
                                required
                                inputmode="tel"
-                               value="{{ old('phone', $sellerAccount?->phone ?? ($storeObj->phone ?? '')) }}"
+                               value="{{ $oldStr('phone', $sellerAccount?->phone ?? ($storeObj->phone ?? '')) }}"
                                class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[15px] text-ink tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
                     </div>
                 </div>

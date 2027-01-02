@@ -24,7 +24,7 @@ class UpdateProductRequest extends FormRequest
             'original_price' => ['sometimes', 'required', 'integer', 'min:500', 'max:10000000'],
             'discount_price' => ['sometimes', 'required', 'integer', 'min:100', 'max:10000000'],
             'stock' => ['sometimes', 'required', 'integer', 'min:0', 'max:999'],
-            'expected_stock' => ['required_with:stock', 'integer', 'min:0', 'max:999'],
+            'expected_stock' => ['required_with:stock', 'integer', 'min:0'],
             'pickup_start' => ['sometimes', 'required', 'date_format:H:i'],
             'pickup_deadline' => ['sometimes', 'required', 'date_format:H:i'],
             'status' => ['sometimes', 'required', Rule::in(['available', 'sold_out', 'expired'])],

@@ -34,9 +34,16 @@ class AdminReportWebController extends Controller
 
     public function index(Request $request): View
     {
-        $data = $this->reviewService->listAdminReports();
+        $activeStatus = is_scalar($request->query('status')) ? (string) $request->query('status') : 'pending';
+        if (! in_array($activeStatus, ['pending', 'resolved', 'dismissed'], true)) {
+            $activeStatus = 'pending';
+        }
+        $searchQuery = is_scalar($request->query('q')) ? trim((string) $request->query('q')) : '';
 
-        $reports = $data['reports']->map(function (StoreReport $r) {
+        $data = $this->reviewService->listAdminReports($activeStatus, $searchQuery, 20);
+        $reportsPaginator = $data['reports'];
+
+        $reports = collect($reportsPaginator->items())->map(function (StoreReport $r) {
             $order = $r->order;
             $createdAt = $r->created_at?->copy()->timezone('Asia/Makassar');
             $reviewedAt = $r->reviewed_at?->copy()->timezone('Asia/Makassar');
@@ -80,12 +87,6 @@ class AdminReportWebController extends Controller
             ];
         })->all();
 
-        $activeStatus = is_scalar($request->query('status')) ? (string) $request->query('status') : 'pending';
-        if (! in_array($activeStatus, ['pending', 'resolved', 'dismissed'], true)) {
-            $activeStatus = 'pending';
-        }
-        $searchQuery = is_scalar($request->query('q')) ? trim((string) $request->query('q')) : '';
-
         $suspendedStores = Store::where('admin_suspended', true)
             ->orderBy('store_name')
             ->get();
@@ -95,6 +96,7 @@ class AdminReportWebController extends Controller
             'searchQuery' => $searchQuery,
             'counts' => $data['counts'],
             'reports' => $reports,
+            'reportsPaginator' => $reportsPaginator,
             'suspendedStores' => $suspendedStores,
         ]);
     }
@@ -102,9 +104,14 @@ class AdminReportWebController extends Controller
     public function unsuspendStore(int $id): RedirectResponse
     {
         $store = Store::findOrFail($id);
-        $this->storeService->unsuspendStore($store);
 
-        return back()->with('success', "Lapak \"{$store->store_name}\" berhasil dibuka kembali.");
+        try {
+            $this->storeService->unsuspendStore($store);
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "Penangguhan lapak \"{$store->store_name}\" dicabut. Penjual kini dapat membuka lapaknya kembali.");
     }
 
     public function update(Request $request, int $id): RedirectResponse

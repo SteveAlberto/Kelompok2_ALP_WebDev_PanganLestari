@@ -1,4 +1,9 @@
 export const CART_STORAGE_KEY = 'pl_cart_v1';
+const MAX_QTY_PER_ITEM = 99;
+
+function clampItemMaxStock(rawMaxStock) {
+    return Math.min(MAX_QTY_PER_ITEM, Math.max(1, Number(rawMaxStock) || 1));
+}
 
 function formatRupiah(amount) {
     const num = Math.max(0, Math.round(Number(amount) || 0));
@@ -207,7 +212,8 @@ function initFloatingCart() {
                     return;
                 }
 
-                const nextQty = Math.min(liveStock, Math.max(1, Number(item.quantity) || 1));
+                const cappedMax = clampItemMaxStock(liveStock);
+                const nextQty = Math.min(cappedMax, Math.max(1, Number(item.quantity) || 1));
                 const liveDiscount = Number(live.discount_price) || 0;
                 const liveOriginal = Number(live.original_price) || liveDiscount;
                 const liveStart = String(live.pickup_start || item.pickup_start || '08:00').slice(0, 5);
@@ -232,7 +238,7 @@ function initFloatingCart() {
                     original_price: liveOriginal,
                     discount_price: liveDiscount,
                     quantity: nextQty,
-                    max_stock: liveStock,
+                    max_stock: cappedMax,
                     pickup_start: liveStart,
                     pickup_deadline: liveDeadline,
                     photo_url: live.photo_url || item.photo_url || null,
@@ -311,6 +317,7 @@ function initFloatingCart() {
     }
 
     function buildCartWithItem(payload, quantity) {
+        const cappedMax = clampItemMaxStock(payload.max_stock);
         return {
             store_id: Number(payload.store_id),
             store_name: String(payload.store_name || ''),
@@ -323,8 +330,8 @@ function initFloatingCart() {
                     weight_kg_per_unit: Number(payload.weight_kg_per_unit) || 0.5,
                     original_price: Number(payload.original_price) || 0,
                     discount_price: Number(payload.discount_price) || 0,
-                    quantity: Math.min(Math.max(1, Number(payload.max_stock) || 1), Math.max(1, Number(quantity) || 1)),
-                    max_stock: Math.max(1, Number(payload.max_stock) || 1),
+                    quantity: Math.min(cappedMax, Math.max(1, Number(quantity) || 1)),
+                    max_stock: cappedMax,
                     photo_url: payload.photo_url || null,
                     pickup_start: payload.pickup_start || '08:00',
                     pickup_deadline: payload.pickup_deadline || '19:00',
@@ -355,7 +362,7 @@ function initFloatingCart() {
         };
 
         const existing = next.items.find((i) => Number(i.product_id) === Number(payload.product_id));
-        const maxStock = Math.max(1, Number(payload.max_stock) || 1);
+        const maxStock = clampItemMaxStock(payload.max_stock);
         if (existing) {
             existing.quantity = Math.min(maxStock, (Number(existing.quantity) || 1) + addQty);
             existing.max_stock = maxStock;
@@ -392,7 +399,8 @@ function initFloatingCart() {
         if (nextQty <= 0) {
             cart.items.splice(idx, 1);
         } else {
-            const maxStock = Math.max(1, Number(cart.items[idx].max_stock) || 1);
+            const maxStock = clampItemMaxStock(cart.items[idx].max_stock);
+            cart.items[idx].max_stock = maxStock;
             cart.items[idx].quantity = Math.min(maxStock, nextQty);
         }
 
@@ -633,9 +641,29 @@ function initFloatingCart() {
             renderAll();
         },
         openModal,
-        loadReorder: (reorderCart) => {
-            saveCart(reorderCart);
-            renderAll();
+        loadReorder: (reorderCart, onDone) => {
+            if (!reorderCart || !reorderCart.store_id) return;
+            const current = readCart();
+            const normalizedItems = (reorderCart.items || []).map((item) => {
+                const maxStock = clampItemMaxStock(item.max_stock);
+                return {
+                    ...item,
+                    max_stock: maxStock,
+                    quantity: Math.min(maxStock, Math.max(1, Number(item.quantity) || 1)),
+                };
+            });
+            const nextCart = { ...reorderCart, items: normalizedItems };
+            const apply = () => {
+                saveCart(nextCart);
+                renderAll();
+                if (typeof onDone === 'function') onDone();
+            };
+
+            if (current && Number(current.store_id) !== Number(nextCart.store_id)) {
+                openSwitchModal(nextCart.store_name || 'lapak baru', apply);
+                return;
+            }
+            apply();
         },
     };
 

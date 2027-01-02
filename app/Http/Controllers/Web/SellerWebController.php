@@ -45,13 +45,15 @@ class SellerWebController extends Controller
 
         $store = $this->requireSellerStore($request);
         $summary = $this->storeService->getDashboardSummary($store);
-        $products = $this->productService->listSellerProducts($store)
+        $productsPaginator = $this->productService->listSellerProducts($store, 20);
+        $products = collect($productsPaginator->items())
             ->map(fn (Product $p) => $this->formatProduct($p))
             ->all();
 
         return view('seller.dashboard', [
             'store' => $this->formatStore($store),
             'products' => $products,
+            'productsPaginator' => $productsPaginator,
             'summary' => (object) $summary,
             'kpi' => (object) [
                 'pending_orders' => $summary['pending_pickups'],
@@ -411,6 +413,9 @@ class SellerWebController extends Controller
 
     private function formatProduct(Product $product): object
     {
+        $todayDate = Carbon::today('Asia/Makassar')->toDateString();
+        $availableDate = $product->available_date?->toDateString();
+
         return (object) [
             'id' => $product->id,
             'name' => $product->name,
@@ -423,6 +428,8 @@ class SellerWebController extends Controller
             'discount_price' => (int) $product->discount_price,
             'discount_percent' => (int) $product->discount_percent,
             'stock' => (int) $product->stock,
+            'available_date' => $availableDate,
+            'is_scheduled_tomorrow' => $availableDate !== null && $availableDate > $todayDate,
             'pickup_start' => substr((string) $product->pickup_start, 0, 5),
             'pickup_deadline' => substr((string) $product->pickup_deadline, 0, 5),
             'status' => $product->status,

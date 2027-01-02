@@ -296,12 +296,15 @@
                 try {
                     const payload = JSON.parse(btn.dataset.reorderPayload || 'null');
                     if (!payload || !payload.store_id) return;
+                    const redirectUrl = `{{ route('catalog.index') }}?store_id=${encodeURIComponent(payload.store_id)}&open_cart=1`;
                     if (window.PanganLestariCart && typeof window.PanganLestariCart.loadReorder === 'function') {
-                        window.PanganLestariCart.loadReorder(payload);
+                        window.PanganLestariCart.loadReorder(payload, () => {
+                            window.location.href = redirectUrl;
+                        });
                     } else {
                         window.localStorage.setItem('pl_cart_v1', JSON.stringify(payload));
+                        window.location.href = redirectUrl;
                     }
-                    window.location.href = `{{ route('catalog.index') }}?store_id=${encodeURIComponent(payload.store_id)}&open_cart=1`;
                 } catch (_) {}
             });
         });

@@ -19,6 +19,10 @@ class OrderService
 {
     public const MAX_ACTIVE_ORDERS = 5;
 
+    public const MAX_DAILY_CANCELLATIONS = 5;
+
+    public const MAX_ORDER_TOTAL_PRICE = 100000000;
+
     public const PICKUP_DURATION_MINUTES = 60;
 
     public const EXTEND_MINUTES = 45;
@@ -210,6 +214,14 @@ class OrderService
                 ];
             }
 
+            if ($totalPrice > self::MAX_ORDER_TOTAL_PRICE) {
+                throw new DomainException(
+                    'ORDER_TOTAL_EXCEEDED',
+                    'Total pesanan melebihi batas transaksi maksimal (Rp 100.000.000).',
+                    422
+                );
+            }
+
             if ((string) $maxPickupStart >= (string) $minPickupDeadline) {
                 throw new DomainException(
                     'INCOMPATIBLE_PICKUP_WINDOWS',
@@ -283,21 +295,22 @@ class OrderService
         }, 3);
     }
 
-    public function listBuyerOrders(User $buyer, ?string $status = null, int $limit = 20, string $pageName = 'page'): LengthAwarePaginator
+    public function listBuyerOrders(User $buyer, mixed $status = null, int $limit = 20, string $pageName = 'page'): LengthAwarePaginator
     {
         $this->expireOverdueOrders(buyerId: $buyer->id);
 
         $limit = min(max($limit, 1), 50);
+        $statusValue = is_scalar($status) ? (string) $status : null;
 
         $query = Order::with(['store.user', 'items.product', 'rating', 'report'])
             ->where('buyer_id', $buyer->id);
 
-        if ($status === 'active' || $status === 'ready_pickup') {
+        if ($statusValue === 'active' || $statusValue === 'ready_pickup') {
             $query->where('status', 'ready_pickup');
-        } elseif ($status === 'history') {
+        } elseif ($statusValue === 'history') {
             $query->whereIn('status', ['completed', 'cancelled', 'expired']);
-        } elseif (in_array($status, ['completed', 'cancelled', 'expired'], true)) {
-            $query->where('status', $status);
+        } elseif (in_array($statusValue, ['completed', 'cancelled', 'expired'], true)) {
+            $query->where('status', $statusValue);
         }
 
         return $query->orderByDesc('created_at')->orderByDesc('id')->paginate($limit, ['*'], $pageName);
@@ -395,6 +408,8 @@ class OrderService
         $this->expireOverdueOrders(buyerId: $buyer->id);
 
         return DB::transaction(function () use ($buyer, $orderId) {
+            User::where('id', $buyer->id)->lockForUpdate()->first();
+
             $order = Order::with('items')->where('id', $orderId)->lockForUpdate()->first();
 
             if (! $order) {
@@ -410,6 +425,21 @@ class OrderService
                     'ORDER_NOT_ACTIVE',
                     'Hanya pesanan aktif yang dapat dibatalkan.',
                     400
+                );
+            }
+
+            $todayStart = Carbon::now('Asia/Makassar')->startOfDay();
+            $todayCancels = Order::where('buyer_id', $buyer->id)
+                ->where('status', 'cancelled')
+                ->where('cancelled_by', 'buyer')
+                ->where('updated_at', '>=', $todayStart)
+                ->count();
+
+            if ($todayCancels >= self::MAX_DAILY_CANCELLATIONS) {
+                throw new DomainException(
+                    'DAILY_CANCEL_LIMIT_REACHED',
+                    'Batas pembatalan pesanan hari ini (maks. 5 kali) telah tercapai.',
+                    429
                 );
             }
 
@@ -432,7 +462,7 @@ class OrderService
 
         $baseQuery = Order::where('store_id', $store->id);
 
-        $period = (string) ($filters['period'] ?? 'all');
+        $period = is_scalar($filters['period'] ?? null) ? (string) $filters['period'] : 'all';
         $now = Carbon::now('Asia/Makassar');
         if ($period === 'today') {
             $baseQuery->where('created_at', '>=', $now->copy()->startOfDay());
@@ -442,7 +472,7 @@ class OrderService
             $baseQuery->where('created_at', '>=', $now->copy()->startOfMonth());
         }
 
-        if (! empty($filters['search'])) {
+        if (! empty($filters['search']) && is_scalar($filters['search'])) {
             $needle = '%' . mb_strtolower(trim((string) $filters['search'])) . '%';
             $baseQuery->where(function ($q) use ($needle) {
                 $q->whereRaw('LOWER(order_code) LIKE ?', [$needle])
@@ -465,7 +495,7 @@ class OrderService
                 ->value('total_kg')
             : 0.0;
 
-        $status = (string) ($filters['status'] ?? '');
+        $status = is_scalar($filters['status'] ?? null) ? (string) $filters['status'] : '';
         if ($status === 'history') {
             $baseQuery->whereIn('status', ['completed', 'cancelled', 'expired']);
         } elseif (in_array($status, ['ready_pickup', 'completed', 'cancelled', 'expired'], true)) {

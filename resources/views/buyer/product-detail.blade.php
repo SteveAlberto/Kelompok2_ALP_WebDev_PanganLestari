@@ -365,7 +365,7 @@
         }
 
         const unitPrice = {{ (int) $pdiscount }};
-        const maxStock = Math.max(1, {{ (int) $pstock }});
+        const maxStock = Math.min(99, Math.max(1, {{ (int) $pstock }}));
         const stockLabel = @json($pstockLabel);
         let qty = 1;
 

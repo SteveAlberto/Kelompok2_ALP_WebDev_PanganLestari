@@ -32,7 +32,11 @@ Platform *hyperlocal food-rescue* bahan baku segar berlebih di 15 kecamatan Kota
    php artisan schedule:work
    ```
 
-> **Produksi / Server:** Set `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_ENCRYPT=true`, serta isi `ADMIN_PHONE` dan `ADMIN_PASSWORD` di `.env` sebelum menjalankan `php artisan migrate --seed` (akun demo `DemoSeeder` tidak akan dibuat di luar `local`). Setelah konfigurasi selesai di server, jalankan `npm run build` dan `php artisan optimize`. Untuk Firebase Storage (`MEDIA_DRIVER=firebase`), simpan `firebase-service-account.json` di `storage/app/` (**jangan pernah di-commit**).
+> **Produksi / Server:** Set `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_ENCRYPT=true`, `TRUSTED_PROXIES=*` (atau IP proxy hosting), serta isi `ADMIN_PHONE` dan `ADMIN_PASSWORD` di `.env` sebelum menjalankan `php artisan migrate --seed` (akun demo `DemoSeeder` tidak akan dibuat di luar `local`). Setelah konfigurasi selesai di server, jalankan `npm run build`, `php artisan optimize`, dan pasang cron scheduler berikut agar pesanan & produk kedaluwarsa diproses tiap menit:
+> ```cron
+> * * * * * cd /path-ke-proyek && php artisan schedule:run >> /dev/null 2>&1
+> ```
+> Untuk Firebase Storage (`MEDIA_DRIVER=firebase`), simpan `firebase-service-account.json` di `storage/app/` (**jangan pernah di-commit**).
 
 ## Akun Demo (`APP_ENV=local`)
 

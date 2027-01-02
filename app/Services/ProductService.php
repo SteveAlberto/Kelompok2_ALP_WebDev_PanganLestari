@@ -50,7 +50,7 @@ class ProductService
             }
         }
 
-        if (! empty($filters['search'])) {
+        if (! empty($filters['search']) && is_scalar($filters['search'])) {
             $needle = '%' . mb_strtolower(trim((string) $filters['search'])) . '%';
             $query->where(function ($q) use ($needle) {
                 $q->whereRaw('LOWER(products.name) LIKE ?', [$needle])
@@ -59,7 +59,7 @@ class ProductService
             });
         }
 
-        if (! empty($filters['district'])) {
+        if (! empty($filters['district']) && is_scalar($filters['district'])) {
             $district = $this->storeService->matchDistrict((string) $filters['district']);
             if ($district !== null) {
                 $query->whereRaw('LOWER(stores.district) = ?', [mb_strtolower($district)]);
@@ -70,8 +70,8 @@ class ProductService
 
         $categoryIds = [];
         if (! empty($filters['category_ids']) && is_array($filters['category_ids'])) {
-            $categoryIds = array_values(array_filter(array_map('intval', $filters['category_ids'])));
-        } elseif (! empty($filters['category_id'])) {
+            $categoryIds = array_values(array_filter(array_map(fn ($v) => is_scalar($v) ? (int) $v : 0, $filters['category_ids'])));
+        } elseif (! empty($filters['category_id']) && is_scalar($filters['category_id'])) {
             $categoryIds = [(int) $filters['category_id']];
         }
 
@@ -79,11 +79,12 @@ class ProductService
             $query->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $categoryIds));
         }
 
-        if (! empty($filters['store_id'])) {
+        if (! empty($filters['store_id']) && is_scalar($filters['store_id'])) {
             $query->where('products.store_id', (int) $filters['store_id']);
         }
 
-        $availableNow = filter_var($filters['available_now'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $availableNow = is_scalar($filters['available_now'] ?? false)
+            && filter_var($filters['available_now'] ?? false, FILTER_VALIDATE_BOOLEAN);
         if ($availableNow) {
             $query->where('products.status', 'available')
                 ->where('products.stock', '>', 0)
@@ -93,7 +94,7 @@ class ProductService
                 ->where('products.pickup_deadline', '>=', $nowTime);
         }
 
-        $sort = (string) ($filters['sort'] ?? 'newest');
+        $sort = is_scalar($filters['sort'] ?? null) ? (string) $filters['sort'] : 'newest';
         match ($sort) {
             'cheapest' => $query->orderBy('products.discount_price')->orderByDesc('products.id'),
             'highest_discount' => $query->orderByDesc('products.discount_percent')->orderByDesc('products.id'),
@@ -131,9 +132,10 @@ class ProductService
         return $product;
     }
 
-    public function listSellerProducts(Store $store)
+    public function listSellerProducts(Store $store, int $limit = 20): LengthAwarePaginator
     {
         $todayStart = Carbon::now('Asia/Makassar')->startOfDay();
+        $limit = min(max($limit, 1), 50);
 
         return Product::with(['categories', 'store'])
             ->withCount([
@@ -152,7 +154,7 @@ class ProductService
             ->where('store_id', $store->id)
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->get();
+            ->paginate($limit);
     }
 
     public function createProduct(

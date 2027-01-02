@@ -143,6 +143,12 @@ class StoreReviewService
             ]);
         }
 
+        if ($orderPreview->status !== 'completed' && in_array($data['reason'] ?? '', ['bahan_busuk', 'foto_tidak_sesuai'], true)) {
+            throw ValidationException::withMessages([
+                'reason' => ['Alasan kualitas bahan atau kesesuaian foto hanya berlaku untuk pesanan yang sudah selesai diambil.'],
+            ]);
+        }
+
         $photoPath = null;
         if ($photo) {
             try {
@@ -174,6 +180,12 @@ class StoreReviewService
                         'Laporan kendala hanya dapat dikirim untuk pesanan pada riwayat (selesai, dibatalkan, atau kedaluwarsa).',
                         400
                     );
+                }
+
+                if ($order->status !== 'completed' && in_array($data['reason'] ?? '', ['bahan_busuk', 'foto_tidak_sesuai'], true)) {
+                    throw ValidationException::withMessages([
+                        'reason' => ['Alasan kualitas bahan atau kesesuaian foto hanya berlaku untuk pesanan yang sudah selesai diambil.'],
+                    ]);
                 }
 
                 if (StoreReport::where('order_id', $order->id)->exists()) {
@@ -277,18 +289,40 @@ class StoreReviewService
         ];
     }
 
-    public function listAdminReports(): array
+    public function listAdminReports(?string $status = null, ?string $search = null, int $limit = 20): array
     {
-        $reports = StoreReport::with(['store', 'buyer', 'order.items', 'reviewer'])
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
-            ->get();
+        $statusCounts = StoreReport::query()
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
 
         $counts = (object) [
-            'pending' => $reports->where('status', 'pending')->count(),
-            'resolved' => $reports->where('status', 'resolved')->count(),
-            'dismissed' => $reports->where('status', 'dismissed')->count(),
+            'pending' => (int) $statusCounts->get('pending', 0),
+            'resolved' => (int) $statusCounts->get('resolved', 0),
+            'dismissed' => (int) $statusCounts->get('dismissed', 0),
         ];
+
+        $query = StoreReport::with(['store', 'buyer', 'order.items', 'reviewer']);
+
+        if ($status !== null && in_array($status, ['pending', 'resolved', 'dismissed'], true)) {
+            $query->where('status', $status);
+        }
+
+        if ($search !== null && trim($search) !== '') {
+            $needle = '%' . mb_strtolower(trim($search)) . '%';
+            $query->where(function ($q) use ($needle) {
+                $q->whereRaw('LOWER(description) LIKE ?', [$needle])
+                    ->orWhereHas('order', fn ($oq) => $oq->whereRaw('LOWER(order_code) LIKE ?', [$needle]))
+                    ->orWhereHas('store', fn ($sq) => $sq->whereRaw('LOWER(store_name) LIKE ?', [$needle]))
+                    ->orWhereHas('buyer', fn ($bq) => $bq->whereRaw('LOWER(name) LIKE ?', [$needle]));
+            });
+        }
+
+        $limit = min(max($limit, 1), 50);
+        $reports = $query
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($limit);
 
         return [
             'reports' => $reports,

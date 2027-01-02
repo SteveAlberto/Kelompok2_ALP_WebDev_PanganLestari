@@ -16,7 +16,10 @@
     ]);
 
     $reportsList = collect($reports ?? [])->map(fn ($r) => is_array($r) ? (object) $r : $r);
-    $filteredReports = $reportsList->filter(fn ($r) => ($r->status ?? 'pending') === $activeStatus)->values();
+    $filteredReports = $reportsList;
+    $rawSearchQuery = $searchQuery ?? request('q', '');
+    $searchQuery = is_scalar($rawSearchQuery) ? trim((string) $rawSearchQuery) : '';
+    $searchSuffix = $searchQuery !== '' ? '&q=' . urlencode($searchQuery) : '';
 
     $reportsIndexUrl = \Illuminate\Support\Facades\Route::has('admin.reports')
         ? route('admin.reports')
@@ -92,7 +95,7 @@
                     <h2 class="text-[15px] leading-[20px] font-bold text-danger-text">
                         Lapak Dinonaktifkan Sementara ({{ $suspendedStores->count() }})
                     </h2>
-                    <span class="text-[12px] text-danger-text/80">Penjual tidak dapat membuka lapak sebelum diaktifkan kembali oleh Admin.</span>
+                    <span class="text-[12px] text-danger-text/80">Penjual tidak dapat membuka lapak sebelum penangguhan dicabut oleh Admin.</span>
                 </div>
                 <div class="flex flex-col gap-2">
                     @foreach ($suspendedStores as $suspendedStore)
@@ -106,7 +109,7 @@
                                 @method('PATCH')
                                 <button type="submit"
                                         class="inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-[10px] bg-primary px-4 py-2 text-[13px] font-semibold text-surface transition hover:bg-primary-hover">
-                                    Buka Kembali Lapak
+                                    Cabut Penangguhan
                                 </button>
                             </form>
                         </div>
@@ -173,7 +176,7 @@
                     'resolved' => ['label' => 'Resolved', 'count' => (int) ($countsObj->resolved ?? 0)],
                     'dismissed' => ['label' => 'Dismissed', 'count' => (int) ($countsObj->dismissed ?? 0)],
                 ] as $tabKey => $tabMeta)
-                    <a href="{{ $reportsIndexUrl }}?status={{ $tabKey }}"
+                    <a href="{{ $reportsIndexUrl }}?status={{ $tabKey }}{{ $searchSuffix }}"
                        role="tab"
                        aria-selected="{{ $activeStatus === $tabKey ? 'true' : 'false' }}"
                        class="inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-[14px] font-semibold transition {{ $activeStatus === $tabKey ? 'bg-primary text-surface' : 'border border-border-organic bg-canvas text-ink hover:border-primary/50' }}">
@@ -185,17 +188,32 @@
                 @endforeach
             </div>
 
-            <div class="flex min-h-[44px] w-full items-center gap-2 rounded-[12px] border border-border-organic bg-canvas px-3.5 focus-within:border-primary focus-within:bg-surface focus-within:ring-2 focus-within:ring-primary/20 sm:max-w-[320px]">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-muted" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8"/>
-                    <path d="m21 21-4.3-4.3"/>
-                </svg>
-                <input id="admin-report-search"
-                       type="search"
-                       placeholder="Cari kode PL-..., lapak, atau pelapor..."
-                       aria-label="Cari laporan"
-                       class="h-10 w-full bg-transparent text-[14px] text-ink placeholder:text-muted focus:outline-none">
-            </div>
+            <form method="GET" action="{{ $reportsIndexUrl }}" class="flex w-full items-center gap-2 sm:max-w-[380px]">
+                <input type="hidden" name="status" value="{{ $activeStatus }}">
+                <div class="flex min-h-[44px] flex-1 items-center gap-2 rounded-[12px] border border-border-organic bg-canvas px-3.5 focus-within:border-primary focus-within:bg-surface focus-within:ring-2 focus-within:ring-primary/20">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-muted" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <input id="admin-report-search"
+                           type="search"
+                           name="q"
+                           value="{{ $searchQuery }}"
+                           placeholder="Cari kode PL-..., lapak, atau pelapor..."
+                           aria-label="Cari laporan"
+                           class="h-10 w-full bg-transparent text-[14px] text-ink placeholder:text-muted focus:outline-none">
+                </div>
+                <button type="submit"
+                        class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[12px] bg-primary px-4 py-2 text-[14px] font-semibold text-surface transition hover:bg-primary-hover">
+                    Cari
+                </button>
+                @if ($searchQuery !== '')
+                    <a href="{{ $reportsIndexUrl }}?status={{ $activeStatus }}"
+                       class="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-border-organic bg-surface px-3 py-2 text-[13px] font-semibold text-muted transition hover:bg-canvas hover:text-ink">
+                        Reset
+                    </a>
+                @endif
+            </form>
         </section>
 
         <section aria-label="Daftar laporan pembeli" class="flex flex-col gap-4" id="admin-reports-list">
@@ -207,17 +225,9 @@
                         ? route('admin.reports.update', ['id' => $report->id])
                         : url('/admin/reports/' . $report->id);
                     $photoUrl = $report->photo_url ?? null;
-                    $searchBlob = strtolower(
-                        ($report->order_code ?? '') . ' ' .
-                        ($report->store_name ?? '') . ' ' .
-                        ($report->reporter_name ?? '') . ' ' .
-                        ($report->reason ?? '') . ' ' .
-                        ($report->description ?? '')
-                    );
                 @endphp
 
-                <article class="admin-report-card overflow-hidden rounded-[16px] border border-border-organic bg-surface shadow-[0_2px_8px_rgba(28,36,30,0.04)]"
-                         data-search="{{ $searchBlob }}">
+                <article class="admin-report-card overflow-hidden rounded-[16px] border border-border-organic bg-surface shadow-[0_2px_8px_rgba(28,36,30,0.04)]">
                     <header class="flex flex-wrap items-center justify-between gap-2 border-b border-border-organic bg-canvas px-5 py-3.5">
                         <div class="flex flex-wrap items-center gap-2.5">
                             <span class="font-mono text-[14px] font-bold text-ink">
@@ -384,7 +394,7 @@
                                                 @method('PATCH')
                                                 <button type="submit"
                                                         class="inline-flex min-h-[36px] cursor-pointer items-center justify-center rounded-[10px] border border-primary bg-surface px-3.5 py-1.5 text-[12px] font-semibold text-primary transition hover:bg-soft-sage">
-                                                    Buka Kembali Lapak
+                                                    Cabut Penangguhan
                                                 </button>
                                             </form>
                                         </div>
@@ -402,14 +412,25 @@
                             <polyline points="22 4 12 14.01 9 11.01"/>
                         </svg>
                     </span>
-                    <p class="text-[16px] font-semibold text-ink">Tidak ada laporan pada tab {{ ucfirst($activeStatus) }}</p>
-                    <p class="text-[14px] text-muted">Semua laporan pembeli pada status ini telah bersih.</p>
+                    @if ($searchQuery !== '')
+                        <p class="text-[16px] font-semibold text-ink">Tidak ada laporan cocok untuk "{{ $searchQuery }}"</p>
+                        <p class="text-[14px] text-muted">Coba kata kunci lain atau reset pencarian pada tab {{ ucfirst($activeStatus) }}.</p>
+                        <a href="{{ $reportsIndexUrl }}?status={{ $activeStatus }}"
+                           class="mt-1 inline-flex min-h-[40px] items-center justify-center rounded-[12px] border border-border-organic bg-canvas px-4 py-2 text-[13px] font-semibold text-ink transition hover:bg-soft-sage">
+                            Reset Pencarian
+                        </a>
+                    @else
+                        <p class="text-[16px] font-semibold text-ink">Tidak ada laporan pada tab {{ ucfirst($activeStatus) }}</p>
+                        <p class="text-[14px] text-muted">Semua laporan pembeli pada status ini telah bersih.</p>
+                    @endif
                 </div>
             @endforelse
 
-            <div id="admin-reports-search-empty" class="hidden rounded-[16px] border border-border-organic bg-surface px-6 py-10 text-center text-[14px] text-muted">
-                Tidak ada laporan yang cocok dengan kata kunci pencarian.
-            </div>
+            @if (isset($reportsPaginator) && $reportsPaginator->hasPages())
+                <div class="pt-2">
+                    {{ $reportsPaginator->appends(request()->query())->links() }}
+                </div>
+            @endif
         </section>
     </main>
 
@@ -439,23 +460,6 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        const searchInput = document.getElementById('admin-report-search');
-        const cards = Array.from(document.querySelectorAll('.admin-report-card'));
-        const emptyEl = document.getElementById('admin-reports-search-empty');
-
-        searchInput?.addEventListener('input', () => {
-            const q = searchInput.value.trim().toLowerCase();
-            let visible = 0;
-            cards.forEach((card) => {
-                const match = !q || (card.dataset.search || '').includes(q);
-                card.classList.toggle('hidden', !match);
-                if (match) visible++;
-            });
-            if (emptyEl) {
-                emptyEl.classList.toggle('hidden', visible > 0 || cards.length === 0);
-            }
-        });
-
         const lightbox = document.getElementById('evidence-lightbox');
         const lightboxImg = document.getElementById('lightbox-image');
         const lightboxCaption = document.getElementById('lightbox-caption');

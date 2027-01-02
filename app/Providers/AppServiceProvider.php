@@ -16,7 +16,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RateLimiter::for('api-register', function (Request $request) {
-            $rawPhone = preg_replace('/[^0-9]/', '', (string) $request->input('phone', '')) ?? '';
+            $phoneInput = $request->input('phone', '');
+            $rawPhone = is_scalar($phoneInput)
+                ? (preg_replace('/[^0-9]/', '', (string) $phoneInput) ?? '')
+                : '';
             if (str_starts_with($rawPhone, '08')) {
                 $rawPhone = '62' . substr($rawPhone, 1);
             }
@@ -30,7 +33,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('api-login', function (Request $request) {
-            $rawPhone = preg_replace('/[^0-9]/', '', (string) $request->input('phone', '')) ?? '';
+            $phoneInput = $request->input('phone', '');
+            $rawPhone = is_scalar($phoneInput)
+                ? (preg_replace('/[^0-9]/', '', (string) $phoneInput) ?? '')
+                : '';
             if (str_starts_with($rawPhone, '08')) {
                 $rawPhone = '62' . substr($rawPhone, 1);
             }

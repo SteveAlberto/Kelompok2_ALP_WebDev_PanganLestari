@@ -26,7 +26,7 @@
 
     $productItems = collect($products ?? [])->map(fn ($item) => is_array($item) ? (object) $item : $item);
     $activeStockCount = $productItems->filter(fn ($p) => ($p->status ?? 'available') === 'available' && (int) ($p->stock ?? 0) > 0)->count();
-    $displayCount = $activeStockCount;
+    $displayCount = (int) ($kpiObj->active_products ?? $activeStockCount);
     $savedKgFormatted = rtrim(rtrim(number_format((float) ($kpiObj->saved_kg_week ?? 0), 1, ',', '.'), '0'), ',');
 
     $createProductUrl = \Illuminate\Support\Facades\Route::has('seller.products.create')
@@ -179,7 +179,7 @@
                                 @elseif ($isSoldOut)
                                     {{ $soldToday > 0 ? "Terjual {$soldToday} {$stockUnitLabel} hari ini" : 'Stok habis · Belum terjual hari ini' }}
                                 @else
-                                    Sisa {{ (int) ($product->stock ?? 0) }} {{ $stockUnitLabel }} · Tersedia {{ $pickupStart }}–{{ $pickupDeadline }}
+                                    Sisa {{ (int) ($product->stock ?? 0) }} {{ $stockUnitLabel }} · {{ !empty($product->is_scheduled_tomorrow) ? 'Tersedia Besok' : 'Tersedia' }} {{ $pickupStart }}–{{ $pickupDeadline }}
                                 @endif
                             </p>
                         </div>
@@ -255,6 +255,12 @@
                     </a>
                 </div>
             @endforelse
+
+            @if (isset($productsPaginator) && $productsPaginator->hasPages())
+                <div class="pt-1">
+                    {{ $productsPaginator->appends(request()->query())->links() }}
+                </div>
+            @endif
         </section>
     </div>
 
@@ -465,7 +471,7 @@
                                     @elseif ($isSoldOut)
                                         {{ $soldToday > 0 ? "Terjual {$soldToday} {$stockUnitLabel} hari ini" : 'Stok habis · Belum terjual hari ini' }}
                                     @else
-                                        Sisa {{ (int) ($product->stock ?? 0) }} {{ $stockUnitLabel }} · Tersedia {{ $pickupStart }}–{{ $pickupDeadline }}
+                                        Sisa {{ (int) ($product->stock ?? 0) }} {{ $stockUnitLabel }} · {{ !empty($product->is_scheduled_tomorrow) ? 'Tersedia Besok' : 'Tersedia' }} {{ $pickupStart }}–{{ $pickupDeadline }}
                                     @endif
                                 </td>
                                 <td class="px-4 py-3.5">
@@ -519,6 +525,12 @@
                     </tbody>
                 </table>
             </div>
+
+            @if (isset($productsPaginator) && $productsPaginator->hasPages())
+                <div class="border-t border-border-organic px-4 py-3">
+                    {{ $productsPaginator->appends(request()->query())->links() }}
+                </div>
+            @endif
         </section>
     </div>
 

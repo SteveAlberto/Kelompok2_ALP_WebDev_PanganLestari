@@ -385,12 +385,21 @@ class OrderAndStockFlowTest extends TestCase
         $this->actingAs($this->admin)
             ->get('/admin/reports')
             ->assertOk()
-            ->assertSee('Buka Kembali Lapak');
+            ->assertSee('Cabut Penangguhan');
 
         $this->actingAs($this->admin)
             ->patch("/admin/stores/{$this->store->id}/unsuspend")
             ->assertSessionHas('success');
         $this->assertFalse($this->store->fresh()->admin_suspended);
+        $this->assertFalse($this->store->fresh()->is_open);
+
+        $this->actingAs($this->admin)
+            ->patch("/admin/stores/{$this->store->id}/unsuspend")
+            ->assertSessionHas('error');
+
+        $this->actingAs($this->seller)
+            ->patch('/lapak/status', ['is_open' => 1])
+            ->assertSessionHas('success');
         $this->assertTrue($this->store->fresh()->is_open);
 
         $this->actingAs($this->seller)
@@ -407,5 +416,102 @@ class OrderAndStockFlowTest extends TestCase
         $this->assertFalse($this->seller->fresh()->load('role')->hasRole('seller'));
         $sellerRole->update(['can_manage_store' => true]);
         $this->assertTrue($this->seller->fresh()->load('role')->hasRole('seller'));
+    }
+
+    public function test_v4_audit_fixes_localization_bounds_cancel_cap_and_report_rules(): void
+    {
+        $this->postJson('/api/v1/auth/login', [])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['phone', 'password'])
+            ->assertSee('wajib diisi');
+
+        $this->get('/bahan/99999999999999999999999')->assertNotFound();
+        $this->getJson('/api/v1/products/99999999999999999999999')->assertNotFound();
+
+        $this->postJson('/api/v1/auth/login', [
+            'phone' => ['081234567890'],
+            'password' => ['password123'],
+        ])->assertStatus(422);
+
+        $this->getJson('/api/v1/products?search[]=tomat&district[]=Panakkukang&sort[]=termurah')
+            ->assertOk();
+
+        $this->actingAs($this->seller)
+            ->get('/lapak/riwayat?period[]=today&search[]=PL&status[]=completed')
+            ->assertOk();
+
+        $highStockProduct = $this->createActiveProduct(['stock' => 1002]);
+        $sellerToken = $this->seller->createToken('seller-high-stock')->plainTextToken;
+        $this->withToken($sellerToken)
+            ->patchJson("/api/v1/seller/products/{$highStockProduct->id}", [
+                'stock' => 500,
+                'expected_stock' => 1002,
+            ])
+            ->assertOk();
+        $this->assertSame(500, $highStockProduct->fresh()->stock);
+
+        $orderService = app(OrderService::class);
+        $expensiveProduct = $this->createActiveProduct([
+            'name' => 'Bahan Premium',
+            'original_price' => 2500000,
+            'discount_price' => 2000000,
+            'stock' => 60,
+        ]);
+
+        $totalErr = null;
+        try {
+            $orderService->createOrder($this->buyer, [
+                'store_id' => $this->store->id,
+                'items' => [['product_id' => $expensiveProduct->id, 'quantity' => 55]],
+            ]);
+        } catch (DomainException $e) {
+            $totalErr = $e->errorCode();
+        }
+        $this->assertSame('ORDER_TOTAL_EXCEEDED', $totalErr);
+
+        $cancelProduct = $this->createActiveProduct(['stock' => 20]);
+        $lastOrder = null;
+        for ($i = 0; $i < 5; $i++) {
+            $order = $orderService->createOrder($this->buyer, [
+                'store_id' => $this->store->id,
+                'items' => [['product_id' => $cancelProduct->id, 'quantity' => 1]],
+            ]);
+            $orderService->cancelOrder($this->buyer, $order->id);
+            $lastOrder = $order;
+        }
+
+        $sixthOrder = $orderService->createOrder($this->buyer, [
+            'store_id' => $this->store->id,
+            'items' => [['product_id' => $cancelProduct->id, 'quantity' => 1]],
+        ]);
+        $cancelCapErr = null;
+        try {
+            $orderService->cancelOrder($this->buyer, $sixthOrder->id);
+        } catch (DomainException $e) {
+            $cancelCapErr = $e->errorCode();
+        }
+        $this->assertSame('DAILY_CANCEL_LIMIT_REACHED', $cancelCapErr);
+
+        $reviewService = app(StoreReviewService::class);
+        $invalidReasonThrown = false;
+        try {
+            $reviewService->submitReport($this->buyer, $lastOrder->id, [
+                'reason' => 'bahan_busuk',
+                'description' => 'Seharusnya ditolak untuk order batal',
+            ]);
+        } catch (ValidationException $e) {
+            $invalidReasonThrown = array_key_exists('reason', $e->errors());
+        }
+        $this->assertTrue($invalidReasonThrown);
+
+        $validReport = $reviewService->submitReport($this->buyer, $lastOrder->id, [
+            'reason' => 'lapak_tutup',
+            'description' => 'Lapak tutup saat hendak mengambil pesanan',
+        ]);
+        $this->assertSame('lapak_tutup', $validReport->reason);
+
+        $this->actingAs($this->buyer, 'web')
+            ->post('/keluar')
+            ->assertSessionHas('clear_cart', true);
     }
 }

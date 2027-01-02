@@ -66,6 +66,12 @@
         </script>
     @endif
 
+    @if (session('clear_cart'))
+        <script>
+            try { window.localStorage.removeItem('pl_cart_v1'); } catch (_) {}
+        </script>
+    @endif
+
     @stack('scripts')
 </body>
 </html>

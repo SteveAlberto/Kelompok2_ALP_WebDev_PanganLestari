@@ -167,9 +167,18 @@ class StoreService
 
     public function unsuspendStore(Store $store): Store
     {
+        $store->refresh();
+
+        if (! $store->admin_suspended) {
+            throw new DomainException(
+                'STORE_NOT_SUSPENDED',
+                'Lapak ini tidak sedang dalam status penangguhan oleh Admin.',
+                409
+            );
+        }
+
         $store->update([
             'admin_suspended' => false,
-            'is_open' => true,
         ]);
 
         return $store->fresh();
