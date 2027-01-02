@@ -139,9 +139,15 @@
                 </div>
 
                 <div class="border-t border-border-organic pt-2">
-                    <p class="text-[14px] leading-[20px] text-muted">
-                        Matikan saat lapak tutup agar stok tidak bisa dipesan pembeli.
-                    </p>
+                    @if (!empty($storeObj->admin_suspended))
+                        <p class="text-[13px] leading-[19px] font-semibold text-danger-text">
+                            Lapak ini sedang dinonaktifkan sementara oleh Admin akibat laporan pembeli. Hubungi tim PanganLestari untuk membuka kembali.
+                        </p>
+                    @else
+                        <p class="text-[14px] leading-[20px] text-muted">
+                            Matikan saat lapak tutup agar stok tidak bisa dipesan pembeli.
+                        </p>
+                    @endif
                 </div>
             </section>
 

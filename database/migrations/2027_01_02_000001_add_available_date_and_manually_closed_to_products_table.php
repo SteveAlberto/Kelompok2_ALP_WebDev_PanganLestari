@@ -19,13 +19,19 @@ return new class extends Migration
         $fallbackDate = Carbon::today('Asia/Makassar')->toDateString();
         DB::table('products')
             ->whereNull('available_date')
-            ->select(['id', 'created_at'])
+            ->select(['id', 'created_at', 'pickup_deadline'])
             ->orderBy('id')
             ->chunkById(200, function ($rows) use ($fallbackDate): void {
                 foreach ($rows as $row) {
-                    $date = $row->created_at
-                        ? Carbon::parse($row->created_at)->timezone('Asia/Makassar')->toDateString()
-                        : $fallbackDate;
+                    if ($row->created_at) {
+                        $createdAt = Carbon::parse($row->created_at)->timezone('Asia/Makassar');
+                        $deadline = (string) ($row->pickup_deadline ?? '');
+                        $date = ($deadline !== '' && $createdAt->format('H:i:s') >= $deadline)
+                            ? $createdAt->copy()->addDay()->toDateString()
+                            : $createdAt->toDateString();
+                    } else {
+                        $date = $fallbackDate;
+                    }
 
                     DB::table('products')
                         ->where('id', $row->id)

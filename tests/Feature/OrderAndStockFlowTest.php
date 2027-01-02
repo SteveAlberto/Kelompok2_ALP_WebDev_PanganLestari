@@ -33,9 +33,24 @@ class OrderAndStockFlowTest extends TestCase
     {
         parent::setUp();
 
-        Role::firstOrCreate(['name' => 'buyer']);
-        Role::firstOrCreate(['name' => 'seller']);
-        Role::firstOrCreate(['name' => 'admin']);
+        Role::firstOrCreate(['name' => 'buyer'], [
+            'can_place_order' => true,
+            'can_manage_store' => false,
+            'can_view_reports' => false,
+            'can_moderate_reports' => false,
+        ]);
+        Role::firstOrCreate(['name' => 'seller'], [
+            'can_place_order' => false,
+            'can_manage_store' => true,
+            'can_view_reports' => false,
+            'can_moderate_reports' => false,
+        ]);
+        Role::firstOrCreate(['name' => 'admin'], [
+            'can_place_order' => false,
+            'can_manage_store' => false,
+            'can_view_reports' => true,
+            'can_moderate_reports' => true,
+        ]);
 
         $this->buyer = User::factory()->create(['password' => Hash::make('password123')]);
         $this->seller = User::factory()->seller()->create(['password' => Hash::make('password123')]);
@@ -358,8 +373,39 @@ class OrderAndStockFlowTest extends TestCase
 
         $this->store->update(['is_open' => false, 'admin_suspended' => true]);
         $this->actingAs($this->seller)
+            ->get('/lapak')
+            ->assertOk()
+            ->assertSee('Lapak dinonaktifkan sementara oleh Admin');
+
+        $this->actingAs($this->seller)
             ->patch('/lapak/status', ['is_open' => 1])
             ->assertSessionHas('error');
         $this->assertFalse($this->store->fresh()->is_open);
+
+        $this->actingAs($this->admin)
+            ->get('/admin/reports')
+            ->assertOk()
+            ->assertSee('Buka Kembali Lapak');
+
+        $this->actingAs($this->admin)
+            ->patch("/admin/stores/{$this->store->id}/unsuspend")
+            ->assertSessionHas('success');
+        $this->assertFalse($this->store->fresh()->admin_suspended);
+        $this->assertTrue($this->store->fresh()->is_open);
+
+        $this->actingAs($this->seller)
+            ->patch('/lapak/profil', [
+                'store_name' => 'Lapak Uji',
+                'district' => 'Panakkukang',
+                'address' => 'Jl. Pengayoman',
+                'pickup_hours' => ['08:00-19:00'],
+            ])
+            ->assertSessionHasErrors(['pickup_hours']);
+
+        $sellerRole = Role::where('name', 'seller')->firstOrFail();
+        $sellerRole->update(['can_manage_store' => false]);
+        $this->assertFalse($this->seller->fresh()->load('role')->hasRole('seller'));
+        $sellerRole->update(['can_manage_store' => true]);
+        $this->assertTrue($this->seller->fresh()->load('role')->hasRole('seller'));
     }
 }

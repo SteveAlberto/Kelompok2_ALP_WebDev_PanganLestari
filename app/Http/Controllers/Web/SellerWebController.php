@@ -383,6 +383,7 @@ class SellerWebController extends Controller
             abort(403, 'Profil lapak penjual belum tersedia.');
         }
 
+        $store->refresh();
         $store->loadMissing('user');
 
         return $store;
@@ -401,6 +402,7 @@ class SellerWebController extends Controller
             'pickup_hours' => $store->pickup_hours,
             'maps_url' => $store->maps_url,
             'is_open' => (bool) $store->is_open,
+            'admin_suspended' => (bool) $store->admin_suspended,
             'average_rating' => (float) $store->average_rating,
             'rating_avg' => (float) $store->average_rating,
             'rating_count' => (int) $store->rating_count,

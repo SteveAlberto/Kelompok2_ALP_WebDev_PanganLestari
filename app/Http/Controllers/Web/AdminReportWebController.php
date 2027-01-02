@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\OrderItem;
+use App\Models\Store;
 use App\Models\StoreReport;
 use App\Services\DomainException;
 use App\Services\MediaStorageService;
 use App\Services\StoreReviewService;
+use App\Services\StoreService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -27,6 +29,7 @@ class AdminReportWebController extends Controller
     public function __construct(
         private readonly StoreReviewService $reviewService,
         private readonly MediaStorageService $mediaStorage,
+        private readonly StoreService $storeService,
     ) {}
 
     public function index(Request $request): View
@@ -59,8 +62,10 @@ class AdminReportWebController extends Controller
                 'reason_code' => $r->reason,
                 'description' => $r->description,
                 'photo_url' => $this->mediaStorage->url($r->photo_path),
+                'store_id' => $r->store_id,
                 'store_name' => $r->store?->store_name ?? '-',
                 'store_district' => $r->store?->district ?? '-',
+                'store_suspended' => (bool) ($r->store?->admin_suspended ?? false),
                 'reporter_name' => $r->buyer?->name ?? 'Pembeli',
                 'reporter_phone' => $r->buyer?->phone ?? '-',
                 'item_summary' => $order
@@ -81,12 +86,25 @@ class AdminReportWebController extends Controller
         }
         $searchQuery = is_scalar($request->query('q')) ? trim((string) $request->query('q')) : '';
 
+        $suspendedStores = Store::where('admin_suspended', true)
+            ->orderBy('store_name')
+            ->get();
+
         return view('admin.reports', [
             'activeStatus' => $activeStatus,
             'searchQuery' => $searchQuery,
             'counts' => $data['counts'],
             'reports' => $reports,
+            'suspendedStores' => $suspendedStores,
         ]);
+    }
+
+    public function unsuspendStore(int $id): RedirectResponse
+    {
+        $store = Store::findOrFail($id);
+        $this->storeService->unsuspendStore($store);
+
+        return back()->with('success', "Lapak \"{$store->store_name}\" berhasil dibuka kembali.");
     }
 
     public function update(Request $request, int $id): RedirectResponse

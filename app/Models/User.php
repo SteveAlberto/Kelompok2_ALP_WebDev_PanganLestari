@@ -71,6 +71,16 @@ class User extends Authenticatable
 
     public function hasRole(string ...$roles): bool
     {
-        return in_array($this->roleName(), $roles, true);
+        $roleModel = $this->role;
+        if (! $roleModel || ! in_array($roleModel->name, $roles, true)) {
+            return false;
+        }
+
+        return match ($roleModel->name) {
+            'buyer' => (bool) $roleModel->can_place_order,
+            'seller' => (bool) $roleModel->can_manage_store,
+            'admin' => (bool) $roleModel->can_view_reports && (bool) $roleModel->can_moderate_reports,
+            default => true,
+        };
     }
 }

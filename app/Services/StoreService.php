@@ -120,6 +120,12 @@ class StoreService
     public static function pickupHoursRule(): \Closure
     {
         return static function (string $attribute, mixed $value, \Closure $fail): void {
+            if (! is_scalar($value)) {
+                $fail('Format jam operasional harus berupa teks (contoh: 08:00-19:00 WITA).');
+
+                return;
+            }
+
             $str = trim((string) $value);
             if ($str === '') {
                 return;
@@ -155,6 +161,16 @@ class StoreService
         }
 
         $store->update(['is_open' => $isOpen]);
+
+        return $store->fresh();
+    }
+
+    public function unsuspendStore(Store $store): Store
+    {
+        $store->update([
+            'admin_suspended' => false,
+            'is_open' => true,
+        ]);
 
         return $store->fresh();
     }

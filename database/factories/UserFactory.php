@@ -17,7 +17,15 @@ class UserFactory extends Factory
 
     public function definition(): array
     {
-        $buyerRole = Role::firstOrCreate(['name' => 'buyer']);
+        $buyerRole = Role::firstOrCreate(
+            ['name' => 'buyer'],
+            [
+                'can_place_order' => true,
+                'can_manage_store' => false,
+                'can_view_reports' => false,
+                'can_moderate_reports' => false,
+            ]
+        );
 
         return [
             'role_id' => $buyerRole->id,
@@ -32,14 +40,30 @@ class UserFactory extends Factory
     public function seller(): static
     {
         return $this->state(fn () => [
-            'role_id' => Role::firstOrCreate(['name' => 'seller'])->id,
+            'role_id' => Role::firstOrCreate(
+                ['name' => 'seller'],
+                [
+                    'can_place_order' => false,
+                    'can_manage_store' => true,
+                    'can_view_reports' => false,
+                    'can_moderate_reports' => false,
+                ]
+            )->id,
         ]);
     }
 
     public function admin(): static
     {
         return $this->state(fn () => [
-            'role_id' => Role::firstOrCreate(['name' => 'admin'])->id,
+            'role_id' => Role::firstOrCreate(
+                ['name' => 'admin'],
+                [
+                    'can_place_order' => false,
+                    'can_manage_store' => false,
+                    'can_view_reports' => true,
+                    'can_moderate_reports' => true,
+                ]
+            )->id,
         ]);
     }
 }

@@ -48,4 +48,7 @@ Route::middleware(['auth', EnsureUserRole::class . ':admin'])->group(function ()
     Route::patch('/admin/reports/{id}', [AdminReportWebController::class, 'update'])
         ->whereNumber('id')
         ->name('admin.reports.update');
+    Route::patch('/admin/stores/{id}/unsuspend', [AdminReportWebController::class, 'unsuspendStore'])
+        ->whereNumber('id')
+        ->name('admin.stores.unsuspend');
 });

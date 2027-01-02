@@ -59,6 +59,9 @@
     $stockVal = ($isEdit && isset($errors) && $errors->has('stock'))
         ? (int) ($productObj->stock ?? 0)
         : (int) old('stock', $productObj->stock ?? 5);
+    $expectedStockVal = ($isEdit && isset($errors) && $errors->has('stock'))
+        ? (int) ($productObj->stock ?? 0)
+        : (int) old('expected_stock', $productObj->stock ?? 0);
     $pickupStartVal = old('pickup_start', substr((string) ($productObj->pickup_start ?? '08:00'), 0, 5));
     $pickupDeadlineVal = old('pickup_deadline', substr((string) ($productObj->pickup_deadline ?? '11:00'), 0, 5));
     $descriptionVal = old('description', $productObj->description ?? '');
@@ -154,7 +157,7 @@
         @csrf
         @if ($isEdit)
             @method('PATCH')
-            <input type="hidden" name="expected_stock" value="{{ (int) ($productObj->stock ?? 0) }}">
+            <input type="hidden" name="expected_stock" value="{{ $expectedStockVal }}">
         @endif
 
         <div class="flex flex-col gap-5 lg:max-w-[760px] lg:rounded-[16px] lg:border lg:border-border-organic lg:bg-surface lg:p-6 lg:shadow-[0_2px_8px_rgba(28,36,30,0.04)]">

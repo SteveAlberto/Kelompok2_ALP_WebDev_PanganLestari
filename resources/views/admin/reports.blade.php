@@ -86,6 +86,35 @@
             </p>
         </section>
 
+        @if (isset($suspendedStores) && $suspendedStores->isNotEmpty())
+            <section aria-label="Lapak dinonaktifkan sementara" class="flex flex-col gap-3 rounded-[16px] border border-danger-text/25 bg-danger-bg/60 p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-[15px] leading-[20px] font-bold text-danger-text">
+                        Lapak Dinonaktifkan Sementara ({{ $suspendedStores->count() }})
+                    </h2>
+                    <span class="text-[12px] text-danger-text/80">Penjual tidak dapat membuka lapak sebelum diaktifkan kembali oleh Admin.</span>
+                </div>
+                <div class="flex flex-col gap-2">
+                    @foreach ($suspendedStores as $suspendedStore)
+                        <div class="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-border-organic bg-surface px-3.5 py-2.5">
+                            <div class="min-w-0">
+                                <p class="text-[14px] font-semibold text-ink">{{ $suspendedStore->store_name }}</p>
+                                <p class="text-[12px] text-muted">Kec. {{ $suspendedStore->district }} · {{ $suspendedStore->address }}</p>
+                            </div>
+                            <form method="POST" action="{{ route('admin.stores.unsuspend', ['id' => $suspendedStore->id]) }}">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit"
+                                        class="inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-[10px] bg-primary px-4 py-2 text-[13px] font-semibold text-surface transition hover:bg-primary-hover">
+                                    Buka Kembali Lapak
+                                </button>
+                            </form>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
         <section aria-label="Ringkasan status laporan" class="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:gap-4">
             <a href="{{ $reportsIndexUrl }}?status=pending"
                class="flex items-center justify-between rounded-[16px] border p-4 transition {{ $activeStatus === 'pending' ? 'border-discount bg-warning-bg shadow-[0_2px_8px_rgba(28,36,30,0.06)]' : 'border-[#F3D9B1] bg-warning-bg/70 hover:bg-warning-bg' }}">
@@ -347,6 +376,19 @@
                                         <span class="font-semibold">Catatan tinjauan:</span>
                                         {{ !empty($report->admin_note) ? $report->admin_note : 'Tidak ada catatan tambahan.' }}
                                     </p>
+                                    @if (!empty($report->store_suspended) && !empty($report->store_id))
+                                        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border-organic pt-2.5">
+                                            <span class="text-[12px] font-semibold text-danger-text">Lapak ini sedang dinonaktifkan sementara oleh Admin.</span>
+                                            <form method="POST" action="{{ route('admin.stores.unsuspend', ['id' => $report->store_id]) }}">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit"
+                                                        class="inline-flex min-h-[36px] cursor-pointer items-center justify-center rounded-[10px] border border-primary bg-surface px-3.5 py-1.5 text-[12px] font-semibold text-primary transition hover:bg-soft-sage">
+                                                    Buka Kembali Lapak
+                                                </button>
+                                            </form>
+                                        </div>
+                                    @endif
                                 </div>
                             @endif
                         </div>
