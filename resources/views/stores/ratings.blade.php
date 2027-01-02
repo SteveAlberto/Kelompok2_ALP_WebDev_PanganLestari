@@ -126,8 +126,9 @@
                 <nav aria-label="Filter rating ulasan" class="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
                     <div class="flex items-center gap-2">
                         @foreach (['all' => 'Semua (' . $ratingCount . ')', '5' => '5 ★', '4' => '4 ★', '3' => '≤ 3 ★'] as $fKey => $fLabel)
-                            <a href="{{ $fKey === 'all' ? $ratingsBaseUrl : $ratingsBaseUrl . '?rating=' . $fKey }}"
-                               class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-4 py-2.5 text-[14px] leading-[18px] font-semibold transition {{ $initialFilter === $fKey ? 'bg-primary text-surface' : 'border border-border-organic bg-surface text-ink hover:border-primary/50' }}">
+                            @php $fKeyStr = (string) $fKey; @endphp
+                            <a href="{{ $fKeyStr === 'all' ? $ratingsBaseUrl : $ratingsBaseUrl . '?rating=' . $fKeyStr }}"
+                               class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-4 py-2.5 text-[14px] leading-[18px] font-semibold transition {{ $initialFilter === $fKeyStr ? 'bg-primary text-surface' : 'border border-border-organic bg-surface text-ink hover:border-primary/50' }}">
                                 {{ $fLabel }}
                             </a>
                         @endforeach
