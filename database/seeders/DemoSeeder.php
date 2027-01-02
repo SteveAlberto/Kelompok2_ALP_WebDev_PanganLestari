@@ -235,10 +235,13 @@ class DemoSeeder extends Seeder
             ],
         ];
 
+        $todayDate = Carbon::today('Asia/Makassar')->toDateString();
         $seededProducts = [];
         foreach ($productsData as $item) {
             $categorySlugs = $item['category_slugs'];
             unset($item['category_slugs']);
+            $item['available_date'] = $todayDate;
+            $item['manually_closed'] = false;
 
             $product = Product::updateOrCreate(
                 ['store_id' => $item['store_id'], 'name' => $item['name']],

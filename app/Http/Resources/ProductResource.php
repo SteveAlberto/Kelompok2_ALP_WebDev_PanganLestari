@@ -31,6 +31,7 @@ class ProductResource extends JsonResource
             'discount_price' => (int) $this->discount_price,
             'discount_percent' => (int) $this->discount_percent,
             'stock' => (int) $this->stock,
+            'available_date' => $this->available_date?->toDateString(),
             'pickup_start' => substr((string) $this->pickup_start, 0, 5),
             'pickup_deadline' => substr((string) $this->pickup_deadline, 0, 5),
             'status' => $this->status,

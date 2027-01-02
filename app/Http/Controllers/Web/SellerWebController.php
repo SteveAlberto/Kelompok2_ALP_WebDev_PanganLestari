@@ -249,17 +249,18 @@ class SellerWebController extends Controller
     {
         $store = $this->requireSellerStore($request);
 
-        $period = (string) $request->query('period', 'week');
+        $period = is_scalar($request->query('period')) ? (string) $request->query('period') : 'week';
         if (! in_array($period, ['today', 'week', 'month', 'all'], true)) {
             $period = 'week';
         }
 
-        $statusFilter = (string) $request->query('status', 'all');
+        $statusFilter = is_scalar($request->query('status')) ? (string) $request->query('status') : 'all';
         if (! in_array($statusFilter, ['all', 'completed', 'expired', 'cancelled'], true)) {
             $statusFilter = 'all';
         }
 
-        $searchQuery = trim((string) ($request->query('search') ?? $request->query('q', '')));
+        $rawSearch = $request->query('search') ?? $request->query('q', '');
+        $searchQuery = is_scalar($rawSearch) ? trim((string) $rawSearch) : '';
 
         $result = $this->orderService->listSellerOrders($store, [
             'period' => $period,

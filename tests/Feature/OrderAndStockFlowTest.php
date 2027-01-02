@@ -1,0 +1,331 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\Role;
+use App\Models\Store;
+use App\Models\StoreReport;
+use App\Models\User;
+use App\Services\DomainException;
+use App\Services\OrderService;
+use App\Services\ProductService;
+use App\Services\StoreReviewService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
+
+class OrderAndStockFlowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $buyer;
+    private User $seller;
+    private User $admin;
+    private Store $store;
+    private Category $category;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Role::firstOrCreate(['name' => 'buyer']);
+        Role::firstOrCreate(['name' => 'seller']);
+        Role::firstOrCreate(['name' => 'admin']);
+
+        $this->buyer = User::factory()->create(['password' => Hash::make('password123')]);
+        $this->seller = User::factory()->seller()->create(['password' => Hash::make('password123')]);
+        $this->admin = User::factory()->admin()->create(['password' => Hash::make('password123')]);
+
+        $this->store = Store::create([
+            'user_id' => $this->seller->id,
+            'store_name' => 'Lapak Uji',
+            'address' => 'Jl. Pengayoman No. 1',
+            'district' => 'Panakkukang',
+            'pickup_hours' => '08:00-23:55 WITA',
+            'is_open' => true,
+            'average_rating' => 0,
+            'rating_count' => 0,
+        ]);
+
+        $this->category = Category::create([
+            'name' => 'Tomat & Cabai',
+            'slug' => 'tomat-cabai',
+        ]);
+    }
+
+    private function createActiveProduct(array $overrides = []): Product
+    {
+        $now = Carbon::now('Asia/Makassar');
+        $start = $now->copy()->subMinutes(30);
+        if (! $start->isSameDay($now)) {
+            $start = $now->copy()->startOfDay();
+        }
+        $deadline = $now->copy()->addMinutes(120);
+        if (! $deadline->isSameDay($now)) {
+            $deadline = $now->copy()->setTime(23, 59, 0);
+        }
+
+        $product = Product::create(array_merge([
+            'store_id' => $this->store->id,
+            'name' => 'Tomat Segar',
+            'unit' => '1 kg',
+            'condition_note' => 'Bentuk kurang mulus',
+            'original_price' => 14000,
+            'discount_price' => 7500,
+            'discount_percent' => 46,
+            'stock' => 5,
+            'available_date' => $now->toDateString(),
+            'pickup_start' => $start->format('H:i:s'),
+            'pickup_deadline' => $deadline->format('H:i:s'),
+            'status' => 'available',
+            'manually_closed' => false,
+        ], $overrides));
+
+        $product->categories()->sync([$this->category->id]);
+
+        return $product;
+    }
+
+    public function test_order_create_cancel_verify_and_expire_restore_stock(): void
+    {
+        $orderService = app(OrderService::class);
+        $product = $this->createActiveProduct(['stock' => 4]);
+
+        $order1 = $orderService->createOrder($this->buyer, [
+            'store_id' => $this->store->id,
+            'items' => [['product_id' => $product->id, 'quantity' => 2]],
+        ]);
+        $this->assertSame(2, $product->fresh()->stock);
+
+        $orderService->cancelOrder($this->buyer, $order1->id);
+        $this->assertSame('cancelled', $order1->fresh()->status);
+        $this->assertSame(4, $product->fresh()->stock);
+
+        $order2 = $orderService->createOrder($this->buyer, [
+            'store_id' => $this->store->id,
+            'items' => [['product_id' => $product->id, 'quantity' => 4]],
+        ]);
+        $this->assertSame(0, $product->fresh()->stock);
+        $this->assertSame('sold_out', $product->fresh()->status);
+
+        $order2->update(['pickup_expires_at' => Carbon::now('Asia/Makassar')->subMinute()]);
+        $expired = $orderService->expireOverdueOrders(storeId: $this->store->id);
+        $this->assertSame(1, $expired);
+        $this->assertSame('expired', $order2->fresh()->status);
+        $this->assertSame(4, $product->fresh()->stock);
+        $this->assertSame('available', $product->fresh()->status);
+
+        $order3 = $orderService->createOrder($this->buyer, [
+            'store_id' => $this->store->id,
+            'items' => [['product_id' => $product->id, 'quantity' => 1]],
+        ]);
+        $verified = $orderService->verifyOrderByCode($this->store, $order3->order_code, 'tunai');
+        $this->assertSame('completed', $verified->status);
+        $this->assertSame('tunai', $verified->payment_method);
+    }
+
+    public function test_manually_closed_product_is_not_reopened_by_cancelled_order(): void
+    {
+        $orderService = app(OrderService::class);
+        $productService = app(ProductService::class);
+        $product = $this->createActiveProduct(['stock' => 4]);
+
+        $order = $orderService->createOrder($this->buyer, [
+            'store_id' => $this->store->id,
+            'items' => [['product_id' => $product->id, 'quantity' => 1]],
+        ]);
+
+        $productService->updateProduct($product->fresh(), $this->store, ['status' => 'sold_out']);
+        $this->assertTrue($product->fresh()->manually_closed);
+
+        $orderService->cancelOrder($this->buyer, $order->id);
+        $fresh = $product->fresh();
+        $this->assertSame(4, $fresh->stock);
+        $this->assertSame('sold_out', $fresh->status);
+    }
+
+    public function test_yesterday_product_is_hidden_unorderable_and_expired_including_sold_out(): void
+    {
+        $productService = app(ProductService::class);
+        $orderService = app(OrderService::class);
+        $yesterday = Carbon::today('Asia/Makassar')->subDay()->toDateString();
+
+        $oldAvail = $this->createActiveProduct([
+            'name' => 'Sayur Kemarin',
+            'available_date' => $yesterday,
+            'status' => 'available',
+        ]);
+        $oldSoldOut = $this->createActiveProduct([
+            'name' => 'Habis Kemarin',
+            'available_date' => $yesterday,
+            'status' => 'sold_out',
+            'stock' => 0,
+        ]);
+
+        $this->assertSame(0, $productService->listCatalog([], 20)->total());
+
+        $caughtCode = null;
+        try {
+            $orderService->createOrder($this->buyer, [
+                'store_id' => $this->store->id,
+                'items' => [['product_id' => $oldAvail->id, 'quantity' => 1]],
+            ]);
+        } catch (DomainException $e) {
+            $caughtCode = $e->errorCode();
+        }
+        $this->assertSame('PICKUP_WINDOW_CLOSED', $caughtCode);
+
+        $expiredCount = $productService->expireOverdueProducts();
+        $this->assertSame(2, $expiredCount);
+        $this->assertSame('expired', $oldAvail->fresh()->status);
+        $this->assertSame('expired', $oldSoldOut->fresh()->status);
+    }
+
+    public function test_edit_product_rejects_stale_expected_stock_after_order(): void
+    {
+        $productService = app(ProductService::class);
+        $orderService = app(OrderService::class);
+        $product = $this->createActiveProduct(['stock' => 10]);
+
+        $orderService->createOrder($this->buyer, [
+            'store_id' => $this->store->id,
+            'items' => [['product_id' => $product->id, 'quantity' => 3]],
+        ]);
+
+        $this->expectException(ValidationException::class);
+        $productService->updateProduct($product, $this->store, [
+            'discount_price' => 7000,
+            'stock' => 10,
+            'expected_stock' => 10,
+        ]);
+    }
+
+    public function test_incompatible_pickup_windows_are_rejected_with_clear_error(): void
+    {
+        $orderService = app(OrderService::class);
+        $morning = $this->createActiveProduct([
+            'name' => 'Sesi Pagi',
+            'pickup_start' => '08:00:00',
+            'pickup_deadline' => '11:00:00',
+        ]);
+        $afternoon = $this->createActiveProduct([
+            'name' => 'Sesi Sore',
+            'pickup_start' => '13:00:00',
+            'pickup_deadline' => '17:00:00',
+        ]);
+
+        $caughtCode = null;
+        try {
+            $orderService->createOrder($this->buyer, [
+                'store_id' => $this->store->id,
+                'items' => [
+                    ['product_id' => $morning->id, 'quantity' => 1],
+                    ['product_id' => $afternoon->id, 'quantity' => 1],
+                ],
+            ]);
+        } catch (DomainException $e) {
+            $caughtCode = $e->errorCode();
+        }
+
+        $this->assertSame('INCOMPATIBLE_PICKUP_WINDOWS', $caughtCode);
+    }
+
+    public function test_api_unauthenticated_and_profile_password_security(): void
+    {
+        $this->getJson('/api/v1/auth/me')
+            ->assertStatus(401)
+            ->assertJson([
+                'status' => 'error',
+                'error_code' => 'UNAUTHENTICATED',
+            ]);
+
+        $token1 = $this->buyer->createToken('device-1')->plainTextToken;
+        $this->buyer->createToken('device-2');
+
+        $this->withToken($token1)
+            ->patchJson('/api/v1/auth/profile', ['password' => 'newpass123'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['current_password']);
+
+        $this->withToken($token1)
+            ->patchJson('/api/v1/auth/profile', [
+                'current_password' => 'password123',
+                'password' => 'newpass123',
+            ])
+            ->assertOk();
+
+        $this->assertSame(1, $this->buyer->tokens()->count());
+    }
+
+    public function test_web_edge_cases_and_report_immutability(): void
+    {
+        $this->get('/katalog?search[]=x&district[]=y')->assertOk();
+
+        $this->get('/daftar/lapak')->assertRedirect(route('register', ['role' => 'seller']));
+
+        $this->actingAs($this->seller)
+            ->patch('/lapak/profil', [
+                'store_name' => 'Lapak Uji',
+                'district' => 'Panakkukang',
+                'address' => 'Jl. Pengayoman',
+                'pickup_hours' => 'teks sembarang',
+            ])
+            ->assertSessionHasErrors(['pickup_hours']);
+
+        $order = Order::create([
+            'buyer_id' => $this->buyer->id,
+            'store_id' => $this->store->id,
+            'order_code' => 'PL-4455',
+            'total_price' => 10000,
+            'status' => 'completed',
+            'session_deadline_at' => Carbon::now('Asia/Makassar'),
+            'pickup_expires_at' => Carbon::now('Asia/Makassar'),
+            'is_extended' => false,
+        ]);
+
+        $report = StoreReport::create([
+            'order_id' => $order->id,
+            'store_id' => $this->store->id,
+            'buyer_id' => $this->buyer->id,
+            'reason' => 'lapak_tutup',
+            'description' => 'Lapak tutup saat datang',
+            'status' => 'pending',
+            'created_at' => Carbon::now('Asia/Makassar'),
+        ]);
+
+        $reviewService = app(StoreReviewService::class);
+        $reviewService->moderateReport($this->admin, $report->id, 'resolved', 'Teguran', closeStore: true);
+        $this->assertFalse($this->store->fresh()->is_open);
+
+        $caughtCode = null;
+        try {
+            $reviewService->moderateReport($this->admin, $report->id, 'dismissed', 'Coba ubah');
+        } catch (DomainException $e) {
+            $caughtCode = $e->errorCode();
+        }
+        $this->assertSame('REPORT_ALREADY_MODERATED', $caughtCode);
+    }
+
+    public function test_rate_limited_auth_endpoints_work_without_500(): void
+    {
+        $this->postJson('/api/v1/auth/login', [
+            'phone' => $this->buyer->phone,
+            'password' => 'wrongpassword',
+        ])
+            ->assertStatus(401)
+            ->assertJson([
+                'status' => 'error',
+                'error_code' => 'INVALID_CREDENTIALS',
+            ]);
+
+        $this->postJson('/api/v1/auth/login', [
+            'phone' => $this->buyer->phone,
+            'password' => 'password123',
+        ])->assertOk();
+    }
+}

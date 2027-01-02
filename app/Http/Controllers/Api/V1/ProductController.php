@@ -35,6 +35,7 @@ class ProductController extends Controller
             'category_id',
             'category_ids',
             'store_id',
+            'ids',
             'available_now',
             'sort',
         ]);

@@ -112,8 +112,15 @@ class AuthWebController extends Controller
             ->with('success', 'Akun pembeli berhasil dibuat.');
     }
 
-    public function showRegisterSeller(): View|RedirectResponse
+    public function showRegisterSeller(Request $request): View|RedirectResponse
     {
+        $step1 = $request->session()->get('register_step1');
+        if (! is_array($step1) || empty($step1['password_encrypted'])) {
+            return redirect()
+                ->route('register', ['role' => 'seller'])
+                ->with('error', 'Silakan lengkapi data akun pada langkah 1 terlebih dahulu.');
+        }
+
         return view('auth.register-seller', [
             'districts' => StoreService::MAKASSAR_DISTRICTS,
         ]);

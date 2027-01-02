@@ -2,29 +2,48 @@
 
 Platform *hyperlocal food-rescue* bahan baku segar berlebih di 15 kecamatan Kota Makassar (SDG 12.3) — **Kelompok 2** (Steve Alberto, Jonathan Mathew, Steven Wijaya).
 
-## Setup Lokal (4 Perintah)
+## Prasyarat
+
+- **PHP `>= 8.3`** (ekstensi `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `gd`)
+- **Composer 2**, **Node.js `>= 20` & npm**, dan **MySQL / MariaDB**
+
+## Setup Lokal
+
+1. Pasang dependensi PHP & JavaScript:
+   ```bash
+   composer install
+   npm install
+   ```
+2. Salin konfigurasi environment dan buat `APP_KEY`:
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+3. Buat database MySQL bernama `panganlestari` lalu sesuaikan `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `.env`.
+4. Jalankan migrasi, seeder data awal (role, kategori, dan akun demo khusus `APP_ENV=local`), serta tautan storage untuk foto produk/laporan:
+   ```bash
+   php artisan migrate --seed
+   php artisan storage:link
+   ```
+5. Jalankan server lokal, compiler aset Vite, dan scheduler kedaluwarsa otomatis (di 3 terminal terpisah):
+   ```bash
+   php artisan serve
+   npm run dev
+   php artisan schedule:work
+   ```
+
+> **Produksi / Server:** Set `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_ENCRYPT=true`, serta isi `ADMIN_PHONE` dan `ADMIN_PASSWORD` di `.env` sebelum menjalankan `php artisan migrate --seed` (akun demo `DemoSeeder` tidak akan dibuat di luar `local`). Untuk Firebase Storage (`MEDIA_DRIVER=firebase`), simpan `firebase-service-account.json` di `storage/app/` (**jangan pernah di-commit**).
+
+## Akun Demo (`APP_ENV=local`)
+
+- **Pembeli:** `081345678910` / `password123`
+- **Penjual (Lapak Daeng Rani):** `081234567890` / `password123`
+- **Admin:** `081111111111` / `password123`
+
+## Pengujian & Optimasi
 
 ```bash
-composer install && npm install
-cp .env.example .env && php artisan key:generate
-# Sesuaikan DB_* di .env lalu jalankan (setelah Steven push migrations):
-# php artisan migrate --seed
-npm run dev   # di terminal lain: php artisan serve
+php artisan test
+npm run build
+php artisan optimize
 ```
-
-> Untuk Firebase Storage (`MEDIA_DRIVER=firebase`), simpan file `firebase-service-account.json` di `storage/app/` (sudah masuk `.gitignore`, **jangan pernah di-commit**).
-
-## Branch Tim (Anti-Bottleneck & Anti-Konflik)
-
-| Anggota | Branch | Area Kerja |
-| --- | --- | --- |
-| Steve Alberto | `feat/fe-buyer-auth` (+ Fase 0 `develop`) | `resources/views/auth`, `buyer`, `components/buyer`, `resources/js/floating-cart.js`, `routes/web_auth.php`, `routes/web_buyer.php` |
-| Jonathan Mathew | `feat/fe-seller-admin` | `resources/views/seller`, `stores`, `admin`, `components/seller`, `routes/web_seller_admin.php` |
-| Steven Wijaya | `feat/backend-core-api` | `app/Models`, `app/Services`, `app/Support`, `app/Http/*`, `app/Console/Commands`, `database/*`, `routes/api.php`, `config/media.php` |
-
-## Acuan Resmi Kelompok
-
-- **Timeline, Alur Git & 3 Master Prompt:** https://docs.google.com/document/d/1MtTK1XY2k2Zp3ShxTtHCX72y1Mg-1HoYtBT8YZK_VwI/edit?tab=t.speqbaqoqvgv
-- **API Specification (25 endpoint `/api/v1`):** https://docs.google.com/document/d/1uDhIk1HwdxGFhnPodjE2Sqa6I3rK_V1BtWPxb5e3y9M/edit?tab=t.2satbv1ge3wd
-- **ERD 10 Tabel & 4 Flowchart Miro:** https://miro.com/app/board/uXjVECPjPYU=/
-- **Figma (`mockup` node-id=`61:2`):** https://www.figma.com/design/j50A8pKUL3GkkCE17EssI3/Untitled?node-id=61-2

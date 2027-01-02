@@ -152,6 +152,7 @@
         @csrf
         @if ($isEdit)
             @method('PATCH')
+            <input type="hidden" name="expected_stock" value="{{ (int) ($productObj->stock ?? 0) }}">
         @endif
 
         <div class="flex flex-col gap-5 lg:max-w-[760px] lg:rounded-[16px] lg:border lg:border-border-organic lg:bg-surface lg:p-6 lg:shadow-[0_2px_8px_rgba(28,36,30,0.04)]">
@@ -822,20 +823,39 @@
         };
         statusRadios.forEach((r) => r.addEventListener('change', syncStatusUI));
 
+        const initialStockVal = @json($isEdit ? (int) ($productObj->stock ?? 0) : null);
+        const initialStatusVal = @json($isEdit ? ($productObj->status ?? 'available') : 'available');
+        const autoReactivateOnRestock = () => {
+            if (!isEditMode || !stockInput) return;
+            const qty = parseInt(stockInput.value || '0', 10);
+            if (qty > 0 && initialStatusVal === 'sold_out' && (initialStockVal === 0 || qty !== initialStockVal)) {
+                const availRadio = statusRadios.find((r) => r.value === 'available');
+                if (availRadio && !availRadio.checked) {
+                    availRadio.checked = true;
+                    syncStatusUI();
+                }
+            }
+        };
+
         const minStockVal = @json($isEdit ? 0 : 1);
         document.getElementById('stock-decrement')?.addEventListener('click', () => {
             if (!stockInput) return;
             const current = parseInt(stockInput.value || String(minStockVal), 10);
             stockInput.value = String(Math.max(minStockVal, current - 1));
             syncUnitAndStock();
+            autoReactivateOnRestock();
         });
         document.getElementById('stock-increment')?.addEventListener('click', () => {
             if (!stockInput) return;
             const current = parseInt(stockInput.value || '0', 10);
             stockInput.value = String(Math.min(999, current + 1));
             syncUnitAndStock();
+            autoReactivateOnRestock();
         });
-        stockInput?.addEventListener('input', syncUnitAndStock);
+        stockInput?.addEventListener('input', () => {
+            syncUnitAndStock();
+            autoReactivateOnRestock();
+        });
         syncUnitAndStock();
 
         const origInput = document.getElementById('input-original-price');

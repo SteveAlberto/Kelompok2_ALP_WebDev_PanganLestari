@@ -9,7 +9,9 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 class ProductService
 {
@@ -30,12 +32,22 @@ class ProductService
             ->with(['store.user', 'categories'])
             ->where('products.status', '!=', 'expired')
             ->where(function ($q) use ($todayDate, $nowTime) {
-                $q->where('products.pickup_deadline', '>=', $nowTime)
-                    ->orWhere(function ($tomorrow) use ($todayDate) {
-                        $tomorrow->whereDate('products.created_at', $todayDate)
-                            ->whereRaw('TIME(products.created_at) >= products.pickup_deadline');
+                $q->where('products.available_date', '>', $todayDate)
+                    ->orWhere(function ($todayQuery) use ($todayDate, $nowTime) {
+                        $todayQuery->where('products.available_date', '=', $todayDate)
+                            ->where('products.pickup_deadline', '>=', $nowTime);
                     });
             });
+
+        if (! empty($filters['ids'])) {
+            $rawIds = is_array($filters['ids'])
+                ? $filters['ids']
+                : explode(',', (string) $filters['ids']);
+            $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', $rawIds), fn ($id) => $id > 0))), 0, 50);
+            if ($ids !== []) {
+                $query->whereIn('products.id', $ids);
+            }
+        }
 
         if (! empty($filters['search'])) {
             $needle = '%' . mb_strtolower(trim((string) $filters['search'])) . '%';
@@ -74,6 +86,7 @@ class ProductService
         if ($availableNow) {
             $query->where('products.status', 'available')
                 ->where('products.stock', '>', 0)
+                ->where('products.available_date', '=', $todayDate)
                 ->where('stores.is_open', true)
                 ->where('products.pickup_start', '<=', $nowTime)
                 ->where('products.pickup_deadline', '>=', $nowTime);
@@ -161,9 +174,18 @@ class ProductService
         $originalPrice = (int) $data['original_price'];
         $discountPrice = (int) $data['discount_price'];
         $discountPercent = max(1, (int) round((($originalPrice - $discountPrice) / $originalPrice) * 100));
+        $normalizedStart = $this->normalizeTime((string) $data['pickup_start']);
+        $normalizedDeadline = $this->normalizeTime((string) $data['pickup_deadline']);
+        $availableDate = $this->resolveAvailableDate($normalizedDeadline);
+        $manuallyClosed = $status === 'sold_out' && $stock > 0;
 
-        $photoPath = $photo ? $this->mediaStorage->upload($photo, 'products') : null;
-        $photo2Path = $photo2 ? $this->mediaStorage->upload($photo2, 'products') : null;
+        $photoPath = $photo ? $this->uploadMediaSafely($photo, 'products') : null;
+        try {
+            $photo2Path = $photo2 ? $this->uploadMediaSafely($photo2, 'products') : null;
+        } catch (\Throwable $e) {
+            $this->deleteMediaQuietly($photoPath);
+            throw $e;
+        }
 
         try {
             return DB::transaction(function () use (
@@ -171,6 +193,10 @@ class ProductService
                 $data,
                 $stock,
                 $status,
+                $manuallyClosed,
+                $availableDate,
+                $normalizedStart,
+                $normalizedDeadline,
                 $originalPrice,
                 $discountPrice,
                 $discountPercent,
@@ -189,9 +215,11 @@ class ProductService
                     'discount_price' => $discountPrice,
                     'discount_percent' => $discountPercent,
                     'stock' => $stock,
-                    'pickup_start' => $this->normalizeTime((string) $data['pickup_start']),
-                    'pickup_deadline' => $this->normalizeTime((string) $data['pickup_deadline']),
+                    'available_date' => $availableDate,
+                    'pickup_start' => $normalizedStart,
+                    'pickup_deadline' => $normalizedDeadline,
                     'status' => $status,
+                    'manually_closed' => $manuallyClosed,
                 ]);
 
                 $product->categories()->sync($data['category_ids']);
@@ -199,8 +227,8 @@ class ProductService
                 return $product->load(['store', 'categories']);
             });
         } catch (\Throwable $e) {
-            $this->mediaStorage->delete($photoPath);
-            $this->mediaStorage->delete($photo2Path);
+            $this->deleteMediaQuietly($photoPath);
+            $this->deleteMediaQuietly($photo2Path);
             throw $e;
         }
     }
@@ -224,31 +252,23 @@ class ProductService
         ];
         $this->validateBusinessRules($merged);
 
-        $stock = array_key_exists('stock', $data) ? (int) $data['stock'] : (int) $product->stock;
-        $requestedStatus = $data['status'] ?? $product->status;
-
-        if ($stock === 0 && ($data['status'] ?? null) === 'available') {
-            throw ValidationException::withMessages([
-                'status' => ['Status tidak boleh available jika stok bernilai 0.'],
-            ]);
-        }
-
-        if ($stock === 0 && $requestedStatus !== 'expired') {
-            $status = 'sold_out';
-        } elseif ($stock > 0 && $product->status === 'sold_out' && ! array_key_exists('status', $data)) {
-            $status = 'available';
-        } else {
-            $status = $requestedStatus;
-        }
-
         $originalPrice = (int) $merged['original_price'];
         $discountPrice = (int) $merged['discount_price'];
         $discountPercent = max(1, (int) round((($originalPrice - $discountPrice) / $originalPrice) * 100));
+        $normalizedStart = $this->normalizeTime((string) $merged['pickup_start']);
+        $normalizedDeadline = $this->normalizeTime((string) $merged['pickup_deadline']);
 
         $oldPhoto1 = $product->photo_path;
         $oldPhoto2 = $product->photo_2_path;
-        $newPhoto1 = $photo ? $this->mediaStorage->upload($photo, 'products') : $oldPhoto1;
-        $newPhoto2 = $photo2 ? $this->mediaStorage->upload($photo2, 'products') : $oldPhoto2;
+        $newPhoto1 = $photo ? $this->uploadMediaSafely($photo, 'products') : $oldPhoto1;
+        try {
+            $newPhoto2 = $photo2 ? $this->uploadMediaSafely($photo2, 'products') : $oldPhoto2;
+        } catch (\Throwable $e) {
+            if ($photo && $newPhoto1 !== $oldPhoto1) {
+                $this->deleteMediaQuietly($newPhoto1);
+            }
+            throw $e;
+        }
 
         $removePhoto2 = filter_var($data['remove_photo_2'] ?? false, FILTER_VALIDATE_BOOLEAN);
         if (! $photo2 && $removePhoto2) {
@@ -259,52 +279,103 @@ class ProductService
             $updated = DB::transaction(function () use (
                 $product,
                 $data,
-                $merged,
-                $stock,
-                $status,
+                $normalizedStart,
+                $normalizedDeadline,
                 $originalPrice,
                 $discountPrice,
                 $discountPercent,
                 $newPhoto1,
                 $newPhoto2
             ) {
-                $product->update([
-                    'name' => array_key_exists('name', $data) ? trim((string) $data['name']) : $product->name,
-                    'unit' => $data['unit'] ?? $product->unit,
+                $locked = Product::where('id', $product->id)->lockForUpdate()->first();
+                if (! $locked) {
+                    throw new DomainException('PRODUCT_NOT_FOUND', 'Produk tidak ditemukan atau sudah dihapus.', 404);
+                }
+
+                if (
+                    array_key_exists('expected_stock', $data)
+                    && $data['expected_stock'] !== null
+                    && $data['expected_stock'] !== ''
+                    && array_key_exists('stock', $data)
+                    && (int) $locked->stock !== (int) $data['expected_stock']
+                ) {
+                    throw ValidationException::withMessages([
+                        'stock' => ["Stok produk sudah berubah menjadi {$locked->stock} karena ada transaksi baru. Muat ulang halaman sebelum menyimpan perubahan stok."],
+                    ]);
+                }
+
+                $stock = array_key_exists('stock', $data) ? (int) $data['stock'] : (int) $locked->stock;
+                $requestedStatus = $data['status'] ?? $locked->status;
+
+                if ($stock === 0 && ($data['status'] ?? null) === 'available') {
+                    throw ValidationException::withMessages([
+                        'status' => ['Status tidak boleh available jika stok bernilai 0.'],
+                    ]);
+                }
+
+                if ($stock === 0 && $requestedStatus !== 'expired') {
+                    $status = 'sold_out';
+                } elseif ($stock > 0 && $locked->status === 'sold_out' && ! array_key_exists('status', $data)) {
+                    $status = 'available';
+                } else {
+                    $status = $requestedStatus;
+                }
+
+                $manuallyClosed = $status === 'sold_out' && $stock > 0;
+                $availableDate = $locked->available_date?->toDateString()
+                    ?? $this->resolveAvailableDate($normalizedDeadline);
+
+                if (
+                    $status === 'available'
+                    && (
+                        $locked->status === 'expired'
+                        || $locked->status === 'sold_out'
+                        || $availableDate < Carbon::today('Asia/Makassar')->toDateString()
+                        || array_key_exists('pickup_deadline', $data)
+                    )
+                ) {
+                    $availableDate = $this->resolveAvailableDate($normalizedDeadline);
+                }
+
+                $locked->update([
+                    'name' => array_key_exists('name', $data) ? trim((string) $data['name']) : $locked->name,
+                    'unit' => $data['unit'] ?? $locked->unit,
                     'photo_path' => $newPhoto1,
                     'photo_2_path' => $newPhoto2,
-                    'condition_note' => array_key_exists('condition_note', $data) ? trim((string) $data['condition_note']) : $product->condition_note,
-                    'description' => array_key_exists('description', $data) ? (filled($data['description']) ? trim((string) $data['description']) : null) : $product->description,
+                    'condition_note' => array_key_exists('condition_note', $data) ? trim((string) $data['condition_note']) : $locked->condition_note,
+                    'description' => array_key_exists('description', $data) ? (filled($data['description']) ? trim((string) $data['description']) : null) : $locked->description,
                     'original_price' => $originalPrice,
                     'discount_price' => $discountPrice,
                     'discount_percent' => $discountPercent,
                     'stock' => $stock,
-                    'pickup_start' => $this->normalizeTime((string) $merged['pickup_start']),
-                    'pickup_deadline' => $this->normalizeTime((string) $merged['pickup_deadline']),
+                    'available_date' => $availableDate,
+                    'pickup_start' => $normalizedStart,
+                    'pickup_deadline' => $normalizedDeadline,
                     'status' => $status,
+                    'manually_closed' => $manuallyClosed,
                 ]);
 
                 if (! empty($data['category_ids']) && is_array($data['category_ids'])) {
-                    $product->categories()->sync($data['category_ids']);
+                    $locked->categories()->sync($data['category_ids']);
                 }
 
-                return $product->fresh(['store', 'categories']);
+                return $locked->fresh(['store', 'categories']);
             });
         } catch (\Throwable $e) {
             if ($photo && $newPhoto1 !== $oldPhoto1) {
-                $this->mediaStorage->delete($newPhoto1);
+                $this->deleteMediaQuietly($newPhoto1);
             }
             if ($photo2 && $newPhoto2 !== $oldPhoto2) {
-                $this->mediaStorage->delete($newPhoto2);
+                $this->deleteMediaQuietly($newPhoto2);
             }
             throw $e;
         }
 
         if ($photo && $oldPhoto1 && $oldPhoto1 !== $newPhoto1) {
-            $this->mediaStorage->delete($oldPhoto1);
+            $this->deleteMediaQuietly($oldPhoto1);
         }
         if (($photo2 || $removePhoto2) && $oldPhoto2 && $oldPhoto2 !== $newPhoto2) {
-            $this->mediaStorage->delete($oldPhoto2);
+            $this->deleteMediaQuietly($oldPhoto2);
         }
 
         return $updated;
@@ -337,13 +408,54 @@ class ProductService
         $nowTime = $now->format('H:i:s');
         $todayDate = $now->toDateString();
 
-        return Product::where('status', 'available')
-            ->where('pickup_deadline', '<', $nowTime)
-            ->whereNot(function ($q) use ($todayDate) {
-                $q->whereDate('created_at', $todayDate)
-                    ->whereRaw('TIME(created_at) >= pickup_deadline');
+        return Product::whereIn('status', ['available', 'sold_out'])
+            ->where(function ($q) use ($todayDate, $nowTime) {
+                $q->where('available_date', '<', $todayDate)
+                    ->orWhere(function ($todayQuery) use ($todayDate, $nowTime) {
+                        $todayQuery->where('available_date', '=', $todayDate)
+                            ->where('pickup_deadline', '<', $nowTime);
+                    });
             })
-            ->update(['status' => 'expired']);
+            ->update([
+                'status' => 'expired',
+                'manually_closed' => false,
+            ]);
+    }
+
+    private function resolveAvailableDate(string $normalizedDeadline): string
+    {
+        $now = Carbon::now('Asia/Makassar');
+
+        return $now->format('H:i:s') >= $normalizedDeadline
+            ? $now->copy()->addDay()->toDateString()
+            : $now->toDateString();
+    }
+
+    private function uploadMediaSafely(UploadedFile $file, string $folder): string
+    {
+        try {
+            return $this->mediaStorage->upload($file, $folder);
+        } catch (RuntimeException $e) {
+            Log::error('Media upload failed', ['folder' => $folder, 'error' => $e->getMessage()]);
+            throw new DomainException(
+                'MEDIA_UPLOAD_FAILED',
+                'Gagal mengunggah foto ke penyimpanan. Silakan coba lagi beberapa saat.',
+                503
+            );
+        }
+    }
+
+    private function deleteMediaQuietly(?string $path): void
+    {
+        if (blank($path)) {
+            return;
+        }
+
+        try {
+            $this->mediaStorage->delete($path);
+        } catch (\Throwable $e) {
+            Log::warning('Media cleanup delete failed', ['path' => $path, 'error' => $e->getMessage()]);
+        }
     }
 
     private function validateBusinessRules(array $data): void

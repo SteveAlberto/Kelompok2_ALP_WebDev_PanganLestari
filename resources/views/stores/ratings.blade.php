@@ -5,38 +5,28 @@
 @section('content')
 @php
     $storeObj = is_array($store ?? null) ? (object) $store : ($store ?? (object) [
-        'id' => 1,
-        'slug' => 'daeng-rani',
-        'store_name' => 'Lapak Daeng Rani',
-        'address' => 'Pasar Terong Blok B, Makassar',
-        'district' => 'Bontoala',
-        'rating_avg' => 4.8,
-        'rating_count' => 24,
+        'id' => 0,
+        'slug' => '0',
+        'store_name' => 'Lapak PanganLestari',
+        'address' => 'Kota Makassar',
+        'district' => '',
+        'rating_avg' => 0,
+        'rating_count' => 0,
     ]);
 
-    $ratingAvg = number_format((float) ($storeObj->rating_avg ?? 4.8), 1);
-    $ratingCount = (int) ($storeObj->rating_count ?? 24);
-    $filledStars = (int) round((float) ($storeObj->rating_avg ?? 4.8));
+    $ratingAvg = number_format((float) ($storeObj->rating_avg ?? 0), 1);
+    $ratingCount = (int) ($storeObj->rating_count ?? 0);
+    $filledStars = (int) round((float) ($storeObj->rating_avg ?? 0));
 
-    $breakdown = $breakdown ?? [
-        5 => 80,
-        4 => 16,
-        3 => 4,
-        2 => 0,
-        1 => 0,
-    ];
-
-    $summaryChips = $summaryChips ?? [
-        'Sesuai foto (18)',
-        'Layak masak (15)',
-        'Penjual ramah (12)',
-    ];
+    $breakdown = $breakdown ?? [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+    $summaryChips = $summaryChips ?? [];
 
     $reviewsList = collect($reviews ?? [])->map(fn ($r) => is_array($r) ? (object) $r : $r);
-    $initialFilter = request('rating', 'all');
+    $initialFilter = $activeRatingFilter ?? request('rating', 'all');
     if (!in_array($initialFilter, ['all', '5', '4', '3'], true)) {
         $initialFilter = 'all';
     }
+    $ratingsBaseUrl = route('stores.ratings', ['store' => $storeObj->id]);
 
     $fallbackBackUrl = \Illuminate\Support\Facades\Route::has('seller.dashboard')
         ? route('seller.dashboard')
@@ -136,11 +126,10 @@
                 <nav aria-label="Filter rating ulasan" class="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
                     <div class="flex items-center gap-2">
                         @foreach (['all' => 'Semua (' . $ratingCount . ')', '5' => '5 ★', '4' => '4 ★', '3' => '≤ 3 ★'] as $fKey => $fLabel)
-                            <button type="button"
-                                    data-rating-filter="{{ $fKey }}"
-                                    class="rating-filter-btn inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-4 py-2.5 text-[14px] leading-[18px] font-semibold transition cursor-pointer {{ $initialFilter === $fKey ? 'bg-primary text-surface' : 'border border-border-organic bg-surface text-ink hover:border-primary/50' }}">
+                            <a href="{{ $fKey === 'all' ? $ratingsBaseUrl : $ratingsBaseUrl . '?rating=' . $fKey }}"
+                               class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-4 py-2.5 text-[14px] leading-[18px] font-semibold transition {{ $initialFilter === $fKey ? 'bg-primary text-surface' : 'border border-border-organic bg-surface text-ink hover:border-primary/50' }}">
                                 {{ $fLabel }}
-                            </button>
+                            </a>
                         @endforeach
                     </div>
                 </nav>
@@ -181,13 +170,9 @@
                         </article>
                     @empty
                         <div class="rounded-[16px] border border-border-organic bg-surface p-6 text-center text-[14px] text-muted">
-                            Belum ada ulasan pembeli untuk lapak ini.
+                            {{ $initialFilter === 'all' ? 'Belum ada ulasan pembeli untuk lapak ini.' : 'Belum ada ulasan dengan filter bintang ini.' }}
                         </div>
                     @endforelse
-
-                    <div id="reviews-empty-state" class="hidden rounded-[16px] border border-border-organic bg-surface p-6 text-center text-[14px] text-muted">
-                        Belum ada ulasan dengan filter bintang ini.
-                    </div>
                 </section>
 
                 @if (isset($ratingsPaginator) && method_exists($ratingsPaginator, 'hasPages') && $ratingsPaginator->hasPages())
@@ -200,47 +185,3 @@
     </main>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const btns = Array.from(document.querySelectorAll('[data-rating-filter]'));
-        const cards = Array.from(document.querySelectorAll('.review-card'));
-        const emptyEl = document.getElementById('reviews-empty-state');
-
-        let active = @json($initialFilter);
-
-        const syncFilter = () => {
-            let visible = 0;
-            cards.forEach((card) => {
-                const match = active === 'all' || card.dataset.ratingBucket === active;
-                card.classList.toggle('hidden', !match);
-                if (match) visible++;
-            });
-
-            if (emptyEl) {
-                emptyEl.classList.toggle('hidden', visible > 0 || cards.length === 0);
-            }
-
-            btns.forEach((btn) => {
-                const isSelected = btn.dataset.ratingFilter === active;
-                btn.classList.toggle('bg-primary', isSelected);
-                btn.classList.toggle('text-surface', isSelected);
-                btn.classList.toggle('border', !isSelected);
-                btn.classList.toggle('border-border-organic', !isSelected);
-                btn.classList.toggle('bg-surface', !isSelected);
-                btn.classList.toggle('text-ink', !isSelected);
-            });
-        };
-
-        btns.forEach((btn) => {
-            btn.addEventListener('click', () => {
-                active = btn.dataset.ratingFilter || 'all';
-                syncFilter();
-            });
-        });
-
-        syncFilter();
-    });
-</script>
-@endpush

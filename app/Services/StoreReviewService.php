@@ -12,7 +12,9 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 class StoreReviewService
 {
@@ -140,7 +142,19 @@ class StoreReviewService
             ]);
         }
 
-        $photoPath = $photo ? $this->mediaStorage->upload($photo, 'reports') : null;
+        $photoPath = null;
+        if ($photo) {
+            try {
+                $photoPath = $this->mediaStorage->upload($photo, 'reports');
+            } catch (RuntimeException $e) {
+                Log::error('Report photo upload failed', ['order_id' => $orderId, 'error' => $e->getMessage()]);
+                throw new DomainException(
+                    'MEDIA_UPLOAD_FAILED',
+                    'Gagal mengunggah foto bukti laporan. Silakan coba lagi beberapa saat.',
+                    503
+                );
+            }
+        }
 
         try {
             return DB::transaction(function () use ($buyer, $orderId, $data, $photoPath) {
@@ -182,14 +196,14 @@ class StoreReviewService
                 ]);
             });
         } catch (UniqueConstraintViolationException) {
-            $this->mediaStorage->delete($photoPath);
+            $this->deleteMediaQuietly($photoPath);
             throw new DomainException(
                 'ALREADY_REPORTED',
                 'Pesanan ini sudah pernah dilaporkan sebelumnya.',
                 409
             );
         } catch (QueryException $e) {
-            $this->mediaStorage->delete($photoPath);
+            $this->deleteMediaQuietly($photoPath);
             if ((string) $e->getCode() === '23000') {
                 throw new DomainException(
                     'ALREADY_REPORTED',
@@ -199,12 +213,12 @@ class StoreReviewService
             }
             throw $e;
         } catch (\Throwable $e) {
-            $this->mediaStorage->delete($photoPath);
+            $this->deleteMediaQuietly($photoPath);
             throw $e;
         }
     }
 
-    public function getStoreRatings(int $storeId, int $limit = 15): array
+    public function getStoreRatings(int $storeId, int $limit = 15, ?string $ratingFilter = null): array
     {
         $store = Store::find($storeId);
         if (! $store) {
@@ -234,8 +248,18 @@ class StoreReviewService
         }
 
         $limit = min(max($limit, 1), 50);
-        $ratings = StoreRating::with(['buyer', 'order.items'])
-            ->where('store_id', $store->id)
+        $ratingsQuery = StoreRating::with(['buyer', 'order.items'])
+            ->where('store_id', $store->id);
+
+        if ($ratingFilter === '5') {
+            $ratingsQuery->where('rating', 5);
+        } elseif ($ratingFilter === '4') {
+            $ratingsQuery->where('rating', 4);
+        } elseif ($ratingFilter === '3') {
+            $ratingsQuery->where('rating', '<=', 3);
+        }
+
+        $ratings = $ratingsQuery
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate($limit);
@@ -271,7 +295,7 @@ class StoreReviewService
         ];
     }
 
-    public function moderateReport(User $admin, int $reportId, string $status, ?string $adminNote = null): StoreReport
+    public function moderateReport(User $admin, int $reportId, string $status, ?string $adminNote = null, bool $closeStore = false): StoreReport
     {
         if (! in_array($status, ['resolved', 'dismissed'], true)) {
             throw ValidationException::withMessages([
@@ -279,18 +303,45 @@ class StoreReviewService
             ]);
         }
 
-        $report = StoreReport::find($reportId);
-        if (! $report) {
-            throw new DomainException('REPORT_NOT_FOUND', 'Laporan tidak ditemukan.', 404);
+        return DB::transaction(function () use ($admin, $reportId, $status, $adminNote, $closeStore) {
+            $report = StoreReport::where('id', $reportId)->lockForUpdate()->first();
+            if (! $report) {
+                throw new DomainException('REPORT_NOT_FOUND', 'Laporan tidak ditemukan.', 404);
+            }
+
+            if ($report->status !== 'pending') {
+                throw new DomainException(
+                    'REPORT_ALREADY_MODERATED',
+                    'Laporan ini sudah ditinjau sebelumnya dan tidak dapat diubah kembali.',
+                    409
+                );
+            }
+
+            $report->update([
+                'status' => $status,
+                'reviewed_by' => $admin->id,
+                'admin_note' => filled($adminNote) ? trim($adminNote) : null,
+                'reviewed_at' => Carbon::now('Asia/Makassar'),
+            ]);
+
+            if ($status === 'resolved' && $closeStore) {
+                Store::where('id', $report->store_id)->update(['is_open' => false]);
+            }
+
+            return $report->fresh(['store', 'buyer', 'order.items', 'reviewer']);
+        });
+    }
+
+    private function deleteMediaQuietly(?string $path): void
+    {
+        if (blank($path)) {
+            return;
         }
 
-        $report->update([
-            'status' => $status,
-            'reviewed_by' => $admin->id,
-            'admin_note' => filled($adminNote) ? trim($adminNote) : null,
-            'reviewed_at' => Carbon::now('Asia/Makassar'),
-        ]);
-
-        return $report->fresh(['store', 'buyer', 'order.items', 'reviewer']);
+        try {
+            $this->mediaStorage->delete($path);
+        } catch (\Throwable $e) {
+            Log::warning('Report media cleanup delete failed', ['path' => $path, 'error' => $e->getMessage()]);
+        }
     }
 }

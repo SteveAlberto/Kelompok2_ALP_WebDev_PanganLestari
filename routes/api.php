@@ -9,28 +9,7 @@ use App\Http\Controllers\Api\V1\SellerStoreController;
 use App\Http\Controllers\Api\V1\StoreController;
 use App\Http\Middleware\EnsureUserRole;
 use App\Http\Middleware\ForceJsonResponse;
-use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
-
-
-RateLimiter::for('api-register', function (Request $request) {
-    return Limit::perMinute(5)->by($request->ip());
-});
-
-RateLimiter::for('api-login', function (Request $request) {
-    $rawPhone = preg_replace('/[^0-9]/', '', (string) $request->input('phone', '')) ?? '';
-    if (str_starts_with($rawPhone, '08')) {
-        $rawPhone = '62' . substr($rawPhone, 1);
-    }
-
-    return Limit::perMinute(10)->by($request->ip() . '|' . $rawPhone);
-});
-
-RateLimiter::for('api-seller-verify', function (Request $request) {
-    return Limit::perMinute(30)->by((string) ($request->user()?->id ?: $request->ip()));
-});
 
 Route::prefix('v1')
     ->middleware([ForceJsonResponse::class])

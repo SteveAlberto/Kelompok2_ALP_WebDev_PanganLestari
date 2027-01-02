@@ -24,12 +24,16 @@ class CatalogWebController extends Controller
 
     public function index(Request $request): View
     {
-        $search = trim((string) $request->query('search', ''));
-        $district = trim((string) $request->query('district', ''));
-        $categoryId = trim((string) $request->query('category_id', ''));
-        $storeId = trim((string) $request->query('store_id', ''));
+        $scalarQuery = static fn (string $key, string $default = ''): string => is_scalar($request->query($key))
+            ? trim((string) $request->query($key))
+            : $default;
+
+        $search = $scalarQuery('search');
+        $district = $scalarQuery('district');
+        $categoryId = $scalarQuery('category_id');
+        $storeId = $scalarQuery('store_id');
         $availableNow = $request->boolean('available_now');
-        $sort = (string) $request->query('sort', 'newest');
+        $sort = $scalarQuery('sort', 'newest');
         if (! in_array($sort, ['newest', 'cheapest', 'highest_discount', 'highest_rating'], true)) {
             $sort = 'newest';
         }
@@ -105,18 +109,14 @@ class CatalogWebController extends Controller
         $now = Carbon::now('Asia/Makassar');
         $nowTime = $now->format('H:i:s');
         $todayDate = $now->toDateString();
-        $createdAt = $product->created_at?->copy()->timezone('Asia/Makassar');
+        $productDate = $product->available_date?->toDateString() ?? $todayDate;
 
         $pickupStartFull = (string) $product->pickup_start;
         $pickupDeadlineFull = (string) $product->pickup_deadline;
 
-        $isScheduledTomorrow = $createdAt !== null
-            && $createdAt->toDateString() === $todayDate
-            && $createdAt->format('H:i:s') >= $pickupDeadlineFull
-            && $nowTime >= $pickupDeadlineFull;
-
-        $isBeforeStart = ! $isScheduledTomorrow && $nowTime < $pickupStartFull;
-        $isSessionClosed = ! $isScheduledTomorrow && $nowTime >= $pickupDeadlineFull;
+        $isScheduledTomorrow = $productDate > $todayDate;
+        $isBeforeStart = ! $isScheduledTomorrow && $productDate === $todayDate && $nowTime < $pickupStartFull;
+        $isSessionClosed = $productDate < $todayDate || ($productDate === $todayDate && $nowTime >= $pickupDeadlineFull);
 
         return [
             'id' => $product->id,

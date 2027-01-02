@@ -75,13 +75,15 @@ class AdminReportWebController extends Controller
             ];
         })->all();
 
-        $activeStatus = (string) $request->query('status', 'pending');
+        $activeStatus = is_scalar($request->query('status')) ? (string) $request->query('status') : 'pending';
         if (! in_array($activeStatus, ['pending', 'resolved', 'dismissed'], true)) {
             $activeStatus = 'pending';
         }
+        $searchQuery = is_scalar($request->query('q')) ? trim((string) $request->query('q')) : '';
 
         return view('admin.reports', [
             'activeStatus' => $activeStatus,
+            'searchQuery' => $searchQuery,
             'counts' => $data['counts'],
             'reports' => $reports,
         ]);
@@ -92,6 +94,7 @@ class AdminReportWebController extends Controller
         $validated = $request->validate([
             'status' => ['required', Rule::in(['resolved', 'dismissed'])],
             'admin_note' => ['nullable', 'string', 'max:500'],
+            'close_store' => ['nullable', 'boolean'],
         ]);
 
         try {
@@ -99,7 +102,8 @@ class AdminReportWebController extends Controller
                 $request->user(),
                 $id,
                 $validated['status'],
-                $validated['admin_note'] ?? null
+                $validated['admin_note'] ?? null,
+                (bool) ($validated['close_store'] ?? false)
             );
         } catch (ValidationException $e) {
             return back()->withErrors($e->errors());

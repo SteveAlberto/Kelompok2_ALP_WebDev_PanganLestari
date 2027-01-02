@@ -9,6 +9,8 @@ use App\Models\Store;
 use App\Models\User;
 use App\Support\WeightFormatter;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -89,9 +91,10 @@ class OrderService
         $productIds = array_keys($quantitiesByProduct);
 
         return DB::transaction(function () use ($buyer, $storeId, $quantitiesByProduct, $productIds) {
+            User::where('id', $buyer->id)->lockForUpdate()->first();
+
             $activeCount = Order::where('buyer_id', $buyer->id)
                 ->where('status', 'ready_pickup')
-                ->lockForUpdate()
                 ->count();
 
             if ($activeCount >= self::MAX_ACTIVE_ORDERS) {
@@ -116,11 +119,13 @@ class OrderService
             }
 
             $products = Product::whereIn('id', $productIds)
+                ->orderBy('id')
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id');
 
             $now = Carbon::now('Asia/Makassar');
+            $todayDate = $now->toDateString();
             $totalPrice = 0;
             $maxPickupStart = null;
             $minPickupDeadline = null;
@@ -145,6 +150,25 @@ class OrderService
                     );
                 }
 
+                if ($product->available_date !== null) {
+                    $productDate = $product->available_date->toDateString();
+                    if ($productDate < $todayDate) {
+                        throw new DomainException(
+                            'PICKUP_WINDOW_CLOSED',
+                            "Sesi pengambilan {$product->name} sudah berakhir pada tanggal sebelumnya.",
+                            400
+                        );
+                    }
+                    if ($productDate > $todayDate) {
+                        $dateFormatted = $product->available_date->format('d/m/Y');
+                        throw new DomainException(
+                            'PICKUP_NOT_STARTED',
+                            "Stok {$product->name} baru tersedia mulai tanggal {$dateFormatted}.",
+                            400
+                        );
+                    }
+                }
+
                 if ($product->status !== 'available' || (int) $product->stock < $qty) {
                     throw new DomainException(
                         'INSUFFICIENT_STOCK',
@@ -167,6 +191,7 @@ class OrderService
                 $product->stock = $newStock;
                 if ($newStock === 0) {
                     $product->status = 'sold_out';
+                    $product->manually_closed = false;
                 }
                 $product->save();
 
@@ -183,6 +208,14 @@ class OrderService
                     'pickup_start' => $product->pickup_start,
                     'pickup_deadline' => $product->pickup_deadline,
                 ];
+            }
+
+            if ((string) $maxPickupStart >= (string) $minPickupDeadline) {
+                throw new DomainException(
+                    'INCOMPATIBLE_PICKUP_WINDOWS',
+                    'Jam pengambilan bahan di keranjang tidak saling bertemu. Pisahkan pesanan untuk sesi yang berbeda.',
+                    422
+                );
             }
 
             $sessionStartAt = Carbon::today('Asia/Makassar')
@@ -213,19 +246,33 @@ class OrderService
                 ? $sixtyMinutesFromNow
                 : $sessionDeadlineAt->copy();
 
-            $order = Order::create([
-                'buyer_id' => $buyer->id,
-                'store_id' => $store->id,
-                'order_code' => $this->generateUniqueOrderCode(),
-                'total_price' => $totalPrice,
-                'status' => 'ready_pickup',
-                'session_deadline_at' => $sessionDeadlineAt,
-                'pickup_expires_at' => $pickupExpiresAt,
-                'is_extended' => false,
-                'payment_method' => null,
-                'verified_at' => null,
-                'cancelled_by' => null,
-            ]);
+            $order = null;
+            for ($attempt = 0; $attempt < 5; $attempt++) {
+                try {
+                    $order = Order::create([
+                        'buyer_id' => $buyer->id,
+                        'store_id' => $store->id,
+                        'order_code' => $this->generateUniqueOrderCode(),
+                        'total_price' => $totalPrice,
+                        'status' => 'ready_pickup',
+                        'session_deadline_at' => $sessionDeadlineAt,
+                        'pickup_expires_at' => $pickupExpiresAt,
+                        'is_extended' => false,
+                        'payment_method' => null,
+                        'verified_at' => null,
+                        'cancelled_by' => null,
+                    ]);
+                    break;
+                } catch (UniqueConstraintViolationException $e) {
+                    if ($attempt === 4) {
+                        throw $e;
+                    }
+                } catch (QueryException $e) {
+                    if ((string) $e->getCode() !== '23000' || $attempt === 4) {
+                        throw $e;
+                    }
+                }
+            }
 
             foreach ($itemsToInsert as $itemRow) {
                 $itemRow['order_id'] = $order->id;
@@ -233,10 +280,10 @@ class OrderService
             }
 
             return $order->load(['store.user', 'items.product', 'rating', 'report']);
-        });
+        }, 3);
     }
 
-    public function listBuyerOrders(User $buyer, ?string $status = null, int $limit = 20): LengthAwarePaginator
+    public function listBuyerOrders(User $buyer, ?string $status = null, int $limit = 20, string $pageName = 'page'): LengthAwarePaginator
     {
         $this->expireOverdueOrders(buyerId: $buyer->id);
 
@@ -253,7 +300,7 @@ class OrderService
             $query->where('status', $status);
         }
 
-        return $query->orderByDesc('created_at')->orderByDesc('id')->paginate($limit);
+        return $query->orderByDesc('created_at')->orderByDesc('id')->paginate($limit, ['*'], $pageName);
     }
 
     public function getBuyerOrder(User $buyer, int $orderId): Order
@@ -448,7 +495,7 @@ class OrderService
 
         $normalizedCode = strtoupper(trim($orderCode));
         $order = Order::with(['buyer', 'store', 'items.product'])
-            ->whereRaw('UPPER(order_code) = ?', [$normalizedCode])
+            ->where('order_code', $normalizedCode)
             ->first();
 
         $this->assertSellerCanProcessOrder($store, $order);
@@ -464,7 +511,7 @@ class OrderService
 
         return DB::transaction(function () use ($store, $normalizedCode, $paymentMethod) {
             $order = Order::with(['buyer', 'store', 'items.product'])
-                ->whereRaw('UPPER(order_code) = ?', [$normalizedCode])
+                ->where('order_code', $normalizedCode)
                 ->lockForUpdate()
                 ->first();
 
@@ -549,13 +596,10 @@ class OrderService
 
             $product->stock = (int) $product->stock + (int) $item->quantity;
 
-            if ($product->status === 'sold_out' && $product->stock > 0) {
-                $createdAt = $product->created_at?->copy()->timezone('Asia/Makassar');
-                $scheduledForTomorrow = $createdAt !== null
-                    && $createdAt->toDateString() === $todayDate
-                    && $createdAt->format('H:i:s') >= (string) $product->pickup_deadline;
-
-                $isOverdue = ! $scheduledForTomorrow && ((string) $product->pickup_deadline < $nowTime);
+            if ($product->status === 'sold_out' && $product->stock > 0 && ! $product->manually_closed) {
+                $productDate = $product->available_date?->toDateString() ?? $todayDate;
+                $isOverdue = $productDate < $todayDate
+                    || ($productDate === $todayDate && (string) $product->pickup_deadline < $nowTime);
                 $product->status = $isOverdue ? 'expired' : 'available';
             }
 

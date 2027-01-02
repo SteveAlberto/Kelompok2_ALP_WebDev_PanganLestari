@@ -5,14 +5,14 @@
 @section('content')
 @php
     $storeObj = is_array($store ?? null) ? (object) $store : ($store ?? (object) [
-        'id' => 1,
-        'slug' => 'daeng-rani',
-        'store_name' => 'Lapak Daeng Rani',
-        'address' => 'Pasar Terong Blok B, Makassar',
-        'short_address' => 'Pasar Terong Blok B',
+        'id' => 0,
+        'slug' => '0',
+        'store_name' => 'Lapak PanganLestari',
+        'address' => 'Kota Makassar',
+        'short_address' => 'Kota Makassar',
         'is_open' => true,
-        'rating_avg' => 4.8,
-        'rating_count' => 24,
+        'rating_avg' => 0,
+        'rating_count' => 0,
     ]);
 
     $searchedCode = strtoupper(trim((string) ($searchedCode ?? request('order_code', ''))));

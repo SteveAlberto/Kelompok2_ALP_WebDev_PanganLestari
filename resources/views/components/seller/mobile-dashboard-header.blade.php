@@ -8,21 +8,21 @@
 
 @php
     $storeObj = is_array($store) ? (object) $store : ($store ?? (object) [
-        'id' => 1,
-        'slug' => 'daeng-rani',
-        'store_name' => 'Lapak Daeng Rani',
-        'address' => 'Pasar Terong Blok B, Makassar',
+        'id' => 0,
+        'slug' => '0',
+        'store_name' => 'Lapak PanganLestari',
+        'address' => 'Kota Makassar',
         'is_open' => true,
-        'rating_avg' => 4.8,
-        'rating_count' => 24,
+        'rating_avg' => 0,
+        'rating_count' => 0,
     ]);
 
-    $storeSlug = $storeObj->slug ?? $storeObj->id ?? 'daeng-rani';
+    $storeSlug = $storeObj->slug ?? $storeObj->id ?? '0';
     $storeName = $storeObj->store_name ?? 'Lapak PanganLestari';
     $address = $storeObj->address ?? 'Kota Makassar';
     $isOpen = (bool) ($storeObj->is_open ?? true);
-    $ratingAvg = number_format((float) ($storeObj->rating_avg ?? 4.8), 1);
-    $ratingCount = (int) ($storeObj->rating_count ?? 24);
+    $ratingAvg = number_format((float) ($storeObj->rating_avg ?? 0), 1);
+    $ratingCount = (int) ($storeObj->rating_count ?? 0);
     $formattedKg = rtrim(rtrim(number_format((float) $savedKg, 1, ',', '.'), '0'), ',');
 
     $ratingsUrl = \Illuminate\Support\Facades\Route::has('stores.ratings')

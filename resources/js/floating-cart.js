@@ -168,8 +168,9 @@ function initFloatingCart() {
             return { changed: false, blockedReason: null, messages: [], cart };
         }
 
+        const ids = cart.items.map((i) => Number(i.product_id)).filter((id) => id > 0);
         try {
-            const url = `/api/v1/products?store_id=${encodeURIComponent(cart.store_id)}&limit=50`;
+            const url = `/api/v1/products?store_id=${encodeURIComponent(cart.store_id)}&ids=${encodeURIComponent(ids.join(','))}&limit=${Math.max(50, ids.length)}`;
             const res = await fetch(url, {
                 headers: { Accept: 'application/json' },
                 credentials: 'same-origin',
@@ -244,9 +245,19 @@ function initFloatingCart() {
                 renderAll();
             }
 
+            const hasIncompatibleWindow = updatedCart !== null && (() => {
+                const t = getTotals(updatedCart);
+                if (!t.maxStart || !t.minDeadline) return false;
+                return t.maxStart.replace('.', ':') >= t.minDeadline.replace('.', ':');
+            })();
+
             const blockedReason = storeClosed
                 ? `${cart.store_name} saat ini sedang tutup.`
-                : (updatedCart === null ? 'Semua item di keranjang sudah habis atau melewati jam ambil.' : null);
+                : (updatedCart === null
+                    ? 'Semua item di keranjang sudah habis atau melewati jam ambil.'
+                    : (hasIncompatibleWindow
+                        ? 'Jam pengambilan bahan di keranjang tidak saling bertemu. Pisahkan pesanan untuk sesi yang berbeda.'
+                        : null));
 
             return { changed, blockedReason, messages, cart: updatedCart };
         } catch (_) {

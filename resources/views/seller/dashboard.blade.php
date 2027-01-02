@@ -5,29 +5,28 @@
 @section('content')
 @php
     $storeData = $store ?? (object) [
-        'id' => 1,
-        'slug' => 'daeng-rani',
-        'store_name' => 'Lapak Daeng Rani',
-        'address' => 'Pasar Terong Blok B, Makassar',
-        'short_address' => 'Pasar Terong Blok B',
-        'district' => 'Bontoala',
+        'id' => 0,
+        'slug' => '0',
+        'store_name' => 'Lapak PanganLestari',
+        'address' => 'Kota Makassar',
+        'short_address' => 'Kota Makassar',
+        'district' => '',
         'is_open' => true,
-        'rating_avg' => 4.8,
-        'rating_count' => 24,
+        'rating_avg' => 0,
+        'rating_count' => 0,
     ];
     $storeObj = is_array($storeData) ? (object) $storeData : $storeData;
 
     $kpiObj = is_array($kpi ?? null) ? (object) $kpi : ($kpi ?? (object) [
-        'pending_orders' => 2,
-        'saved_kg_week' => 18,
-        'active_products' => 3,
-        'last_updated' => 'hari ini, 08.15 WITA',
+        'pending_orders' => 0,
+        'saved_kg_week' => 0,
+        'active_products' => 0,
+        'last_updated' => 'hari ini',
     ]);
 
     $productItems = collect($products ?? [])->map(fn ($item) => is_array($item) ? (object) $item : $item);
-    $totalStockCount = $productItems->count();
     $activeStockCount = $productItems->filter(fn ($p) => ($p->status ?? 'available') === 'available' && (int) ($p->stock ?? 0) > 0)->count();
-    $displayCount = $totalStockCount > 0 ? $totalStockCount : (int) ($kpiObj->active_products ?? 0);
+    $displayCount = $activeStockCount;
     $savedKgFormatted = rtrim(rtrim(number_format((float) ($kpiObj->saved_kg_week ?? 0), 1, ',', '.'), '0'), ',');
 
     $createProductUrl = \Illuminate\Support\Facades\Route::has('seller.products.create')

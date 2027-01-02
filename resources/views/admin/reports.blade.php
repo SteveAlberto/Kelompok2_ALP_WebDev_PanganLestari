@@ -301,6 +301,14 @@
                                                   class="w-full rounded-[12px] border border-border-organic bg-canvas px-3.5 py-2.5 text-[14px] text-ink placeholder:text-muted/70 focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/20"></textarea>
                                     </div>
 
+                                    <label class="inline-flex items-center gap-2 text-[13px] font-medium text-ink cursor-pointer">
+                                        <input type="checkbox"
+                                               name="close_store"
+                                               value="1"
+                                               class="size-4 rounded border-border-organic text-primary focus:ring-primary/30">
+                                        <span>Tutup sementara lapak terlapor saat ditindak (Resolve)</span>
+                                    </label>
+
                                     <div class="flex flex-wrap items-center justify-end gap-2.5">
                                         <button type="submit"
                                                 name="status"

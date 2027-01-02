@@ -133,6 +133,8 @@ class AuthService
     public function updateProfile(User $user, array $data): User
     {
         $updates = [];
+        $changingPhone = false;
+        $changingPassword = ! empty($data['password']);
 
         if (array_key_exists('name', $data) && $data['name'] !== null) {
             $updates['name'] = trim((string) $data['name']);
@@ -140,13 +142,25 @@ class AuthService
 
         if (array_key_exists('phone', $data) && $data['phone'] !== null) {
             $phone = $this->normalizePhone((string) $data['phone']);
-            $duplicate = User::where('phone', $phone)->where('id', '!=', $user->id)->exists();
-            if ($duplicate) {
+            if ($phone !== $user->phone) {
+                $changingPhone = true;
+                $duplicate = User::where('phone', $phone)->where('id', '!=', $user->id)->exists();
+                if ($duplicate) {
+                    throw ValidationException::withMessages([
+                        'phone' => ['Nomor WhatsApp sudah digunakan oleh akun lain.'],
+                    ]);
+                }
+                $updates['phone'] = $phone;
+            }
+        }
+
+        if ($changingPhone || $changingPassword) {
+            $currentPassword = (string) ($data['current_password'] ?? '');
+            if ($currentPassword === '' || ! Hash::check($currentPassword, $user->password)) {
                 throw ValidationException::withMessages([
-                    'phone' => ['Nomor WhatsApp sudah digunakan oleh akun lain.'],
+                    'current_password' => ['Kata sandi saat ini wajib diisi dan harus sesuai untuk mengubah nomor WhatsApp atau kata sandi.'],
                 ]);
             }
-            $updates['phone'] = $phone;
         }
 
         if (array_key_exists('district', $data)) {
@@ -155,7 +169,7 @@ class AuthService
                 : null;
         }
 
-        if (! empty($data['password'])) {
+        if ($changingPassword) {
             $updates['password'] = Hash::make((string) $data['password']);
         }
 
@@ -174,6 +188,14 @@ class AuthService
                 }
                 throw $e;
             }
+        }
+
+        if ($changingPassword) {
+            $currentToken = $user->currentAccessToken();
+            $currentTokenId = is_object($currentToken) && isset($currentToken->id) ? $currentToken->id : null;
+            $user->tokens()
+                ->when($currentTokenId !== null, fn ($q) => $q->where('id', '!=', $currentTokenId))
+                ->delete();
         }
 
         return $user->fresh(['role', 'store']);

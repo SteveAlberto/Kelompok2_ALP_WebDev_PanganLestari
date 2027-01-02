@@ -35,26 +35,26 @@ class BuyerOrderWebController extends Controller
     public function index(Request $request): View
     {
         $buyer = $request->user();
-        $tab = (string) $request->query('tab', 'aktif');
+        $tab = is_scalar($request->query('tab')) ? (string) $request->query('tab') : 'aktif';
         $impact = $this->impactService->getBuyerImpact($buyer);
 
-        $activePaginator = $this->orderService->listBuyerOrders($buyer, 'active', 50);
+        $activePaginator = $this->orderService->listBuyerOrders($buyer, 'active', 50, 'active_page');
         $activeOrders = collect($activePaginator->items())->map(fn (Order $o) => $this->formatOrder($o))->all();
 
         if ($tab === 'riwayat') {
-            $statusFilter = (string) $request->query('status', '');
+            $statusFilter = is_scalar($request->query('status')) ? (string) $request->query('status') : '';
             if (! in_array($statusFilter, ['', 'completed', 'cancelled', 'expired'], true)) {
                 $statusFilter = '';
             }
 
             $historyQueryStatus = $statusFilter === '' ? 'history' : $statusFilter;
-            $historyPaginator = $this->orderService->listBuyerOrders($buyer, $historyQueryStatus, 50);
+            $historyPaginator = $this->orderService->listBuyerOrders($buyer, $historyQueryStatus, 50, 'page');
             $historyOrders = collect($historyPaginator->items())->map(fn (Order $o) => $this->formatOrder($o))->all();
 
             return view('buyer.orders-history', [
                 'historyOrders' => $historyOrders,
                 'historyPaginator' => $historyPaginator,
-                'activeOrderCount' => count($activeOrders),
+                'activeOrderCount' => $activePaginator->total(),
                 'activeStatus' => $statusFilter,
                 'impact' => $impact,
             ]);
@@ -198,12 +198,18 @@ class BuyerOrderWebController extends Controller
         $store = $order->store;
         $createdAt = $order->created_at?->copy()->timezone('Asia/Makassar');
 
+        $maxItemStart = $order->items->pluck('pickup_start')->filter()->max();
+        $minItemDeadline = $order->items->pluck('pickup_deadline')->filter()->min();
+        $sessionWindow = ($maxItemStart && $minItemDeadline)
+            ? str_replace(':', '.', substr((string) $maxItemStart, 0, 5)) . '–' . str_replace(':', '.', substr((string) $minItemDeadline, 0, 5)) . ' WITA'
+            : ($store?->pickup_hours ?? '08.00–19.00 WITA');
+
         return [
             'id' => $order->id,
             'order_code' => $order->order_code,
             'status' => $order->status,
             'total_price' => (int) $order->total_price,
-            'session_window' => $store?->pickup_hours ?? '08:00-19:00 WITA',
+            'session_window' => $sessionWindow,
             'session_deadline_at' => $order->session_deadline_at?->copy()->timezone('Asia/Makassar')->toIso8601String(),
             'pickup_expires_at' => $order->pickup_expires_at?->copy()->timezone('Asia/Makassar')->toIso8601String(),
             'is_extended' => (bool) $order->is_extended,
@@ -231,6 +237,8 @@ class BuyerOrderWebController extends Controller
                     'quantity' => (int) $item->quantity,
                     'original_price_at_order' => (int) $item->original_price_at_order,
                     'price_at_order' => (int) $item->price_at_order,
+                    'current_original_price' => (int) ($product?->original_price ?? $item->original_price_at_order),
+                    'current_discount_price' => (int) ($product?->discount_price ?? $item->price_at_order),
                     'weight_kg_per_unit' => (float) $item->weight_kg_per_unit,
                     'max_stock' => (int) ($product?->stock ?? 0),
                     'photo_url' => $this->mediaStorage->url($product?->photo_path),

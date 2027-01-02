@@ -5,18 +5,18 @@
 @section('content')
 @php
     $storeObj = is_array($store ?? null) ? (object) $store : ($store ?? (object) [
-        'id' => 1,
-        'slug' => 'daeng-rani',
-        'store_name' => 'Lapak Daeng Rani',
-        'address' => 'Pasar Terong Blok B, Makassar',
-        'short_address' => 'Pasar Terong Blok B',
-        'district' => 'Bontoala',
-        'phone' => '0812-3456-7890',
-        'pickup_hours' => 'Setiap hari, 08.00–19.00 WITA',
-        'maps_url' => 'https://maps.google.com/?q=Pasar+Terong+Makassar',
+        'id' => 0,
+        'slug' => '0',
+        'store_name' => 'Lapak PanganLestari',
+        'address' => 'Kota Makassar',
+        'short_address' => 'Kota Makassar',
+        'district' => '',
+        'phone' => '',
+        'pickup_hours' => '08:00-19:00 WITA',
+        'maps_url' => '',
         'is_open' => true,
-        'rating_avg' => 4.8,
-        'rating_count' => 24,
+        'rating_avg' => 0,
+        'rating_count' => 0,
     ]);
 
     $isOpen = (bool) ($storeObj->is_open ?? true);
@@ -353,17 +353,31 @@
                     </div>
                 </div>
 
-                <div class="flex flex-col gap-1.5">
-                    <label for="seller-user-password" class="text-[14px] leading-[18px] font-semibold text-ink">
-                        Kata Sandi Baru (Opsional)
-                    </label>
-                    <input id="seller-user-password"
-                           name="password"
-                           type="password"
-                           minlength="8"
-                           autocomplete="new-password"
-                           placeholder="Minimal 8 karakter · kosongkan jika tidak diubah"
-                           class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[15px] text-ink placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="flex flex-col gap-1.5">
+                        <label for="seller-user-current-password" class="text-[14px] leading-[18px] font-semibold text-ink">
+                            Kata Sandi Saat Ini
+                        </label>
+                        <input id="seller-user-current-password"
+                               name="current_password"
+                               type="password"
+                               autocomplete="current-password"
+                               placeholder="Wajib jika ubah WA / sandi"
+                               class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[15px] text-ink placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label for="seller-user-password" class="text-[14px] leading-[18px] font-semibold text-ink">
+                            Kata Sandi Baru (Opsional)
+                        </label>
+                        <input id="seller-user-password"
+                               name="password"
+                               type="password"
+                               minlength="8"
+                               autocomplete="new-password"
+                               placeholder="Min. 8 karakter · kosongkan jika tetap"
+                               class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-surface px-3.5 py-3 text-[15px] text-ink placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+                    </div>
                 </div>
 
                 <div class="pt-1">

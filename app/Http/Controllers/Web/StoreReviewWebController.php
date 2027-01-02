@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Store;
 use App\Models\StoreRating;
 use App\Services\StoreReviewService;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class StoreReviewWebController extends Controller
@@ -21,15 +22,23 @@ class StoreReviewWebController extends Controller
         private readonly StoreReviewService $reviewService,
     ) {}
 
-    public function ratings(int|string $store): View
+    public function ratings(Request $request, int|string $store): View
     {
         if (! is_numeric($store) || (int) $store <= 0) {
             abort(404);
         }
 
         $storeModel = Store::findOrFail((int) $store);
+        $ratingFilter = is_scalar($request->query('rating')) ? (string) $request->query('rating') : 'all';
+        if (! in_array($ratingFilter, ['all', '5', '4', '3'], true)) {
+            $ratingFilter = 'all';
+        }
 
-        $result = $this->reviewService->getStoreRatings($storeModel->id, 50);
+        $result = $this->reviewService->getStoreRatings(
+            $storeModel->id,
+            20,
+            $ratingFilter === 'all' ? null : $ratingFilter
+        );
         $summary = $result['summary'];
 
         $summaryChips = [];
@@ -75,6 +84,7 @@ class StoreReviewWebController extends Controller
             'reviews' => $reviews,
             'ratings' => $reviews,
             'ratingsPaginator' => $result['ratings'],
+            'activeRatingFilter' => $ratingFilter,
         ]);
     }
 }

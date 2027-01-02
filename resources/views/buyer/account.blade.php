@@ -5,13 +5,13 @@
 @section('content')
 @php
     $userProfile = $profile ?? [
-        'name' => 'Steve Alberto',
-        'phone' => '0813-4567-8910',
-        'district' => 'Panakkukang',
+        'name' => 'Pembeli',
+        'phone' => '',
+        'district' => null,
     ];
     $impactData = $impact ?? [
-        'saved_display' => '4,5 kg',
-        'total_savings' => 38500,
+        'saved_display' => '0 gr',
+        'total_savings' => 0,
     ];
     $activeCount = (int) ($activeOrderCount ?? 0);
     $words = preg_split('/\s+/', trim((string) ($userProfile['name'] ?? 'P')));
@@ -151,20 +151,37 @@
                     @enderror
                 </div>
 
-                <div class="flex flex-col gap-[4px]">
-                    <label for="account_password" class="text-[14px] leading-[18px] font-semibold text-ink">
-                        Kata Sandi Baru (Opsional)
-                    </label>
-                    <input type="password"
-                           id="account_password"
-                           name="password"
-                           minlength="8"
-                           autocomplete="new-password"
-                           placeholder="Kosongkan jika tidak ingin mengganti kata sandi"
-                           class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-canvas px-[13px] text-[14px] text-ink placeholder:text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 focus:outline-none">
-                    @error('password')
-                        <p class="text-[12px] font-medium text-danger-text">{{ $message }}</p>
-                    @enderror
+                <div class="grid grid-cols-1 gap-[12px] sm:grid-cols-2">
+                    <div class="flex flex-col gap-[4px]">
+                        <label for="account_current_password" class="text-[14px] leading-[18px] font-semibold text-ink">
+                            Kata Sandi Saat Ini
+                        </label>
+                        <input type="password"
+                               id="account_current_password"
+                               name="current_password"
+                               autocomplete="current-password"
+                               placeholder="Wajib jika ubah WA / kata sandi"
+                               class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-canvas px-[13px] text-[14px] text-ink placeholder:text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 focus:outline-none">
+                        @error('current_password')
+                            <p class="text-[12px] font-medium text-danger-text">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="flex flex-col gap-[4px]">
+                        <label for="account_password" class="text-[14px] leading-[18px] font-semibold text-ink">
+                            Kata Sandi Baru (Opsional)
+                        </label>
+                        <input type="password"
+                               id="account_password"
+                               name="password"
+                               minlength="8"
+                               autocomplete="new-password"
+                               placeholder="Kosongkan jika tidak mengganti"
+                               class="min-h-[48px] w-full rounded-[12px] border border-border-organic bg-canvas px-[13px] text-[14px] text-ink placeholder:text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 focus:outline-none">
+                        @error('password')
+                            <p class="text-[12px] font-medium text-danger-text">{{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-[10px] pt-[4px]">

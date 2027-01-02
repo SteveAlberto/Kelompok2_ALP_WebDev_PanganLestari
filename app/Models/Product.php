@@ -24,9 +24,11 @@ class Product extends Model
         'discount_price',
         'discount_percent',
         'stock',
+        'available_date',
         'pickup_start',
         'pickup_deadline',
         'status',
+        'manually_closed',
     ];
 
     protected function casts(): array
@@ -36,6 +38,8 @@ class Product extends Model
             'discount_price' => 'integer',
             'discount_percent' => 'integer',
             'stock' => 'integer',
+            'available_date' => 'date',
+            'manually_closed' => 'boolean',
         ];
     }
 
