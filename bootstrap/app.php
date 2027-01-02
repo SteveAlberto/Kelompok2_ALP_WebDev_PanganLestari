@@ -6,6 +6,8 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -40,6 +42,30 @@ return Application::configure(basePath: dirname(__DIR__))
                     'error_code' => 'TOO_MANY_REQUESTS',
                     'message' => 'Terlalu banyak percobaan. Silakan tunggu sebentar dan coba lagi.',
                 ], 429, $e->getHeaders());
+            }
+
+            return null;
+        });
+
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'error_code' => 'NOT_FOUND',
+                    'message' => 'Alamat atau data yang diminta tidak ditemukan.',
+                ], 404);
+            }
+
+            return null;
+        });
+
+        $exceptions->render(function (MethodNotAllowedHttpException $e, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'error_code' => 'METHOD_NOT_ALLOWED',
+                    'message' => 'Metode permintaan tidak diizinkan untuk alamat ini.',
+                ], 405, $e->getHeaders());
             }
 
             return null;

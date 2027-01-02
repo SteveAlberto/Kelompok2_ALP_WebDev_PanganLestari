@@ -4,9 +4,9 @@
 
 @section('content')
 @php
-    $oldStr = static function (string $key, string $default = ''): string {
-        $val = old($key);
-        return is_scalar($val) ? (string) $val : $default;
+    $oldStr = static function (string $key, mixed $default = ''): string {
+        $val = old($key, $default);
+        return is_scalar($val) ? (string) $val : '';
     };
     $pickupHoursOld = $oldStr('pickup_hours', '08:00-19:00 WITA');
     $selectedDistrictOld = $oldStr('district');

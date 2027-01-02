@@ -33,4 +33,13 @@ class UpdateProductRequest extends FormRequest
             'remove_photo_2' => ['nullable', 'boolean'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'Nama bahan',
+            'category_ids' => 'Kategori bahan',
+            'category_ids.*' => 'Kategori bahan',
+        ];
+    }
 }

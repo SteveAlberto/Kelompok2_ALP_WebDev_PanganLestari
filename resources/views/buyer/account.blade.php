@@ -16,9 +16,9 @@
     $activeCount = (int) ($activeOrderCount ?? 0);
     $words = preg_split('/\s+/', trim((string) ($userProfile['name'] ?? 'P')));
     $initials = strtoupper(substr($words[0] ?? 'P', 0, 1) . substr($words[1] ?? '', 0, 1));
-    $oldStr = static function (string $key, string $default = ''): string {
-        $val = old($key);
-        return is_scalar($val) ? (string) $val : $default;
+    $oldStr = static function (string $key, mixed $default = ''): string {
+        $val = old($key, $default);
+        return is_scalar($val) ? (string) $val : '';
     };
 @endphp
 

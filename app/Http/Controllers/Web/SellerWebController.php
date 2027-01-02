@@ -260,7 +260,7 @@ class SellerWebController extends Controller
             ->with('success', "Pesanan {$order->order_code} berhasil diverifikasi & lunas via {$methodLabel}.");
     }
 
-    public function history(Request $request): View
+    public function history(Request $request): View|RedirectResponse
     {
         $store = $this->requireSellerStore($request);
 
@@ -282,6 +282,16 @@ class SellerWebController extends Controller
             'status' => $statusFilter === 'all' ? 'history' : $statusFilter,
             'search' => $searchQuery,
         ], 50);
+
+        if ($result['orders']->currentPage() > $result['orders']->lastPage() && $result['orders']->total() > 0) {
+            $request->session()->reflash();
+            $targetRoute = $request->routeIs('seller.dashboard') ? 'seller.dashboard' : 'seller.orders.history';
+
+            return redirect()->route($targetRoute, array_merge(
+                $request->query(),
+                ['page' => $result['orders']->lastPage()]
+            ));
+        }
 
         $kpiSummary = $this->storeService->getDashboardSummary($store);
 

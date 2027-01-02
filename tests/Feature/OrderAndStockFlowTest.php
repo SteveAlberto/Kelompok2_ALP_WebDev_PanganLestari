@@ -609,4 +609,158 @@ class OrderAndStockFlowTest extends TestCase
             ->assertSee('Metode permintaan tidak diizinkan')
             ->assertDontSee('Oops! An Error Occurred');
     }
+
+    public function test_v6_audit_fixes_cleared_old_inputs_errors_expired_cap_and_redirects(): void
+    {
+        $product = $this->createActiveProduct([
+            'description' => 'Deskripsi lama unik',
+            'original_price' => 15000,
+            'discount_price' => 9000,
+            'stock' => 10,
+        ]);
+
+        $this->actingAs($this->seller, 'web')
+            ->followingRedirects()
+            ->from("/lapak/produk/{$product->id}/edit")
+            ->patch("/lapak/produk/{$product->id}", [
+                'name' => 'Tomat Segar',
+                'category_ids' => [$this->category->id],
+                'unit' => '1 kg',
+                'condition_note' => 'Bentuk kurang mulus',
+                'description' => '',
+                'original_price' => 10000,
+                'discount_price' => 12000,
+                'stock' => 10,
+                'expected_stock' => 10,
+                'pickup_start' => '08:00',
+                'pickup_deadline' => '19:00',
+                'status' => 'available',
+            ])
+            ->assertOk()
+            ->assertDontSee('Deskripsi lama unik');
+
+        $this->store->update(['maps_url' => 'https://maps.google.com/?q=pasar-terong-unik']);
+        $this->actingAs($this->seller, 'web')
+            ->followingRedirects()
+            ->from('/lapak/akun')
+            ->patch('/lapak/profil', [
+                'store_name' => 'Lapak Uji',
+                'district' => 'Panakkukang',
+                'address' => 'Jl. Pengayoman',
+                'pickup_hours' => 'teks-invalid',
+                'maps_url' => '',
+            ])
+            ->assertOk()
+            ->assertDontSee('value="https://maps.google.com/?q=pasar-terong-unik"', false);
+
+        $storelessSeller = User::factory()->seller()->create(['password' => Hash::make('password123')]);
+        $this->actingAs($storelessSeller, 'web')
+            ->get('/lapak')
+            ->assertStatus(403)
+            ->assertSee('Akses ditolak')
+            ->assertSee('Kembali ke Katalog');
+
+        for ($i = 1; $i <= 10; $i++) {
+            $this->post('/masuk', [
+                'phone' => '089912345678',
+                'password' => 'wrongpassword',
+            ])->assertStatus(302);
+        }
+        $this->post('/masuk', [
+            'phone' => '089912345678',
+            'password' => 'wrongpassword',
+        ])
+            ->assertStatus(429)
+            ->assertSee('Terlalu banyak permintaan')
+            ->assertSee('Kembali ke Katalog');
+
+        $orderService = app(OrderService::class);
+        $expProduct = $this->createActiveProduct(['stock' => 20]);
+        $lastExpiredOrder = null;
+        for ($i = 0; $i < 5; $i++) {
+            $o = $orderService->createOrder($this->buyer, [
+                'store_id' => $this->store->id,
+                'items' => [['product_id' => $expProduct->id, 'quantity' => 1]],
+            ]);
+            $o->update(['pickup_expires_at' => Carbon::now('Asia/Makassar')->subMinute()]);
+            $orderService->expireOverdueOrders(storeId: $this->store->id);
+            $lastExpiredOrder = $o->fresh();
+        }
+
+        $expiredCapCode = null;
+        try {
+            $orderService->createOrder($this->buyer, [
+                'store_id' => $this->store->id,
+                'items' => [['product_id' => $expProduct->id, 'quantity' => 1]],
+            ]);
+        } catch (DomainException $e) {
+            $expiredCapCode = $e->errorCode();
+        }
+        $this->assertSame('DAILY_CANCEL_LIMIT_REACHED', $expiredCapCode);
+
+        $sellerToken = $this->seller->createToken('seller-v6-attr')->plainTextToken;
+        $productErrRes = $this->withToken($sellerToken)
+            ->postJson('/api/v1/seller/products', [
+                'name' => '',
+                'category_ids' => [999999],
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.name.0', 'Nama bahan wajib diisi.');
+        $this->assertSame(
+            'Kategori bahan yang dipilih tidak valid.',
+            $productErrRes->json('errors')['category_ids.0'][0] ?? null
+        );
+
+        $this->getJson('/api/v1/endpoint-tidak-ada')
+            ->assertStatus(404)
+            ->assertJson([
+                'status' => 'error',
+                'error_code' => 'NOT_FOUND',
+                'message' => 'Alamat atau data yang diminta tidak ditemukan.',
+            ]);
+
+        $this->getJson('/api/v1/auth/login')
+            ->assertStatus(405)
+            ->assertJson([
+                'status' => 'error',
+                'error_code' => 'METHOD_NOT_ALLOWED',
+                'message' => 'Metode permintaan tidak diizinkan untuk alamat ini.',
+            ]);
+
+        $this->get('/katalog?page=99')
+            ->assertRedirect(route('catalog.index', ['page' => 1]));
+
+        $completedOrder = Order::create([
+            'buyer_id' => $this->buyer->id,
+            'store_id' => $this->store->id,
+            'order_code' => 'PL-9988',
+            'total_price' => 9000,
+            'status' => 'completed',
+            'session_deadline_at' => Carbon::now('Asia/Makassar'),
+            'pickup_expires_at' => Carbon::now('Asia/Makassar'),
+            'is_extended' => false,
+            'verified_at' => Carbon::now('Asia/Makassar'),
+        ]);
+        app(StoreReviewService::class)->submitRating($this->buyer, $completedOrder->id, [
+            'rating' => 5,
+            'comment' => 'Bagus',
+        ]);
+
+        $this->get("/toko/{$this->store->id}/ulasan?page=99")
+            ->assertRedirect(route('stores.ratings', ['store' => $this->store->id, 'page' => 1]));
+
+        $this->actingAs($this->seller, 'web')
+            ->get('/lapak/riwayat?page=99')
+            ->assertRedirect(route('seller.orders.history', ['page' => 1]));
+
+        $freshBuyer = User::factory()->create(['password' => Hash::make('password123')]);
+        $orderService->createOrder($freshBuyer, [
+            'store_id' => $this->store->id,
+            'items' => [['product_id' => $expProduct->id, 'quantity' => 1]],
+        ]);
+        $this->actingAs($freshBuyer, 'web')
+            ->get('/pesanan')
+            ->assertOk()
+            ->assertSee('serverNowMs');
+    }
 }

@@ -35,12 +35,12 @@
             $existingCategoryIds = collect($productObj->categories)->map(fn ($c) => (int) (is_array($c) ? $c['id'] : $c->id))->all();
         }
     }
-    $oldStr = static function (string $key, string $default = ''): string {
-        $val = old($key);
-        return is_scalar($val) ? (string) $val : $default;
+    $oldStr = static function (string $key, mixed $default = ''): string {
+        $val = old($key, $default);
+        return is_scalar($val) ? (string) $val : '';
     };
     $oldInt = static function (string $key, int $default = 0): int {
-        $val = old($key);
+        $val = old($key, $default);
         return is_scalar($val) && is_numeric($val) ? (int) $val : $default;
     };
 
@@ -648,27 +648,59 @@
 
         const bindPhotoPreview = (inputEl, imgId, placeholderId, metaId, isSecond = false) => {
             if (!inputEl) return;
+            const img = document.getElementById(imgId);
+            const placeholder = document.getElementById(placeholderId);
+            const meta = document.getElementById(metaId);
+            const initialSrc = img ? (img.getAttribute('src') || '') : '';
+            const initialMeta = meta ? meta.textContent : '';
+
+            const resetSlot = () => {
+                inputEl.value = '';
+                if (img) {
+                    if (initialSrc !== '') {
+                        img.src = initialSrc;
+                        img.classList.remove('hidden');
+                    } else {
+                        img.removeAttribute('src');
+                        img.classList.add('hidden');
+                    }
+                }
+                if (placeholder) {
+                    if (initialSrc !== '') {
+                        placeholder.classList.add('hidden');
+                        placeholder.classList.remove('flex');
+                    } else {
+                        placeholder.classList.remove('hidden');
+                        placeholder.classList.add('flex');
+                    }
+                }
+                if (meta) {
+                    meta.textContent = initialMeta;
+                }
+                syncPhotoTriggerLabel();
+            };
+
             inputEl.addEventListener('change', () => {
                 clearPhotoError();
                 const file = inputEl.files && inputEl.files[0];
-                if (!file) return;
+                if (!file) {
+                    resetSlot();
+                    return;
+                }
 
                 if (!ALLOWED_TYPES.includes(file.type)) {
                     showPhotoError('Format foto harus JPG, JPEG, PNG, atau WebP.');
-                    inputEl.value = '';
+                    resetSlot();
                     return;
                 }
                 if (file.size > MAX_SIZE_BYTES) {
                     showPhotoError('Ukuran foto melebihi batas 2 MB. Pilih foto lain atau kompres terlebih dahulu.');
-                    inputEl.value = '';
+                    resetSlot();
                     return;
                 }
 
                 const reader = new FileReader();
                 reader.onload = (ev) => {
-                    const img = document.getElementById(imgId);
-                    const placeholder = document.getElementById(placeholderId);
-                    const meta = document.getElementById(metaId);
                     if (img) {
                         img.src = ev.target.result;
                         img.classList.remove('hidden');

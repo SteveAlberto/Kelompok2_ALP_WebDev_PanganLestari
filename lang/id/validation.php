@@ -49,6 +49,7 @@ return [
         'pickup_hours' => 'Jam operasional',
         'maps_url' => 'Tautan Google Maps',
         'category_ids' => 'Kategori bahan',
+        'category_ids.*' => 'Kategori bahan',
         'unit' => 'Satuan berat',
         'condition_note' => 'Kondisi bahan',
         'description' => 'Deskripsi',

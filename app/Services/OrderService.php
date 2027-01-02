@@ -110,16 +110,19 @@ class OrderService
             }
 
             $todayStart = Carbon::now('Asia/Makassar')->startOfDay();
-            $todayCancels = Order::where('buyer_id', $buyer->id)
-                ->where('status', 'cancelled')
-                ->where('cancelled_by', 'buyer')
+            $todayAbandoned = Order::where('buyer_id', $buyer->id)
                 ->where('updated_at', '>=', $todayStart)
+                ->where(function ($q) {
+                    $q->where(function ($sub) {
+                        $sub->where('status', 'cancelled')->where('cancelled_by', 'buyer');
+                    })->orWhere('status', 'expired');
+                })
                 ->count();
 
-            if ($todayCancels >= self::MAX_DAILY_CANCELLATIONS) {
+            if ($todayAbandoned >= self::MAX_DAILY_CANCELLATIONS) {
                 throw new DomainException(
                     'DAILY_CANCEL_LIMIT_REACHED',
-                    'Batas pembatalan pesanan hari ini (maks. 5 kali) telah tercapai. Silakan pesan kembali besok.',
+                    'Batas pembatalan atau pesanan kedaluwarsa hari ini (maks. 5 kali) telah tercapai. Silakan pesan kembali besok.',
                     429
                 );
             }

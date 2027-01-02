@@ -371,10 +371,12 @@
 
         const timers = document.querySelectorAll('[data-countdown-target]');
         if (!timers.length) return;
+        const serverNowMs = {{ now()->getTimestampMs() }};
+        const clockOffsetMs = serverNowMs - Date.now();
         let reloadScheduled = false;
 
         function tick() {
-            const now = Date.now();
+            const now = Date.now() + clockOffsetMs;
             timers.forEach((el) => {
                 const targetMs = Date.parse(el.dataset.countdownTarget || '');
                 if (Number.isNaN(targetMs)) return;

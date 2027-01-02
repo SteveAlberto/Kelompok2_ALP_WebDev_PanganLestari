@@ -51,11 +51,8 @@
         : url('/lapak/akun-pengguna');
     $sellerAccount = $sellerUser ?? auth()->user();
     $oldStr = static function (string $key, mixed $default = ''): string {
-        $val = old($key);
-        if ($val === null) {
-            return (string) ($default ?? '');
-        }
-        return is_scalar($val) ? (string) $val : (string) ($default ?? '');
+        $val = old($key, $default);
+        return is_scalar($val) ? (string) $val : '';
     };
     $ratingsUrl = \Illuminate\Support\Facades\Route::has('stores.ratings')
         ? route('stores.ratings', ['store' => $storeSlug])

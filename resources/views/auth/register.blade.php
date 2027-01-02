@@ -4,9 +4,9 @@
 
 @section('content')
 @php
-    $oldStr = static function (string $key, string $default = ''): string {
-        $val = old($key);
-        return is_scalar($val) ? (string) $val : $default;
+    $oldStr = static function (string $key, mixed $default = ''): string {
+        $val = old($key, $default);
+        return is_scalar($val) ? (string) $val : '';
     };
     $selectedRole = $oldStr('role', request('role') === 'seller' ? 'seller' : 'buyer');
     if (! in_array($selectedRole, ['buyer', 'seller'], true)) {

@@ -14,5 +14,6 @@
     "Forbidden": "Akses Ditolak",
     "Too Many Requests": "Terlalu Banyak Permintaan",
     "Unauthorized": "Belum Masuk Akun",
-    "Method Not Allowed": "Metode Permintaan Tidak Diizinkan"
+    "Method Not Allowed": "Metode Permintaan Tidak Diizinkan",
+    "Service Unavailable": "Layanan Sedang Dalam Pemeliharaan"
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Store;
 use App\Models\StoreRating;
 use App\Services\StoreReviewService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -22,7 +23,7 @@ class StoreReviewWebController extends Controller
         private readonly StoreReviewService $reviewService,
     ) {}
 
-    public function ratings(Request $request, int|string $store): View
+    public function ratings(Request $request, int|string $store): View|RedirectResponse
     {
         if (! is_numeric($store) || (int) $store <= 0) {
             abort(404);
@@ -39,6 +40,16 @@ class StoreReviewWebController extends Controller
             20,
             $ratingFilter === 'all' ? null : $ratingFilter
         );
+
+        if ($result['ratings']->currentPage() > $result['ratings']->lastPage() && $result['ratings']->total() > 0) {
+            $request->session()->reflash();
+
+            return redirect()->route('stores.ratings', array_merge(
+                $request->query(),
+                ['store' => $storeModel->id, 'page' => $result['ratings']->lastPage()]
+            ));
+        }
+
         $summary = $result['summary'];
 
         $summaryChips = [];

@@ -31,4 +31,13 @@ class StoreProductRequest extends FormRequest
             'photo_2' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'Nama bahan',
+            'category_ids' => 'Kategori bahan',
+            'category_ids.*' => 'Kategori bahan',
+        ];
+    }
 }

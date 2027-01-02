@@ -4,9 +4,9 @@
 
 @section('content')
 @php
-    $oldStr = static function (string $key, string $default = ''): string {
-        $val = old($key);
-        return is_scalar($val) ? (string) $val : $default;
+    $oldStr = static function (string $key, mixed $default = ''): string {
+        $val = old($key, $default);
+        return is_scalar($val) ? (string) $val : '';
     };
 @endphp
 <main class="mx-auto flex min-h-screen w-full max-w-[448px] flex-col items-start justify-center gap-[16px] px-[16px] py-[39px]">

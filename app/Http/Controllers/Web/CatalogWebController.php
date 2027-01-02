@@ -11,6 +11,7 @@ use App\Services\MediaStorageService;
 use App\Services\ProductService;
 use App\Services\StoreService;
 use App\Support\WeightFormatter;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
@@ -22,7 +23,7 @@ class CatalogWebController extends Controller
         private readonly MediaStorageService $mediaStorage,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $scalarQuery = static fn (string $key, string $default = ''): string => is_scalar($request->query($key))
             ? trim((string) $request->query($key))
@@ -48,6 +49,16 @@ class CatalogWebController extends Controller
         ];
 
         $paginator = $this->productService->listCatalog($filters, 12);
+
+        if ($paginator->currentPage() > $paginator->lastPage() && $paginator->total() > 0) {
+            $request->session()->reflash();
+
+            return redirect()->route('catalog.index', array_merge(
+                $request->query(),
+                ['page' => $paginator->lastPage()]
+            ));
+        }
+
         $paginator->through(fn (Product $product) => $this->formatProduct($product));
 
         $categories = Category::orderBy('id')->get()->map(fn (Category $c) => [

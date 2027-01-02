@@ -32,14 +32,13 @@ class BuyerOrderWebController extends Controller
         private readonly MediaStorageService $mediaStorage,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $buyer = $request->user();
         $tab = is_scalar($request->query('tab')) ? (string) $request->query('tab') : 'aktif';
         $impact = $this->impactService->getBuyerImpact($buyer);
 
         $activePaginator = $this->orderService->listBuyerOrders($buyer, 'active', 50, 'active_page');
-        $activeOrders = collect($activePaginator->items())->map(fn (Order $o) => $this->formatOrder($o))->all();
 
         if ($tab === 'riwayat') {
             $statusFilter = is_scalar($request->query('status')) ? (string) $request->query('status') : '';
@@ -49,6 +48,16 @@ class BuyerOrderWebController extends Controller
 
             $historyQueryStatus = $statusFilter === '' ? 'history' : $statusFilter;
             $historyPaginator = $this->orderService->listBuyerOrders($buyer, $historyQueryStatus, 50, 'page');
+
+            if ($historyPaginator->currentPage() > $historyPaginator->lastPage() && $historyPaginator->total() > 0) {
+                $request->session()->reflash();
+
+                return redirect()->route('orders.index', array_merge(
+                    $request->query(),
+                    ['page' => $historyPaginator->lastPage()]
+                ));
+            }
+
             $historyOrders = collect($historyPaginator->items())->map(fn (Order $o) => $this->formatOrder($o))->all();
 
             return view('buyer.orders-history', [
@@ -59,6 +68,17 @@ class BuyerOrderWebController extends Controller
                 'impact' => $impact,
             ]);
         }
+
+        if ($activePaginator->currentPage() > $activePaginator->lastPage() && $activePaginator->total() > 0) {
+            $request->session()->reflash();
+
+            return redirect()->route('orders.index', array_merge(
+                $request->query(),
+                ['active_page' => $activePaginator->lastPage()]
+            ));
+        }
+
+        $activeOrders = collect($activePaginator->items())->map(fn (Order $o) => $this->formatOrder($o))->all();
 
         return view('buyer.orders-active', [
             'activeOrders' => $activeOrders,
