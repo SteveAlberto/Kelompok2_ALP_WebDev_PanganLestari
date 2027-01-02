@@ -9,6 +9,7 @@ use App\Models\StoreReport;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -146,7 +147,7 @@ class StoreReviewService
         if ($photo) {
             try {
                 $photoPath = $this->mediaStorage->upload($photo, 'reports');
-            } catch (RuntimeException $e) {
+            } catch (ConnectionException|RuntimeException $e) {
                 Log::error('Report photo upload failed', ['order_id' => $orderId, 'error' => $e->getMessage()]);
                 throw new DomainException(
                     'MEDIA_UPLOAD_FAILED',
@@ -325,7 +326,10 @@ class StoreReviewService
             ]);
 
             if ($status === 'resolved' && $closeStore) {
-                Store::where('id', $report->store_id)->update(['is_open' => false]);
+                Store::where('id', $report->store_id)->update([
+                    'is_open' => false,
+                    'admin_suspended' => true,
+                ]);
             }
 
             return $report->fresh(['store', 'buyer', 'order.items', 'reviewer']);

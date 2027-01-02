@@ -87,6 +87,8 @@ class SellerWebController extends Controller
             );
         } catch (ValidationException $e) {
             return back()->withInput()->withErrors($e->errors());
+        } catch (DomainException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
         }
 
         return redirect()
@@ -178,7 +180,8 @@ class SellerWebController extends Controller
 
         $pendingOrders = $pendingCollection->map(fn (Order $o) => $this->formatPendingOrder($o))->all();
 
-        $code = strtoupper(trim((string) $request->query('order_code', '')));
+        $rawCode = $request->query('order_code', '');
+        $code = is_scalar($rawCode) ? strtoupper(trim((string) $rawCode)) : '';
         $order = null;
         $lookupError = null;
         $lookupErrorMeta = null;
@@ -358,7 +361,12 @@ class SellerWebController extends Controller
     public function updateStatus(UpdateStoreStatusRequest $request): RedirectResponse
     {
         $store = $this->requireSellerStore($request);
-        $updated = $this->storeService->updateStatus($store, (bool) $request->validated('is_open'));
+
+        try {
+            $updated = $this->storeService->updateStatus($store, (bool) $request->validated('is_open'));
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         return back()->with(
             'success',

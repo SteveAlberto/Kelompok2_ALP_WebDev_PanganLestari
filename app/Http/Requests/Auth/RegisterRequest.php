@@ -38,7 +38,7 @@ class RegisterRequest extends FormRequest
             ],
             'store_name' => ['nullable', 'required_if:role,seller', 'string', 'max:120'],
             'address' => ['nullable', 'required_if:role,seller', 'string', 'max:255'],
-            'pickup_hours' => ['nullable', 'string', 'max:60'],
+            'pickup_hours' => ['nullable', 'string', 'max:60', StoreService::pickupHoursRule()],
             'maps_url' => ['nullable', 'url', 'max:500'],
         ];
     }

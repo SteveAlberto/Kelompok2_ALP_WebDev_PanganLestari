@@ -6,6 +6,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Store;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -292,16 +293,18 @@ class ProductService
                     throw new DomainException('PRODUCT_NOT_FOUND', 'Produk tidak ditemukan atau sudah dihapus.', 404);
                 }
 
-                if (
-                    array_key_exists('expected_stock', $data)
-                    && $data['expected_stock'] !== null
-                    && $data['expected_stock'] !== ''
-                    && array_key_exists('stock', $data)
-                    && (int) $locked->stock !== (int) $data['expected_stock']
-                ) {
-                    throw ValidationException::withMessages([
-                        'stock' => ["Stok produk sudah berubah menjadi {$locked->stock} karena ada transaksi baru. Muat ulang halaman sebelum menyimpan perubahan stok."],
-                    ]);
+                if (array_key_exists('stock', $data)) {
+                    if (! array_key_exists('expected_stock', $data) || $data['expected_stock'] === null || $data['expected_stock'] === '') {
+                        throw ValidationException::withMessages([
+                            'expected_stock' => ['Stok awal (expected_stock) wajib disertakan saat mengubah jumlah stok.'],
+                        ]);
+                    }
+
+                    if ((int) $locked->stock !== (int) $data['expected_stock']) {
+                        throw ValidationException::withMessages([
+                            'stock' => ["Stok produk sudah berubah menjadi {$locked->stock} karena ada transaksi baru. Jumlah stok telah diperbarui, silakan periksa ulang lalu simpan kembali."],
+                        ]);
+                    }
                 }
 
                 $stock = array_key_exists('stock', $data) ? (int) $data['stock'] : (int) $locked->stock;
@@ -435,7 +438,7 @@ class ProductService
     {
         try {
             return $this->mediaStorage->upload($file, $folder);
-        } catch (RuntimeException $e) {
+        } catch (ConnectionException|RuntimeException $e) {
             Log::error('Media upload failed', ['folder' => $folder, 'error' => $e->getMessage()]);
             throw new DomainException(
                 'MEDIA_UPLOAD_FAILED',

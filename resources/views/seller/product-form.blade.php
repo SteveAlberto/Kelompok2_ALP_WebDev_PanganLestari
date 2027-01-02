@@ -56,7 +56,9 @@
     $productNameVal = old('name', $productObj->name ?? '');
     $originalPriceVal = old('original_price', $productObj->original_price ?? '');
     $discountPriceVal = old('discount_price', $productObj->discount_price ?? '');
-    $stockVal = (int) old('stock', $productObj->stock ?? 5);
+    $stockVal = ($isEdit && isset($errors) && $errors->has('stock'))
+        ? (int) ($productObj->stock ?? 0)
+        : (int) old('stock', $productObj->stock ?? 5);
     $pickupStartVal = old('pickup_start', substr((string) ($productObj->pickup_start ?? '08:00'), 0, 5));
     $pickupDeadlineVal = old('pickup_deadline', substr((string) ($productObj->pickup_deadline ?? '11:00'), 0, 5));
     $descriptionVal = old('description', $productObj->description ?? '');
@@ -828,7 +830,7 @@
         const autoReactivateOnRestock = () => {
             if (!isEditMode || !stockInput) return;
             const qty = parseInt(stockInput.value || '0', 10);
-            if (qty > 0 && initialStatusVal === 'sold_out' && (initialStockVal === 0 || qty !== initialStockVal)) {
+            if (qty > 0 && (initialStatusVal === 'sold_out' || initialStatusVal === 'expired') && (initialStockVal === 0 || qty !== initialStockVal)) {
                 const availRadio = statusRadios.find((r) => r.value === 'available');
                 if (availRadio && !availRadio.checked) {
                     availRadio.checked = true;

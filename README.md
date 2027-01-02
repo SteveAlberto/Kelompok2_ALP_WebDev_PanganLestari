@@ -32,7 +32,7 @@ Platform *hyperlocal food-rescue* bahan baku segar berlebih di 15 kecamatan Kota
    php artisan schedule:work
    ```
 
-> **Produksi / Server:** Set `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_ENCRYPT=true`, serta isi `ADMIN_PHONE` dan `ADMIN_PASSWORD` di `.env` sebelum menjalankan `php artisan migrate --seed` (akun demo `DemoSeeder` tidak akan dibuat di luar `local`). Untuk Firebase Storage (`MEDIA_DRIVER=firebase`), simpan `firebase-service-account.json` di `storage/app/` (**jangan pernah di-commit**).
+> **Produksi / Server:** Set `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_ENCRYPT=true`, serta isi `ADMIN_PHONE` dan `ADMIN_PASSWORD` di `.env` sebelum menjalankan `php artisan migrate --seed` (akun demo `DemoSeeder` tidak akan dibuat di luar `local`). Setelah konfigurasi selesai di server, jalankan `npm run build` dan `php artisan optimize`. Untuk Firebase Storage (`MEDIA_DRIVER=firebase`), simpan `firebase-service-account.json` di `storage/app/` (**jangan pernah di-commit**).
 
 ## Akun Demo (`APP_ENV=local`)
 
@@ -40,10 +40,13 @@ Platform *hyperlocal food-rescue* bahan baku segar berlebih di 15 kecamatan Kota
 - **Penjual (Lapak Daeng Rani):** `081234567890` / `password123`
 - **Admin:** `081111111111` / `password123`
 
-## Pengujian & Optimasi
+## Pengujian Lokal
+
+Selalu gunakan `composer test` (otomatis membersihkan cache konfigurasi sebelum menjalankan tes di SQLite `:memory:`):
 
 ```bash
-php artisan test
+composer test
 npm run build
-php artisan optimize
 ```
+
+> Jangan jalankan `php artisan test` langsung setelah `php artisan optimize` tanpa `php artisan config:clear` terlebih dahulu.

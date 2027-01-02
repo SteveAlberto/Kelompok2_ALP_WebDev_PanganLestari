@@ -156,17 +156,9 @@ class AuthWebController extends Controller
             'store_name' => ['required', 'string', 'max:120'],
             'district' => ['required', Rule::in(StoreService::MAKASSAR_DISTRICTS)],
             'address' => ['required', 'string', 'max:255'],
-            'pickup_hours' => ['required', 'string', 'max:60'],
+            'pickup_hours' => ['required', 'string', 'max:60', StoreService::pickupHoursRule()],
             'maps_url' => ['nullable', 'url', 'max:500'],
         ]);
-
-        if (preg_match('/^(\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2})/', (string) $step2['pickup_hours'], $timeMatches)) {
-            if ($timeMatches[2] <= $timeMatches[1]) {
-                return back()
-                    ->withInput()
-                    ->withErrors(['pickup_hours' => ['Jam tutup harus lebih akhir daripada jam buka lapak.']]);
-            }
-        }
 
         $registrationData = [
             'name' => $step1['name'],

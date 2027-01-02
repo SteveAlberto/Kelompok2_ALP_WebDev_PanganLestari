@@ -328,4 +328,38 @@ class OrderAndStockFlowTest extends TestCase
             'password' => 'password123',
         ])->assertOk();
     }
+
+    public function test_followup_audit_fixes_stock_verify_suspension_and_pickup_hours(): void
+    {
+        $product = $this->createActiveProduct(['stock' => 10]);
+
+        $sellerToken = $this->seller->createToken('seller-api')->plainTextToken;
+        $this->withToken($sellerToken)
+            ->patchJson("/api/v1/seller/products/{$product->id}", ['stock' => 9])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['expected_stock']);
+
+        $this->actingAs($this->seller)
+            ->get('/lapak/verifikasi?order_code[]=x')
+            ->assertOk();
+
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Penjual Baru',
+            'phone' => '089900112233',
+            'password' => 'password123',
+            'role' => 'seller',
+            'store_name' => 'Lapak Test',
+            'district' => 'Panakkukang',
+            'address' => 'Jl. Pengayoman',
+            'pickup_hours' => 'buka kapan saja',
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['pickup_hours']);
+
+        $this->store->update(['is_open' => false, 'admin_suspended' => true]);
+        $this->actingAs($this->seller)
+            ->patch('/lapak/status', ['is_open' => 1])
+            ->assertSessionHas('error');
+        $this->assertFalse($this->store->fresh()->is_open);
+    }
 }

@@ -16,6 +16,7 @@ class Store extends Model
         'pickup_hours',
         'maps_url',
         'is_open',
+        'admin_suspended',
         'average_rating',
         'rating_count',
     ];
@@ -24,6 +25,7 @@ class Store extends Model
     {
         return [
             'is_open' => 'boolean',
+            'admin_suspended' => 'boolean',
             'average_rating' => 'float',
             'rating_count' => 'integer',
         ];

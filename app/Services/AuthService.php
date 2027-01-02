@@ -9,6 +9,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class AuthService
@@ -196,6 +197,15 @@ class AuthService
             $user->tokens()
                 ->when($currentTokenId !== null, fn ($q) => $q->where('id', '!=', $currentTokenId))
                 ->delete();
+
+            $sessionTable = (string) config('session.table', 'sessions');
+            if (config('session.driver') === 'database' && Schema::hasTable($sessionTable)) {
+                $currentSessionId = app()->bound('session.store') ? session()->getId() : null;
+                DB::table($sessionTable)
+                    ->where('user_id', $user->id)
+                    ->when($currentSessionId, fn ($q) => $q->where('id', '!=', $currentSessionId))
+                    ->delete();
+            }
         }
 
         return $user->fresh(['role', 'store']);

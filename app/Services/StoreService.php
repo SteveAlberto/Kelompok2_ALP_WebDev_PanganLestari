@@ -117,8 +117,43 @@ class StoreService
         return $store->fresh();
     }
 
+    public static function pickupHoursRule(): \Closure
+    {
+        return static function (string $attribute, mixed $value, \Closure $fail): void {
+            $str = trim((string) $value);
+            if ($str === '') {
+                return;
+            }
+
+            if (! preg_match('/^(?:[\pL\s,]+)?(\d{2})[:.](\d{2})\s*[-–]\s*(\d{2})[:.](\d{2})(?:\s*WITA)?$/u', $str, $m)) {
+                $fail('Format jam operasional tidak valid (contoh: 08:00-19:00 WITA).');
+
+                return;
+            }
+
+            $startH = (int) $m[1];
+            $startM = (int) $m[2];
+            $endH = (int) $m[3];
+            $endM = (int) $m[4];
+
+            if ($startH > 23 || $startM > 59 || $endH > 23 || $endM > 59 || ($endH * 60 + $endM) <= ($startH * 60 + $startM)) {
+                $fail('Jam tutup harus lebih akhir daripada jam buka lapak (mis. 08:00-19:00 WITA).');
+            }
+        };
+    }
+
     public function updateStatus(Store $store, bool $isOpen): Store
     {
+        $store->refresh();
+
+        if ($isOpen && $store->admin_suspended) {
+            throw new DomainException(
+                'STORE_SUSPENDED_BY_ADMIN',
+                'Lapak sedang dinonaktifkan sementara oleh Admin karena laporan. Hubungi tim PanganLestari untuk mengaktifkan kembali.',
+                403
+            );
+        }
+
         $store->update(['is_open' => $isOpen]);
 
         return $store->fresh();

@@ -16,10 +16,22 @@ return new class extends Migration
             $table->index(['status', 'available_date'], 'products_status_available_date_index');
         });
 
-        $today = Carbon::today('Asia/Makassar')->toDateString();
+        $fallbackDate = Carbon::today('Asia/Makassar')->toDateString();
         DB::table('products')
             ->whereNull('available_date')
-            ->update(['available_date' => $today]);
+            ->select(['id', 'created_at'])
+            ->orderBy('id')
+            ->chunkById(200, function ($rows) use ($fallbackDate): void {
+                foreach ($rows as $row) {
+                    $date = $row->created_at
+                        ? Carbon::parse($row->created_at)->timezone('Asia/Makassar')->toDateString()
+                        : $fallbackDate;
+
+                    DB::table('products')
+                        ->where('id', $row->id)
+                        ->update(['available_date' => $date]);
+                }
+            });
     }
 
     public function down(): void

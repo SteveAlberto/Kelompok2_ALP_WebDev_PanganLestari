@@ -12,11 +12,13 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        $rawPhone = trim((string) env('ADMIN_PHONE', ''));
-        $password = (string) env('ADMIN_PASSWORD', '');
-        $name = trim((string) env('ADMIN_NAME', 'Admin PanganLestari')) ?: 'Admin PanganLestari';
+        $rawPhone = trim((string) config('admin.phone', ''));
+        $password = (string) config('admin.password', '');
+        $name = trim((string) config('admin.name', 'Admin PanganLestari')) ?: 'Admin PanganLestari';
 
         if ($rawPhone === '' || $password === '') {
+            $this->command?->warn('AdminSeeder dilewati: ADMIN_PHONE atau ADMIN_PASSWORD belum dikonfigurasi di .env.');
+
             return;
         }
 
